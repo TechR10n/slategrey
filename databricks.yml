@@ -6,8 +6,14 @@ variables:
     description: "Unity Catalog target catalog (Databricks Free Edition default: workspace)"
     default: workspace
   schema:
-    description: "Target schema for Bronze/Silver/Gold tables and semantic views"
+    description: "Target Unity Catalog schema for Bronze/Silver/Gold tables and semantic views"
     default: slategrey
+  volume_name:
+    description: "Unity Catalog managed volume for raw portfolio company CSV exports"
+    default: raw_exports
+  app_name:
+    description: "Databricks App name hosting /mcp (stateless MCP) and /a2a/<role> (A2A 1.0.0)"
+    default: slategrey-pe-accelerator
 
 artifacts:
   slategrey_wheel:
@@ -16,6 +22,26 @@ artifacts:
     path: .
 
 resources:
+  schemas:
+    slategrey_schema:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: "Slate Grey Capital PE Day-1 Portfolio Accelerator (Bronze/Silver/Gold + Semantic Layer)"
+
+  volumes:
+    slategrey_raw_exports:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.slategrey_schema.name}
+      name: ${var.volume_name}
+      volume_type: MANAGED
+      comment: "Raw portfolio company CSV exports (Northbeam Services, Southridge Logistics)"
+
+  apps:
+    slategrey_app:
+      name: ${var.app_name}
+      description: "Slate Grey Capital PE Day-1 Portfolio Accelerator — Stateless MCP (/mcp) + A2A 1.0.0 (/a2a/<role>)"
+      source_code_path: .
+
   jobs:
     slategrey_create_schemas:
       name: "[${bundle.target}] SlateGrey 01 - Create Schemas & Load Ontology"
@@ -100,14 +126,21 @@ resources:
               - "${workspace.file_path}/outputs"
 
 targets:
-  free_edition:
+  free:
     mode: development
     default: true
+    # Workspace host is supplied at runtime via DATABRICKS_HOST (or ~/.databrickscfg profile),
+    # because Databricks Asset Bundles do not allow ${var.*} interpolation in auth fields.
     variables:
       catalog: workspace
       schema: slategrey
+      volume_name: raw_exports
+      app_name: slategrey-pe-accelerator
+
   prod:
     mode: production
     variables:
       catalog: slategrey_prod
       schema: portfolio_core
+      volume_name: raw_exports
+      app_name: slategrey-pe-accelerator-prod

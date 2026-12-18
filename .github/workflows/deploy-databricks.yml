@@ -1,0 +1,59 @@
+name: Test & Deploy to Databricks Free Edition
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Lint & Golden Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Run Ruff lint
+        run: uv run ruff check src tests
+
+      - name: Run golden, protocol, and hygiene tests
+        run: uv run pytest -v
+
+  deploy:
+    name: Validate & Deploy Databricks Asset Bundle (free target)
+    needs: test
+    runs-on: ubuntu-latest
+    if: ${{ secrets.DATABRICKS_HOST != '' && secrets.DATABRICKS_TOKEN != '' }}
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Validate Databricks Asset Bundle (free)
+        run: databricks bundle validate -t free
+
+      - name: Deploy Databricks Asset Bundle (free)
+        run: databricks bundle deploy -t free

@@ -413,3 +413,37 @@ def test_unity_gateway_adapter_pydantic_validation_and_parsers() -> None:
     assert _extract_json_from_chat_api(
         {"choices": [{"message": {"content": '{"ok": true}'}}]}
     ) == {"ok": True}
+
+
+def test_databricks_app_entrypoint_bundle_and_workflow_configs() -> None:
+    import yaml
+
+    from slategrey.server.app import app as asgi_app
+
+    with TestClient(asgi_app, base_url="http://slategrey.local") as client:
+        r_health = client.get("/healthz")
+        assert r_health.status_code == 200
+        assert r_health.json()["status"] == "ok"
+
+        r_card = client.get("/.well-known/agent-card.json")
+        assert r_card.status_code == 200
+        assert set(r_card.json()["roles"]) == set(ROLE_NAMES)
+
+    app_cfg = yaml.safe_load((REPO_ROOT / "app.yaml").read_text(encoding="utf-8"))
+    assert app_cfg["command"][0] == "uvicorn"
+    assert "slategrey.server.app:app" in app_cfg["command"]
+
+    bundle = yaml.safe_load((REPO_ROOT / "databricks.yml").read_text(encoding="utf-8"))
+    assert "free" in bundle["targets"]
+    assert bundle["targets"]["free"]["default"] is True
+    assert "apps" in bundle["resources"]
+    assert "schemas" in bundle["resources"]
+    assert "volumes" in bundle["resources"]
+    assert len(bundle["resources"]["jobs"]) == 4
+
+    wf = yaml.safe_load(
+        (REPO_ROOT / ".github" / "workflows" / "deploy-databricks.yml").read_text(encoding="utf-8")
+    )
+    assert "test" in wf["jobs"] and "deploy" in wf["jobs"]
+    assert "secrets.DATABRICKS_HOST" in wf["jobs"]["deploy"]["if"]
+    assert "secrets.DATABRICKS_TOKEN" in wf["jobs"]["deploy"]["if"]

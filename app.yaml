@@ -1,0 +1,15 @@
+command:
+  - "uvicorn"
+  - "slategrey.server.app:app"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+
+env:
+  - name: PYTHONPATH
+    value: "src"
+  - name: SLATEGREY_DB_PATH
+    value: "/tmp/slategrey_app.db"
+  - name: SLATEGREY_GATEWAY_MODEL
+    value: "system.ai.databricks-meta-llama-3-3-70b-instruct"

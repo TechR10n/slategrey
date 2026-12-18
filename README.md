@@ -28,7 +28,7 @@ INGESTED -> PROFILED -> MAPPING_PROPOSED -> AWAITING_APPROVAL (TASK_STATE_INPUT_
 
 ---
 
-## Quickstart
+## Local Quickstart
 
 ```bash
 # Install dev environment
@@ -49,9 +49,55 @@ uv run pytest -v
 
 ---
 
+## Deploy to Databricks Free Edition
+
+No workspace host or credentials are hardcoded in `databricks.yml`. Both you and a reviewer can deploy to any Databricks Free Edition workspace using environment variables or a CLI profile:
+
+### 1. Authenticate via Databricks CLI
+
+```bash
+# Optional: copy .env.example -> .env (gitignored) for local environment configuration
+cp .env.example .env
+
+# Authenticate to your Databricks Free Edition workspace via OAuth (creates ~/.databrickscfg)
+export DATABRICKS_HOST="https://<your-workspace>.cloud.databricks.com"
+databricks auth login --host "$DATABRICKS_HOST"
+databricks current-user me
+```
+
+### 2. Sync the Public GitHub Repo to a Databricks Git Folder
+
+```bash
+# One-time prerequisite if using private repos or pushing from Databricks:
+# Workspace Settings -> Linked accounts -> Link GitHub. Public repos can clone directly.
+USER_EMAIL="$(databricks current-user me -o json | python3 -c 'import json,sys; print(json.load(sys.stdin)["userName"])')"
+databricks repos create https://github.com/<owner>/slategrey gitHub \
+  --path "/Workspace/Users/${USER_EMAIL}/slategrey"
+# Subsequent syncs:
+# databricks repos update "/Workspace/Users/${USER_EMAIL}/slategrey" --branch main
+```
+
+### 3. Validate & Deploy the Asset Bundle (`free` target)
+
+```bash
+databricks bundle validate -t free
+databricks bundle deploy -t free
+```
+
+This provisions under the Free Edition `workspace` catalog:
+- Unity Catalog schema `workspace.slategrey` and managed volume `workspace.slategrey.raw_exports`
+- Four serverless jobs (`slategrey_create_schemas`, `slategrey_load_bronze`, `slategrey_apply_semantic_layer`, `slategrey_run_core`)
+- The Databricks App (`app.yaml` -> `uvicorn slategrey.server.app:app`) serving `/healthz`, `/.well-known/agent-card.json`, `/a2a/<role>/.well-known/agent-card.json`, and `/mcp` *(note: Free Edition apps automatically stop 24 hours after deploy; re-run `databricks bundle deploy -t free` or start the app in the UI to wake it)*
+
+### 4. Optional GitHub Actions Auto-Deploy
+
+`.github/workflows/deploy-databricks.yml` runs Ruff + Pytest on every push to `main`, and automatically runs `databricks bundle validate -t free` and `databricks bundle deploy -t free` **only when** repository secrets `DATABRICKS_HOST` and `DATABRICKS_TOKEN` are configured.
+
+---
+
 ## Key Artifacts
 
-- **Databricks Asset Bundle & Probe:** `databricks.yml`, `docs/free_edition_probe.md`
+- **Databricks Asset Bundle & App:** `databricks.yml`, `app.yaml`, `docs/free_edition_probe.md`
 - **Ontology & Semantic Layer:** `ontology/pe_forensic_ontology.yaml`, `semantic/metric_views/*.yaml`, `semantic/sql/views.sql`, `semantic/sql/forensic_and_dso.sql`
 - **Northbeam Services (Acquisition #1):** `outputs/northbeam/{data_quality_report.md, approved_mapping.yaml, kpi_baseline.md, lineage.csv, operating_partner_memo.md, trace_latest.json}`
 - **Southridge Logistics (Acquisition #2):** `outputs/southridge/{data_quality_report.md, approved_mapping.yaml, kpi_baseline.md, lineage.csv}`

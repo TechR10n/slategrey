@@ -25,6 +25,8 @@ FORBIDDEN_PATTERNS = (
     re.compile(r"dapi[0-9a-f]{20,}", re.IGNORECASE),
     re.compile(r"ghp_[A-Za-z0-9]{20,}"),
     re.compile(r"sk-[A-Za-z0-9]{20,}"),
+    re.compile(r"/home/[A-Za-z0-9_-]+/"),
+    re.compile(r"dbc-34579f80-cb37\.cloud\.databricks\.com", re.IGNORECASE),
 )
 
 
