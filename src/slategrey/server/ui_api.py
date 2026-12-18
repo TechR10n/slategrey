@@ -11,6 +11,7 @@ Design Invariant:
 
 from __future__ import annotations
 
+import json
 import re
 import threading
 from datetime import datetime
@@ -43,7 +44,8 @@ from slategrey.core.forensic import (
     run_forensic_audit,
 )
 from slategrey.core.kpis import KPIBaselineResult, compute_kpi_baseline
-from slategrey.server.mcp_server import COMPANY_DISPLAY_NAMES
+from slategrey.server.a2a_server import A2A_PROTOCOL_VERSION, ROLE_NAMES, build_agent_card
+from slategrey.server.mcp_server import COMPANY_DISPLAY_NAMES, MCP_PROTOCOL_VERSION
 
 if TYPE_CHECKING:
     from slategrey.server.app import SlateGreyRuntime
@@ -1901,5 +1903,211 @@ def build_ui_router(runtime: SlateGreyRuntime) -> APIRouter:
             if mv is None:
                 raise HTTPException(status_code=500, detail="Failed to initialize Southridge mapping proposal")
             return _build_playbook_reuse_report(runtime, outcome.run_id, mv)
+
+    @router.get("/engineering/telemetry")
+    def get_engineering_telemetry(run_id: str | None = Query(default=None)) -> dict[str, Any]:
+        """Read-only AI Engineer console telemetry: A2A cards/tasks, MCP tools, state machine, traces, digests."""
+        with lock:
+            run_rows = runtime.lakehouse.conn.execute(
+                """
+                SELECT run_id, company_id, display_name, state, current_mapping_version,
+                       retry_count, last_error, output_dir, updated_at
+                FROM run_registry
+                ORDER BY updated_at DESC, rowid DESC
+                LIMIT 30
+                """
+            ).fetchall()
+            runs = [dict(r) for r in run_rows]
+
+            selected_run = None
+            if run_id:
+                selected_run = next((r for r in runs if r["run_id"] == run_id), None)
+            if selected_run is None and runs:
+                selected_run = runs[0]
+            selected_run_id = selected_run["run_id"] if selected_run else None
+
+            # A2A task counts per role + persisted tasks for selected run
+            role_counts_rows = runtime.lakehouse.conn.execute(
+                "SELECT role, COUNT(*) AS cnt FROM a2a_tasks GROUP BY role"
+            ).fetchall()
+            role_counts = {r["role"]: int(r["cnt"]) for r in role_counts_rows}
+
+            a2a_roles = []
+            for role in ROLE_NAMES:
+                card = build_agent_card(role).model_dump()
+                a2a_roles.append(
+                    {
+                        "role": role,
+                        "card_url": f"/a2a/{role}/.well-known/agent-card.json",
+                        "endpoint": f"/a2a/{role}",
+                        "task_count": role_counts.get(role, 0),
+                        "card": card,
+                    }
+                )
+
+            if selected_run_id:
+                task_rows = runtime.lakehouse.conn.execute(
+                    """
+                    SELECT task_id, run_id, role, state, context_id, output_json, history_json, updated_at
+                    FROM a2a_tasks
+                    WHERE run_id = ?
+                    ORDER BY rowid ASC
+                    """,
+                    (selected_run_id,),
+                ).fetchall()
+                step_rows = runtime.lakehouse.conn.execute(
+                    """
+                    SELECT step_order, agent_role, status, attempt, detail_json, recorded_at
+                    FROM agent_state
+                    WHERE run_id = ?
+                    ORDER BY step_order ASC, attempt ASC
+                    """,
+                    (selected_run_id,),
+                ).fetchall()
+            else:
+                task_rows = []
+                step_rows = []
+
+            a2a_tasks = []
+            for tr in task_rows:
+                out_obj = json.loads(tr["output_json"])
+                hist = json.loads(tr["history_json"])
+                a2a_tasks.append(
+                    {
+                        "task_id": tr["task_id"],
+                        "run_id": tr["run_id"],
+                        "role": tr["role"],
+                        "state": tr["state"],
+                        "context_id": tr["context_id"],
+                        "message": out_obj.get("message") or "",
+                        "model_mode": (out_obj.get("model_execution") or {}).get("mode")
+                        or ("deterministic_only_no_llm" if tr["role"] == "reconciler" else None),
+                        "history": hist,
+                        "updated_at": tr["updated_at"],
+                    }
+                )
+
+            agent_steps = [
+                {
+                    "step_order": int(sr["step_order"]),
+                    "agent_role": sr["agent_role"],
+                    "status": sr["status"],
+                    "attempt": int(sr["attempt"]),
+                    "detail": json.loads(sr["detail_json"]),
+                    "recorded_at": sr["recorded_at"],
+                }
+                for sr in step_rows
+            ]
+
+            # Trace spans: live in-memory tracer first, else exported JSON file
+            trace_dict: dict[str, Any] | None = None
+            if selected_run_id:
+                live_tracer = runtime.tracers.get(selected_run_id)
+                if live_tracer is not None:
+                    trace_dict = live_tracer.to_dict()
+                elif selected_run and selected_run.get("output_dir"):
+                    tpath = Path(selected_run["output_dir"]) / "traces" / f"{selected_run_id}.json"
+                    if tpath.exists():
+                        trace_dict = json.loads(tpath.read_text(encoding="utf-8"))
+            if trace_dict is None:
+                fallback_trace = repo_root / "outputs" / "northbeam" / "trace_latest.json"
+                if fallback_trace.exists():
+                    trace_dict = json.loads(fallback_trace.read_text(encoding="utf-8"))
+                    trace_dict["source"] = "committed_baseline_trace"
+
+            if trace_dict is not None:
+                spans = trace_dict.get("spans") or []
+                trace_dict["total_duration_ms"] = round(
+                    sum(float(s.get("duration_ms") or 0.0) for s in spans), 2
+                )
+
+            # Mapping versions / approval digest ledger
+            mv_rows = runtime.lakehouse.conn.execute(
+                """
+                SELECT run_id, mapping_version, company_id, status, approved_by, approved_at,
+                       approval_digest, data_manifest_sha256, rules_version, created_at
+                FROM mapping_versions
+                ORDER BY created_at DESC, mapping_version DESC
+                LIMIT 25
+                """
+            ).fetchall()
+            mapping_versions = [dict(r) for r in mv_rows]
+
+            # Quarantine log
+            q_rows = runtime.lakehouse.conn.execute(
+                """
+                SELECT company_id, source_system, record_id, rule_concept_id,
+                       raw_text_sha256, matched_pattern, status
+                FROM silver_quarantine
+                ORDER BY company_id, record_id
+                """
+            ).fetchall()
+            quarantine_log = [dict(r) for r in q_rows]
+
+            # Ontology summary
+            ont = runtime.mcp_toolkit.ontology
+            ont_counts = {
+                "entities": len(ont.get("entities", [])),
+                "forensic_concepts": len(ont.get("forensic_concepts", [])),
+                "kpis": len(ont.get("kpis", [])),
+                "signals": len(ont.get("signal_antipattern_table", [])),
+            }
+            ont_counts["total"] = sum(ont_counts.values())
+
+            adapter = runtime.model_adapter
+            return {
+                "protocols": {
+                    "mcp": {
+                        "endpoint": "/mcp",
+                        "protocol_version": MCP_PROTOCOL_VERSION,
+                        "session_mode": "stateless-disabled",
+                        "tools": runtime.mcp_toolkit.tool_definitions(),
+                    },
+                    "a2a": {
+                        "protocol_version": A2A_PROTOCOL_VERSION,
+                        "directory_card_url": "/.well-known/agent-card.json",
+                        "roles": a2a_roles,
+                    },
+                    "model_gateway": {
+                        "model_service": adapter.model_service,
+                        "live_enabled": adapter.live_enabled,
+                        "mode": (
+                            "unity_gateway_live"
+                            if adapter.live_enabled
+                            else "offline_deterministic"
+                        ),
+                        "primary_endpoint": "/ai-gateway/mlflow/v1/responses",
+                        "fallback_endpoint": "/ai-gateway/mlflow/v1/chat/completions",
+                    },
+                    "ontology": {
+                        "ontology_id": ont.get("ontology_id"),
+                        "version": ont.get("version"),
+                        "governance_boundary": ont.get("governance_boundary", {}),
+                        "counts": ont_counts,
+                    },
+                },
+                "runs": runs,
+                "selected_run_id": selected_run_id,
+                "state_machine": {
+                    "ordered_states": [
+                        "INGESTED",
+                        "PROFILED",
+                        "MAPPING_PROPOSED",
+                        "AWAITING_APPROVAL",
+                        "APPROVED",
+                        "RECONCILED",
+                        "VERIFIED",
+                        "REPORTED",
+                    ],
+                    "current_state": selected_run["state"] if selected_run else "IDLE",
+                    "retry_count": int(selected_run["retry_count"]) if selected_run else 0,
+                    "last_error": selected_run.get("last_error") if selected_run else None,
+                    "steps": agent_steps,
+                },
+                "a2a_tasks": a2a_tasks,
+                "trace": trace_dict,
+                "mapping_versions": mapping_versions,
+                "quarantine_log": quarantine_log,
+            }
 
     return router

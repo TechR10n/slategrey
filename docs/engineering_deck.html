@@ -242,7 +242,7 @@
               <li>Steps 3 &amp; 4 return <strong>HTTP 403</strong> and zero Gold KPIs publish prior to VP sign-off.</li>
               <li>Locking <strong>ApprovedMapping vN</strong> binds <code>(approver, timestamp, SHA-256(data_manifest, mapping, rules, policy))</code>.</li>
               <li>VPs can <strong>edit</strong> GL buckets, customer merges, and policies (incl. <strong>2.30x</strong> vs <strong>1.82x</strong> pipeline basis) with a <strong>Live EBITDA Decision Impact Preview</strong> before locking.</li>
-              <li>One unified Databricks App hosts the VP UI (<code>/</code>), stateless MCP (<code>/mcp</code>), and A2A 1.0.0 role servers (<code>/a2a/*</code>).</li>
+              <li>One unified Databricks App hosts the VP UI (<code>/</code>), separate <strong>AI Engineer Console (<code>/engineer</code>)</strong>, stateless MCP (<code>/mcp</code>), and A2A 1.0.0 role servers (<code>/a2a/*</code>).</li>
             </ul>
           </div>
           <div class="panel accent">
@@ -322,8 +322,8 @@
           <tbody>
             <tr>
               <td><strong>Unified Databricks App</strong></td>
-              <td><strong>1 FastAPI/React App</strong> (<code>app.yaml</code>) serving VP UI (<code>/</code>), REST (<code>/api/*</code>), Stateless MCP (<code>/mcp</code>, 9 tools), &amp; 4 A2A 1.0.0 roles (<code>/a2a/*</code>). <strong>LIVE &amp; RUNNING.</strong></td>
-              <td><strong>Compute → Apps → <code>slategrey-pe-accelerator</code></strong> (URL, Logs, Permissions)</td>
+              <td><strong>1 FastAPI/React App</strong> (<code>app.yaml</code>) serving VP UI (<code>/</code>), <strong>AI Engineer Console (<code>/engineer</code>)</strong>, Stateless MCP (<code>/mcp</code>), &amp; 4 A2A 1.0.0 roles (<code>/a2a/*</code>). <strong>LIVE &amp; RUNNING.</strong></td>
+              <td><strong>Compute → Apps → <code>slategrey-pe-accelerator</code></strong> → <code>/</code> or <code>/engineer</code></td>
             </tr>
             <tr>
               <td><strong>Unity Catalog &amp; Metric Views</strong></td>
@@ -343,7 +343,7 @@
             <tr>
               <td><strong>MLflow Tracing &amp; Audit Spans</strong></td>
               <td>1 trace/run across 10 span types (<code>A2A</code>, <code>MCP</code>, <code>LLM</code>, <code>GUARDRAIL</code>, <code>HITL</code>, <code>VERIFIER</code>). Live <code>mlflow.start_span</code> with <code>--extra databricks</code>; JSON traces by default.</td>
-              <td><strong>Experiments → Traces</strong> (live MLflow) · <code>outputs/&lt;co&gt;/trace_latest.json</code></td>
+              <td><strong>App <code>/engineer</code> Waterfall</strong> · <strong>Experiments → Traces</strong> · <code>trace_latest.json</code></td>
             </tr>
             <tr>
               <td><strong>Genie &amp; Ontology</strong></td>

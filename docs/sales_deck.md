@@ -45,7 +45,7 @@ When a private equity firm acquires a new portfolio company, leadership waits we
 3. **Certified Baseline:** Board-ready 12-month Revenue, Gross Margin, EBITDA, DSO, Top-10, Pipeline, and GL-to-billing bridge. Click any number to inspect supporting invoices and ledger entries.
 4. **Memo & Replay:** Export an Operating Partner memo in one click, then replay the exact same playbook on Acquisition #2.
 
-> **Built-In Safety Net:** Even a **$0.01** post-approval invoice edit—or two offsetting errors that cancel to zero—automatically pauses publication and keeps your last approved executive baseline safely intact until re-approved.
+> **Built-In Safety Net & Technical Transparency:** Even a **$0.01** post-approval invoice edit—or two offsetting errors that cancel to zero—automatically pauses publication and keeps your last approved executive baseline safely intact. Your VP screen stays jargon-free, while technical/audit teams have a separate built-in inspector console behind the scenes.
 
 ---
 

@@ -73,11 +73,11 @@ INGESTED -> PROFILED -> MAPPING_PROPOSED -> AWAITING_APPROVAL [TASK_STATE_INPUT_
 
 | Databricks Capability | Technical Spec & Live Status | Databricks UI Navigation Path |
 |---|---|---|
-| **Unified Databricks App** | 1 FastAPI/React app (`app.yaml`) serving VP UI (`/`), REST (`/api/*`), Stateless MCP (`/mcp`, 9 tools), & 4 A2A 1.0.0 roles (`/a2a/*`). **LIVE & RUNNING.** | **Compute → Apps → `slategrey-pe-accelerator`** (URL, Logs, Permissions) |
+| **Unified Databricks App** | 1 FastAPI/React app (`app.yaml`) serving VP UI (`/`), **AI Engineer Console (`/engineer`)**, Stateless MCP (`/mcp`, 9 tools), & 4 A2A 1.0.0 roles (`/a2a/*`). **LIVE & RUNNING.** | **Compute → Apps → `slategrey-pe-accelerator`** → `/` or `/engineer` |
 | **Unity Catalog & Metric Views** | `workspace.dev_<user>_slategrey` + Volume `raw_exports`; 6 UC Metric Views (`mv_*`, live `WITH METRICS` **PASS**) + 12 governed SQL views. | **Catalog → `workspace` → `dev_<user>_slategrey`** · **SQL Editor** |
 | **Serverless Bundle Jobs (4)** | 4 Python wheel tasks (`slategrey-jobs`): `01 Create Schemas`, `02 Bronze Load`, `03 Semantic Layer`, `04 Core Baseline`. **DEPLOYED.** | **Jobs & Pipelines → Jobs** → filter `SlateGrey` |
 | **Unity AI Gateway** | `/ai-gateway/mlflow/v1/responses` (fallback `chat/completions`), 11 live `system.ai.*` models (`llama-4-maverick` HTTP 200) + offline fallback. | **Serving / AI Gateway** · CLI `databricks ai-gateway list-model-services` |
-| **MLflow Tracing & Spans** | 1 trace/run across 10 span types (`A2A`, `MCP`, `LLM`, `GUARDRAIL`, `HITL`, `VERIFIER`). Live `mlflow.start_span` with `--extra databricks`; JSON traces by default. | **Experiments → Traces** (live MLflow) · `outputs/<co>/trace_latest.json` |
+| **MLflow Tracing & Spans** | 1 trace/run across 10 span types (`A2A`, `MCP`, `LLM`, `GUARDRAIL`, `HITL`, `VERIFIER`). Live `mlflow.start_span` with `--extra databricks`; JSON traces by default. | **App `/engineer` Waterfall** · **Experiments → Traces** · `outputs/<co>/trace_latest.json` |
 | **Genie & Ontology** | Sanitized `pe_forensic_ontology.yaml` + `gold.ontology_concepts`; `/genie/spaces` & `/knowledge/pages` HTTP 200 on Free Edition. | **Genie** (bind to `mv_*` views) · **Workspace → `.bundle/.../files`** |
 
 > **Full Technical Specifications, Endpoint Matrix & MLflow Setup:** [github.com/TechR10n/slategrey#databricks-technical-specifications--navigation-guide](https://github.com/TechR10n/slategrey#databricks-technical-specifications--navigation-guide)

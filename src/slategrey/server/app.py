@@ -104,6 +104,7 @@ def create_app(
         }
 
     @app.get("/", response_model=None)
+    @app.get("/engineer", response_model=None)
     async def root() -> FileResponse | dict[str, object]:
         index_html = static_dir / "index.html"
         if index_html.exists():

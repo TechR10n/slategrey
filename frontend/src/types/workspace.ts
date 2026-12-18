@@ -400,3 +400,137 @@ export interface ApproveResponse {
   message?: string
   workspace: WorkspacePayload
 }
+
+export interface TraceSpanItem {
+  span_id: string
+  trace_id: string
+  run_id: string
+  name: string
+  span_type: string
+  started_at: string
+  ended_at: string
+  duration_ms: number
+  status: string
+  attributes: Record<string, unknown>
+  inputs: Record<string, unknown>
+  outputs: Record<string, unknown>
+  error?: string | null
+}
+
+export interface EngineeringTelemetry {
+  protocols: {
+    mcp: {
+      endpoint: string
+      protocol_version: string
+      session_mode: string
+      tools: {
+        name: string
+        description: string
+        inputSchema: Record<string, unknown>
+      }[]
+    }
+    a2a: {
+      protocol_version: string
+      directory_card_url: string
+      roles: {
+        role: string
+        card_url: string
+        endpoint: string
+        task_count: number
+        card: {
+          name: string
+          description: string
+          version: string
+          skills: { id: string; name: string; tags: string[] }[]
+        }
+      }[]
+    }
+    model_gateway: {
+      model_service: string
+      live_enabled: boolean
+      mode: string
+      primary_endpoint: string
+      fallback_endpoint: string
+    }
+    ontology: {
+      ontology_id: string
+      version: string
+      governance_boundary: Record<string, unknown>
+      counts: {
+        entities: number
+        forensic_concepts: number
+        kpis: number
+        signals: number
+        total: number
+      }
+    }
+  }
+  runs: {
+    run_id: string
+    company_id: string
+    display_name: string
+    state: string
+    current_mapping_version: number
+    retry_count: number
+    last_error: string | null
+    updated_at: string
+  }[]
+  selected_run_id: string | null
+  state_machine: {
+    ordered_states: string[]
+    current_state: string
+    retry_count: number
+    last_error: string | null
+    steps: {
+      step_order: number
+      agent_role: string
+      status: string
+      attempt: number
+      detail: Record<string, unknown>
+      recorded_at: string
+    }[]
+  }
+  a2a_tasks: {
+    task_id: string
+    run_id: string
+    role: string
+    state: string
+    context_id: string | null
+    message: string
+    model_mode: string | null
+    history: { state: string; timestamp: string; message?: string }[]
+    updated_at: string
+  }[]
+  trace: {
+    trace_id: string
+    run_id: string
+    company_id: string
+    created_at: string
+    tracing_backend: string
+    span_count: number
+    total_duration_ms: number
+    source?: string
+    spans: TraceSpanItem[]
+  } | null
+  mapping_versions: {
+    run_id: string
+    mapping_version: number
+    company_id: string
+    status: string
+    approved_by: string | null
+    approved_at: string | null
+    approval_digest: string
+    data_manifest_sha256: string
+    rules_version: string
+    created_at: string
+  }[]
+  quarantine_log: {
+    company_id: string
+    source_system: string
+    record_id: string
+    rule_concept_id: string
+    raw_text_sha256: string
+    matched_pattern: string
+    status: string
+  }[]
+}

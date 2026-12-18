@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from './api/client'
+import { EngineerConsole } from './components/EngineerConsole'
 import { LineageDrawer } from './components/LineageDrawer'
 import { Masthead, type StepNumber } from './components/Masthead'
 import { Step1Triage } from './components/Step1Triage'
@@ -13,7 +14,14 @@ import type {
   WorkspacePayload,
 } from './types/workspace'
 
+function detectInitialEngineerView(): boolean {
+  const path = window.location.pathname.toLowerCase()
+  const params = new URLSearchParams(window.location.search)
+  return path.startsWith('/engineer') || params.get('view') === 'engineer'
+}
+
 export function App() {
+  const [engineerMode, setEngineerMode] = useState<boolean>(detectInitialEngineerView)
   const [companies, setCompanies] = useState<CompanySummary[]>([])
   const [activeCompanyId, setActiveCompanyId] = useState<string>('northbeam')
   const [workspace, setWorkspace] = useState<WorkspacePayload | null>(null)
@@ -181,6 +189,21 @@ export function App() {
     void loadCompanyWorkspace('southridge', 2)
   }
 
+  const handleOpenEngineerConsole = () => {
+    window.history.pushState({}, '', '/engineer')
+    setEngineerMode(true)
+  }
+
+  const handleBackToVp = () => {
+    window.history.pushState({}, '', '/')
+    setEngineerMode(false)
+    void loadCompanyWorkspace(activeCompanyId, activeStep)
+  }
+
+  if (engineerMode) {
+    return <EngineerConsole onBackToVp={handleBackToVp} />
+  }
+
   return (
     <div className="app-shell">
       <Masthead
@@ -290,7 +313,17 @@ export function App() {
       <footer className="footer-bar">
         <div className="container footer-inner">
           <span>Slate Grey Capital · Day-1 Portfolio Quality of Earnings Accelerator</span>
-          <span>Deterministic Decimal Engine · Human-Gated Approval Digest · Tenant-Isolated Lineage</span>
+          <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
+            <span>Deterministic Decimal Engine · Human-Gated Sign-Off · Row-Level Audit Trail</span>
+            <button
+              type="button"
+              className="btn-text"
+              style={{ fontSize: 12, color: 'var(--ink-muted)' }}
+              onClick={handleOpenEngineerConsole}
+            >
+              AI Engineer Console
+            </button>
+          </div>
         </div>
       </footer>
 

@@ -1,6 +1,7 @@
 import type {
   ApproveResponse,
   CompanySummary,
+  EngineeringTelemetry,
   ImpactPreview,
   LineagePayload,
   PlaybookReuseReport,
@@ -91,5 +92,28 @@ export const api = {
 
   memoDownloadUrl(companyId: string): string {
     return `/api/companies/${encodeURIComponent(companyId)}/memo.md`
+  },
+
+  getEngineeringTelemetry(runId?: string): Promise<EngineeringTelemetry> {
+    const qs = runId ? `?run_id=${encodeURIComponent(runId)}` : ''
+    return requestJson(`/api/engineering/telemetry${qs}`)
+  },
+
+  async probeMcp(method: string, params: Record<string, unknown> = {}): Promise<{
+    protocolVersion: string | null
+    sessionMode: string | null
+    body: unknown
+  }> {
+    const resp = await fetch('/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: `eng-${Date.now()}`, method, params }),
+    })
+    const body = await resp.json()
+    return {
+      protocolVersion: resp.headers.get('MCP-Protocol-Version'),
+      sessionMode: resp.headers.get('X-MCP-Session-Mode'),
+      body,
+    }
   },
 }

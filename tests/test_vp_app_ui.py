@@ -29,11 +29,24 @@ def test_single_databricks_app_serves_ui_mcp_and_a2a(tmp_path: Path) -> None:
     runtime = _make_runtime(tmp_path)
     try:
         with TestClient(runtime.app, base_url="http://slategrey.local") as client:
-            # Built React UI served at /
+            # Built React UI served at / and /engineer
             r_root = client.get("/")
             assert r_root.status_code == 200
             assert "text/html" in r_root.headers["content-type"]
             assert "Slate Grey Capital" in r_root.text
+
+            r_eng = client.get("/engineer")
+            assert r_eng.status_code == 200
+            assert "text/html" in r_eng.headers["content-type"]
+
+            # Engineering telemetry endpoint works on cold start too
+            r_tel = client.get("/api/engineering/telemetry")
+            assert r_tel.status_code == 200
+            tel = r_tel.json()
+            assert tel["protocols"]["mcp"]["session_mode"] == "stateless-disabled"
+            assert len(tel["protocols"]["mcp"]["tools"]) == 9
+            assert len(tel["protocols"]["a2a"]["roles"]) == 4
+            assert tel["protocols"]["ontology"]["counts"]["total"] == 35
 
             # Status endpoint confirms UI + MCP + A2A all on one app
             r_status = client.get("/api/status")
@@ -253,5 +266,16 @@ def test_four_step_vp_workflow_human_gate_preview_lineage_stale_and_southridge_p
             assert len(pb["new_approvals_required"]) == 3
             # Southridge baseline remains strictly locked until independently approved!
             assert client.get("/api/companies/southridge/baseline").status_code == 403
+
+            # 7. AI Engineer Console telemetry reflects live runs, A2A tasks, spans, digests, and quarantine log
+            tel_resp = client.get(f"/api/engineering/telemetry?run_id={run_id}")
+            assert tel_resp.status_code == 200
+            tel = tel_resp.json()
+            assert tel["selected_run_id"] == run_id
+            assert tel["state_machine"]["current_state"] == "REPORTED"
+            assert len(tel["a2a_tasks"]) == 4
+            assert tel["trace"] is not None and tel["trace"]["span_count"] > 0
+            assert len(tel["mapping_versions"]) >= 1
+            assert any(q["record_id"] == "OPP-3185" for q in tel["quarantine_log"])
     finally:
         runtime.lakehouse.close()

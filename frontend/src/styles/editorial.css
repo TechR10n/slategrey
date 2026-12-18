@@ -1197,6 +1197,120 @@ select {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
+  align-items: center;
+}
+
+/* AI Engineer & Protocol Console */
+.state-track {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  border: 1px solid var(--rule-strong);
+  background: var(--bg-sheet);
+}
+
+.state-node {
+  padding: 10px 8px;
+  border-right: 1px solid var(--rule-hairline);
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.state-node:last-child {
+  border-right: none;
+}
+
+.state-node.reached {
+  background: var(--status-ok-soft);
+  color: var(--status-ok);
+}
+
+.state-node.current {
+  background: var(--slate-deep);
+  color: #f8f6f1;
+}
+
+.state-node-name {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+.eng-role-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.eng-role-card {
+  background: var(--bg-sheet);
+  border: 1px solid var(--rule-hairline);
+  border-top: 2px solid var(--slate-deep);
+  padding: 14px 16px;
+}
+
+.span-row-btn {
+  width: 100%;
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 10px 14px;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 92px 240px 1fr 84px 58px;
+  align-items: center;
+  gap: 12px;
+}
+
+.span-row-btn:hover {
+  background: var(--bg-paper);
+}
+
+.span-type-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 6px;
+  background: var(--bg-tint);
+  color: var(--slate-deep);
+  text-align: center;
+}
+
+.span-type-tag.type-guardrail,
+.span-type-tag.type-hitl {
+  background: var(--accent-burnt-soft);
+  color: var(--accent-burnt);
+}
+
+.span-type-tag.type-llm {
+  background: var(--status-ok-soft);
+  color: var(--status-ok);
+}
+
+.span-bar-track {
+  height: 8px;
+  background: var(--bg-tint);
+  display: block;
+  position: relative;
+}
+
+.span-bar-fill {
+  height: 100%;
+  background: var(--slate-deep);
+  display: block;
+}
+
+.span-bar-fill.err {
+  background: var(--status-crit);
+}
+
+.eng-json-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding-top: 12px;
 }
 
 @media (max-width: 960px) {
@@ -1209,8 +1323,15 @@ select {
   .multiples-grid,
   .bridge-equation,
   .review-layout,
-  .playbook-grid {
+  .playbook-grid,
+  .state-track,
+  .eng-role-grid,
+  .eng-json-grid {
     grid-template-columns: 1fr;
+  }
+  .span-row-btn {
+    grid-template-columns: 1fr;
+    gap: 4px;
   }
   .step-btn + .step-btn,
   .export-cell + .export-cell,
