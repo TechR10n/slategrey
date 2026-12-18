@@ -495,6 +495,13 @@ class A2ARoleExecutor:
         assert run_info is not None
         display_name = run_info["display_name"]
         output_dir = Path(run_info["output_dir"])
+        mv_num = int(run_info["current_mapping_version"])
+        mv_rec = self.lakehouse.get_mapping_version(run_id, mv_num)
+        approved_pipeline_policy = (
+            str(mv_rec["policy"].get("pipeline_coverage_basis", "exclude_quarantined_and_renewals"))
+            if mv_rec
+            else "exclude_quarantined_and_renewals"
+        )
 
         # Query gold_kpis summary + gold_reconciliation manual accruals (never raw untrusted text!)
         gold_kpis_rows = self.lakehouse.conn.execute(
@@ -543,7 +550,8 @@ class A2ARoleExecutor:
                 "top10_concentration_pct": f"{kpi_map.get(('top10_customer_concentration', 'TTM', 'approved'), 'N/A')}%",
                 "pipeline_all_open_x": f"{kpi_map.get(('pipeline_coverage', '2027-Q1', 'exclude_quarantined_only'), 'N/A')}x",
                 "pipeline_net_new_x": f"{kpi_map.get(('pipeline_coverage', '2027-Q1', 'exclude_quarantined_and_renewals'), 'N/A')}x",
-                "pipeline_reported_coverage_x": f"{kpi_map.get(('pipeline_coverage', '2027-Q1', 'exclude_quarantined_and_renewals'), 'N/A')}x",
+                "pipeline_reported_coverage_x": f"{kpi_map.get(('pipeline_coverage', '2027-Q1', approved_pipeline_policy), 'N/A')}x",
+                "pipeline_reported_policy": approved_pipeline_policy,
             },
             "semantic_view_counts": {
                 "mv_revenue_rows": rev_metric["row_count"],

@@ -12,7 +12,7 @@ variables:
     description: "Unity Catalog managed volume for raw portfolio company CSV exports"
     default: raw_exports
   app_name:
-    description: "Databricks App name hosting /mcp (stateless MCP) and /a2a/<role> (A2A 1.0.0)"
+    description: "Single Databricks App hosting the 4-Step Editorial VP UI (/), Stateless MCP (/mcp), and A2A 1.0.0 (/a2a/<role>)"
     default: slategrey-pe-accelerator
 
 artifacts:
@@ -39,7 +39,7 @@ resources:
   apps:
     slategrey_app:
       name: ${var.app_name}
-      description: "Slate Grey Capital PE Day-1 Portfolio Accelerator — Stateless MCP (/mcp) + A2A 1.0.0 (/a2a/<role>)"
+      description: "Slate Grey Capital PE Day-1 Portfolio Accelerator — Editorial 4-Step VP UI (/), Stateless MCP (/mcp), and A2A 1.0.0 (/a2a/<role>)"
       source_code_path: .
 
   jobs:

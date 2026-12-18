@@ -105,7 +105,13 @@ def compute_kpi_baseline(
     lineage: list[LineageRow] = []
 
     non_void_billing = [r for r in audit.silver_billing if r["is_void"] == 0]
-    dedup_gl = [r for r in audit.silver_gl if r["is_duplicate"] == 0]
+    dup_policy = mapping.policy.get("remove_duplicate_gl_expenses", "remove_confirmed_duplicates")
+    remove_dups = dup_policy not in (False, "false", "False", "keep_raw_duplicates")
+    dedup_gl = (
+        [r for r in audit.silver_gl if r["is_duplicate"] == 0]
+        if remove_dups
+        else list(audit.silver_gl)
+    )
 
     periods = sorted({r["invoice_period"] for r in non_void_billing})
 

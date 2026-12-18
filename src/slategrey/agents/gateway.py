@@ -336,6 +336,13 @@ class UnityGatewayModelAdapter:
 
             policy_choices = [
                 PolicyChoiceProposal(
+                    policy_key="remove_duplicate_gl_expenses",
+                    proposed_value="remove_confirmed_duplicates",
+                    concept_id="pe.forensic.duplicate_expense_detection",
+                    confidence=0.99,
+                    rationale="Exclude confirmed duplicate GL expense lines (including date-format-masked duplicates) while retaining both entry IDs in audit lineage.",
+                ),
+                PolicyChoiceProposal(
                     policy_key="revenue_system_of_record",
                     proposed_value="billing_invoiced_system_of_record",
                     concept_id="pe.kpi.monthly_revenue",

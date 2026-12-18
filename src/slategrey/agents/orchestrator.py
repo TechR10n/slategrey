@@ -20,7 +20,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from fastapi.testclient import TestClient
 
@@ -43,7 +43,9 @@ from slategrey.core.reports import (
 )
 from slategrey.lakehouse.catalog import LakehouseCatalog
 from slategrey.lakehouse.semantic import apply_sql_semantic_layer
-from slategrey.server.app import SlateGreyRuntime
+
+if TYPE_CHECKING:
+    from slategrey.server.app import SlateGreyRuntime
 
 
 class OrchestratorState(StrEnum):
@@ -241,6 +243,7 @@ class A2APortfolioOrchestrator:
         approved_at: str | None = None,
         account_overrides: dict[str, str] | None = None,
         customer_alias_overrides: dict[str, str] | None = None,
+        replace_customer_aliases: bool = False,
         policy_overrides: dict[str, Any] | None = None,
     ) -> MappingProposal:
         """Record human approval binding (approver, timestamp, SHA-256 digest)."""
@@ -254,6 +257,7 @@ class A2APortfolioOrchestrator:
             approved_at=approved_at,
             account_overrides=account_overrides,
             customer_alias_overrides=customer_alias_overrides,
+            replace_customer_aliases=replace_customer_aliases,
             policy_overrides=policy_overrides,
         )
         self.runtime.lakehouse.upsert_run(

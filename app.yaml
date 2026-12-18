@@ -11,5 +11,7 @@ env:
     value: "src"
   - name: SLATEGREY_DB_PATH
     value: "/tmp/slategrey_app.db"
+  - name: SLATEGREY_OUTPUTS_ROOT
+    value: "/tmp/slategrey_outputs"
   - name: SLATEGREY_GATEWAY_MODEL
     value: "system.ai.meta-llama-3-3-70b-instruct"

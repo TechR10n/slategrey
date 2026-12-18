@@ -3,8 +3,8 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
-dist/
-build/
+/dist/
+/build/
 
 # Testing & linting
 .pytest_cache/
@@ -22,6 +22,11 @@ build/
 
 # Databricks bundle local state
 .databricks/
+
+# Node / Frontend dependencies (compiled static bundle lives in src/slategrey/server/static)
+node_modules/
+frontend/node_modules/
+*.tsbuildinfo
 
 # OS / Editor
 .DS_Store

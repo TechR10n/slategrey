@@ -7,7 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from slategrey.agents.gateway import UnityGatewayModelAdapter
 from slategrey.lakehouse.catalog import LakehouseCatalog
@@ -24,6 +25,7 @@ from slategrey.server.mcp_server import (
     StatelessMCPToolkit,
     build_mcp_router,
 )
+from slategrey.server.ui_api import build_ui_router
 
 
 @dataclass
@@ -69,13 +71,43 @@ def create_app(
     app = FastAPI(
         title="Slate Grey Capital — PE Day-1 Portfolio Accelerator",
         version="1.0.0",
-        description="Stateless Streamable HTTP MCP (/mcp) + A2A 1.0.0 Role Servers (/a2a/<role>)",
+        description="Editorial 4-Step VP Databricks App + Stateless MCP (/mcp) + A2A 1.0.0 Role Servers (/a2a/<role>)",
     )
     app.include_router(build_mcp_router(toolkit))
     app.include_router(build_a2a_router(executor))
 
-    @app.get("/")
-    async def root() -> dict[str, object]:
+    runtime = SlateGreyRuntime(
+        app=app,
+        lakehouse=lakehouse,
+        mcp_toolkit=toolkit,
+        a2a_executor=executor,
+        model_adapter=adapter,
+        tracers=tracers,
+    )
+    app.include_router(build_ui_router(runtime))
+
+    static_dir = Path(__file__).resolve().parent / "static"
+    assets_dir = static_dir / "assets"
+    if assets_dir.exists():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="ui-assets")
+
+    @app.get("/api/status")
+    async def api_status() -> dict[str, object]:
+        return {
+            "service": "slategrey-pe-accelerator",
+            "status": "ok",
+            "ui_ready": (static_dir / "index.html").exists(),
+            "mcp_endpoint": "/mcp",
+            "mcp_protocol_version": MCP_PROTOCOL_VERSION,
+            "a2a_protocol_version": A2A_PROTOCOL_VERSION,
+            "agent_cards": [f"/a2a/{r}/.well-known/agent-card.json" for r in ROLE_NAMES],
+        }
+
+    @app.get("/", response_model=None)
+    async def root() -> FileResponse | dict[str, object]:
+        index_html = static_dir / "index.html"
+        if index_html.exists():
+            return FileResponse(index_html)
         return {
             "service": "slategrey-pe-accelerator",
             "status": "ok",
@@ -118,14 +150,7 @@ def create_app(
             },
         )
 
-    return SlateGreyRuntime(
-        app=app,
-        lakehouse=lakehouse,
-        mcp_toolkit=toolkit,
-        a2a_executor=executor,
-        model_adapter=adapter,
-        tracers=tracers,
-    )
+    return runtime
 
 
 def _create_default_asgi_app() -> FastAPI:

@@ -292,6 +292,20 @@ CREATE TABLE IF NOT EXISTS a2a_tasks (
     updated_at TEXT NOT NULL,
     PRIMARY KEY (task_id)
 );
+
+CREATE TABLE IF NOT EXISTS company_approved_snapshots (
+    company_id TEXT NOT NULL,
+    run_id TEXT NOT NULL,
+    mapping_version INTEGER NOT NULL,
+    approval_digest TEXT NOT NULL,
+    approved_by TEXT,
+    approved_at TEXT,
+    baseline_json TEXT NOT NULL,
+    memo_json TEXT,
+    memo_markdown TEXT,
+    recorded_at TEXT NOT NULL,
+    PRIMARY KEY (company_id)
+);
 """
 
 
@@ -807,6 +821,77 @@ class LakehouseCatalog:
         ).fetchone()
         return dict(row) if row else None
 
+    def get_latest_run_for_company(self, company_id: str) -> dict[str, Any] | None:
+        row = self.conn.execute(
+            """
+            SELECT * FROM run_registry
+            WHERE company_id = ?
+            ORDER BY updated_at DESC, rowid DESC
+            LIMIT 1
+            """,
+            (company_id,),
+        ).fetchone()
+        return dict(row) if row else None
+
+    def list_runs_for_company(self, company_id: str) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            """
+            SELECT * FROM run_registry
+            WHERE company_id = ?
+            ORDER BY updated_at DESC, rowid DESC
+            """,
+            (company_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def save_approved_baseline_snapshot(
+        self,
+        *,
+        company_id: str,
+        run_id: str,
+        mapping_version: int,
+        approval_digest: str,
+        approved_by: str | None,
+        approved_at: str | None,
+        baseline_payload: dict[str, Any],
+        memo_payload: dict[str, Any] | None = None,
+        memo_markdown: str | None = None,
+    ) -> None:
+        with self.conn:
+            self.conn.execute(
+                """
+                INSERT OR REPLACE INTO company_approved_snapshots (
+                    company_id, run_id, mapping_version, approval_digest,
+                    approved_by, approved_at, baseline_json, memo_json,
+                    memo_markdown, recorded_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    company_id,
+                    run_id,
+                    mapping_version,
+                    approval_digest,
+                    approved_by,
+                    approved_at,
+                    json.dumps(baseline_payload, sort_keys=True),
+                    json.dumps(memo_payload, sort_keys=True) if memo_payload is not None else None,
+                    memo_markdown,
+                    _utc_now(),
+                ),
+            )
+
+    def get_approved_baseline_snapshot(self, company_id: str) -> dict[str, Any] | None:
+        row = self.conn.execute(
+            "SELECT * FROM company_approved_snapshots WHERE company_id = ?",
+            (company_id,),
+        ).fetchone()
+        if not row:
+            return None
+        d = dict(row)
+        d["baseline"] = json.loads(d.pop("baseline_json"))
+        d["memo"] = json.loads(d.pop("memo_json")) if d["memo_json"] else None
+        return d
+
     def save_quality_findings(
         self, run_id: str, company_id: str, findings: list[dict[str, Any]]
     ) -> None:
@@ -939,6 +1024,7 @@ class LakehouseCatalog:
         approved_at: str | None = None,
         account_overrides: dict[str, str] | None = None,
         customer_alias_overrides: dict[str, str] | None = None,
+        replace_customer_aliases: bool = False,
         policy_overrides: dict[str, Any] | None = None,
     ) -> MappingProposal:
         from slategrey.core.forensic import compute_approval_digest
@@ -952,9 +1038,12 @@ class LakehouseCatalog:
         buckets = dict(rec["account_buckets"])
         if account_overrides:
             buckets.update(account_overrides)
-        aliases = dict(rec["customer_aliases"])
-        if customer_alias_overrides:
-            aliases.update(customer_alias_overrides)
+        if replace_customer_aliases and customer_alias_overrides is not None:
+            aliases = dict(customer_alias_overrides)
+        else:
+            aliases = dict(rec["customer_aliases"])
+            if customer_alias_overrides:
+                aliases.update(customer_alias_overrides)
         policy = dict(rec["policy"])
         if policy_overrides:
             policy.update(policy_overrides)
