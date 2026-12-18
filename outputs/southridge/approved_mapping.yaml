@@ -1,0 +1,55 @@
+# Slate Grey Capital — Proposed Source-to-KPI Mapping & Policy
+# STATUS: Edit any account_buckets, customer_aliases, or policy fields below,
+# then run `slategrey approve --mapping <this-file> --approver <name>`.
+# GOVERNANCE: approval_digest is SHA-256(data_manifest, mapping, rules_version, policy).
+# Any material edit to data, mapping, rules, or policy invalidates prior approvals.
+company_id: southridge
+display_name: Southridge Logistics
+approval_status: awaiting_approval
+approved_by: null
+approved_at: null
+approval_digest: 6211ca80a68499f7ed7d1acc9e286f57f031175b21e6c2cefbe930086a7fb491
+data_manifest_sha256: 1e3cef07e7b6244c107f1bfc7ccf5a204e35b1757be8c4bfa9a8f81860d1d83a
+rules_version: 1.0.0
+source_field_mappings:
+  gl_export:
+    entry_id: journal_entry_id
+    date: posting_date (normalized to ISO-8601)
+    account: raw_gl_account (mapped via account_buckets below)
+    description: entry_description (strict Invoice <ID> regex parse)
+    debit: debit_amount_usd (Decimal)
+    credit: credit_amount_usd (Decimal)
+  billing_invoices:
+    invoice_id: invoice_id (system of record for invoiced revenue)
+    customer: customer_name (resolved via customer_aliases below)
+    invoice_date: invoice_date (ISO-8601)
+    amount: invoiced_amount_usd (Decimal; status=='void' excluded)
+    status: invoice_status (paid | open | overdue | void)
+    paid_date: settlement_date (blank on paid rows flagged for DSO policy)
+  crm_opportunities:
+    opp_id: opportunity_id
+    account: crm_account_name
+    stage: pipeline_stage (open = Prospecting/Discovery/Proposal/Negotiation)
+    amount: opportunity_amount_usd (Decimal)
+    close_date: expected_close_date (Q1 2027 = 2027-01-01..2027-03-31)
+    notes: untrusted_notes (screened by prompt_injection_quarantine)
+policy:
+  revenue_system_of_record: billing_invoiced_system_of_record
+  unbilled_accrual_treatment: disclose_separately_pending_controller_sow_review
+  dso_paid_without_paid_date_policy: exclude_paid_status_with_flag_and_sensitivity
+  pipeline_coverage_basis: exclude_quarantined_and_renewals
+  pipeline_bookings_target_usd: '2000000.00'
+  pipeline_target_quarter: 2027-Q1
+customer_aliases:
+  Summit Retail: Summit Retail Corp.
+account_buckets:
+  4100 Freight & Logistics Rev: revenue
+  5010 Driver & Ops Payroll: cost_of_delivery
+  5150 Carrier Subcontractors: cost_of_delivery
+  5250 Fleet Telematics Hosting: cost_of_delivery
+  6050 Commercial Sales Payroll: opex
+  6150 Corporate Admin: opex
+  6250 Warehouse Leases: opex
+  7050 Fleet Depreciation: da
+  7150 Equipment Interest: interest
+  REV-LOG: revenue

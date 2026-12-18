@@ -1,0 +1,27 @@
+version: "0.1"
+view_name: mv_pipeline_coverage
+display_name: "Q1 2027 Pipeline Coverage"
+concept_id: "pe.kpi.pipeline_coverage"
+synonyms:
+  - "Q1 Pipeline Coverage"
+  - "Bookings Coverage Ratio"
+  - "Open Pipeline Ratio"
+comment: "Ontology concept_id=pe.kpi.pipeline_coverage. Q1 2027 open stages (non-quarantined) divided by new bookings target; exposes both gross open and net-new-only ratios."
+source: "${catalog}.${schema}.silver_crm"
+filter: "is_quarantined = 0 AND in_q1_2027_open = 1"
+dimensions:
+  - name: company_id
+    expr: company_id
+measures:
+  - name: open_pipeline_all_usd
+    display_name: "Q1 2027 Open Pipeline (Excl. Quarantined)"
+    expr: "SUM(CAST(amount_dec AS DECIMAL(18,2)))"
+  - name: open_pipeline_net_new_usd
+    display_name: "Q1 2027 Open Pipeline (Excl. Quarantined & Renewals)"
+    expr: "SUM(CASE WHEN is_renewal_flagged = 0 THEN CAST(amount_dec AS DECIMAL(18,2)) ELSE 0 END)"
+  - name: coverage_all_x
+    display_name: "Coverage Ratio (Excl. Quarantined Only)"
+    expr: "ROUND(SUM(CAST(amount_dec AS DECIMAL(18,2))) / NULLIF(MAX(CAST(bookings_target_dec AS DECIMAL(18,2))), 0), 2)"
+  - name: coverage_net_new_x
+    display_name: "Coverage Ratio (Excl. Quarantined & Renewals)"
+    expr: "ROUND(SUM(CASE WHEN is_renewal_flagged = 0 THEN CAST(amount_dec AS DECIMAL(18,2)) ELSE 0 END) / NULLIF(MAX(CAST(bookings_target_dec AS DECIMAL(18,2))), 0), 2)"

@@ -1,0 +1,24 @@
+version: "0.1"
+view_name: mv_revenue
+display_name: "Monthly Invoiced Revenue"
+concept_id: "pe.kpi.monthly_revenue"
+synonyms:
+  - "Services Revenue"
+  - "Invoiced Revenue"
+  - "Monthly Top Line"
+comment: "Ontology concept_id=pe.kpi.monthly_revenue. Non-void billing invoices by month (billing is system of record for invoiced revenue)."
+source: "${catalog}.${schema}.silver_billing"
+filter: "is_void = 0"
+dimensions:
+  - name: company_id
+    expr: company_id
+  - name: period
+    expr: invoice_period
+measures:
+  - name: revenue_usd
+    display_name: "Invoiced Revenue (USD)"
+    expr: "SUM(CAST(amount_dec AS DECIMAL(18,2)))"
+    comment: "Additive monthly invoiced services revenue excluding void invoices."
+  - name: invoice_count
+    display_name: "Non-Void Invoice Count"
+    expr: "COUNT(invoice_id)"

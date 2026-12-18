@@ -1,0 +1,21 @@
+version: "0.1"
+view_name: mv_ebitda
+display_name: "Monthly & TTM EBITDA"
+concept_id: "pe.kpi.ebitda"
+synonyms:
+  - "Earnings Before Interest Taxes Depreciation Amortization"
+  - "Operating Profit Proxy"
+comment: "Ontology concept_id=pe.kpi.ebitda. Revenue minus cost of delivery minus operating expenses; excludes D&A, interest, and taxes."
+source: "${catalog}.${schema}.gold_monthly_pnl_base"
+dimensions:
+  - name: company_id
+    expr: company_id
+  - name: period
+    expr: period
+measures:
+  - name: ebitda_usd
+    display_name: "EBITDA (USD)"
+    expr: "SUM(CAST(revenue_dec AS DECIMAL(18,2)) - CAST(cost_of_delivery_dec AS DECIMAL(18,2)) - CAST(opex_dec AS DECIMAL(18,2)))"
+  - name: ebitda_margin_pct
+    display_name: "EBITDA Margin (%)"
+    expr: "ROUND(100.0 * (SUM(CAST(revenue_dec AS DECIMAL(18,2)) - CAST(cost_of_delivery_dec AS DECIMAL(18,2)) - CAST(opex_dec AS DECIMAL(18,2))) / NULLIF(SUM(CAST(revenue_dec AS DECIMAL(18,2))), 0)), 2)"

@@ -1,0 +1,23 @@
+version: "0.1"
+view_name: mv_top10_concentration
+display_name: "Top-10 Customer Concentration %"
+concept_id: "pe.kpi.top10_customer_concentration"
+synonyms:
+  - "Top 10 Concentration"
+  - "Customer Concentration Risk"
+  - "Revenue Concentration"
+comment: "Ontology concept_id=pe.kpi.top10_customer_concentration. Share of TTM non-void revenue from the 10 largest canonical customers."
+source: "${catalog}.${schema}.gold_customer_revenue_ranked"
+dimensions:
+  - name: company_id
+    expr: company_id
+measures:
+  - name: top10_revenue_usd
+    display_name: "Top-10 Customers Revenue (USD)"
+    expr: "SUM(CASE WHEN revenue_rank <= 10 THEN CAST(customer_revenue_dec AS DECIMAL(18,2)) ELSE 0 END)"
+  - name: total_revenue_usd
+    display_name: "Total TTM Revenue (USD)"
+    expr: "SUM(CAST(customer_revenue_dec AS DECIMAL(18,2)))"
+  - name: top10_concentration_pct
+    display_name: "Top-10 Concentration (%)"
+    expr: "ROUND(100.0 * SUM(CASE WHEN revenue_rank <= 10 THEN CAST(customer_revenue_dec AS DECIMAL(18,2)) ELSE 0 END) / NULLIF(SUM(CAST(customer_revenue_dec AS DECIMAL(18,2))), 0), 2)"

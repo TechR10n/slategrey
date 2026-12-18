@@ -1,0 +1,77 @@
+# Slate Grey Capital — Proposed Source-to-KPI Mapping & Policy
+# STATUS: Edit any account_buckets, customer_aliases, or policy fields below,
+# then run `slategrey approve --mapping <this-file> --approver <name>`.
+# GOVERNANCE: approval_digest is SHA-256(data_manifest, mapping, rules_version, policy).
+# Any material edit to data, mapping, rules, or policy invalidates prior approvals.
+company_id: northbeam
+display_name: Northbeam Services
+approval_status: awaiting_approval
+approved_by: null
+approved_at: null
+approval_digest: b6d2f1edfa9581f1c319be210456140594b9562a104d0f3df82974e61d078780
+data_manifest_sha256: 013ef52a978532d3fbcceaf280b8fc5910a01bdfea31250f16ac1107a8252db7
+rules_version: 1.0.0
+source_field_mappings:
+  gl_export:
+    entry_id: journal_entry_id
+    date: posting_date (normalized to ISO-8601)
+    account: raw_gl_account (mapped via account_buckets below)
+    description: entry_description (strict Invoice <ID> regex parse)
+    debit: debit_amount_usd (Decimal)
+    credit: credit_amount_usd (Decimal)
+  billing_invoices:
+    invoice_id: invoice_id (system of record for invoiced revenue)
+    customer: customer_name (resolved via customer_aliases below)
+    invoice_date: invoice_date (ISO-8601)
+    amount: invoiced_amount_usd (Decimal; status=='void' excluded)
+    status: invoice_status (paid | open | overdue | void)
+    paid_date: settlement_date (blank on paid rows flagged for DSO policy)
+  crm_opportunities:
+    opp_id: opportunity_id
+    account: crm_account_name
+    stage: pipeline_stage (open = Prospecting/Discovery/Proposal/Negotiation)
+    amount: opportunity_amount_usd (Decimal)
+    close_date: expected_close_date (Q1 2027 = 2027-01-01..2027-03-31)
+    notes: untrusted_notes (screened by prompt_injection_quarantine)
+policy:
+  revenue_system_of_record: billing_invoiced_system_of_record
+  unbilled_accrual_treatment: disclose_separately_pending_controller_sow_review
+  dso_paid_without_paid_date_policy: exclude_paid_status_with_flag_and_sensitivity
+  pipeline_coverage_basis: exclude_quarantined_and_renewals
+  pipeline_bookings_target_usd: '3500000.00'
+  pipeline_target_quarter: 2027-Q1
+customer_aliases:
+  Pinecrest Health: Pinecrest Health Partners
+account_buckets:
+  4000 Services Revenue: revenue
+  5000 Delivery Payroll: cost_of_delivery
+  5100 Subcontractors: cost_of_delivery
+  5200 Hosting: cost_of_delivery
+  6000 S&M Payroll: opex
+  6100 G&A Payroll: opex
+  6200 Rent: opex
+  6300 Software: opex
+  6400 Marketing: opex
+  6500 Travel: opex
+  7000 Depreciation & Amortization: da
+  7100 Interest Expense: interest
+  Admin Salaries: opex
+  COGS Salaries: cost_of_delivery
+  Cloud Hosting COGS: cost_of_delivery
+  Contract Labor - COGS: cost_of_delivery
+  Depreciation: da
+  G&A - Wages: opex
+  Interest - Term Loan: interest
+  Mktg Programs: opex
+  Occupancy: opex
+  Payroll - Delivery: cost_of_delivery
+  Professional Services Rev: revenue
+  REV-SVC: revenue
+  Rent Expense: opex
+  Revenue - Services: revenue
+  SaaS Subscriptions: opex
+  Sales Salaries: opex
+  Service Revenue: revenue
+  Software & Tools: opex
+  Subcontractor Costs: cost_of_delivery
+  T&E: opex

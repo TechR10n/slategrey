@@ -1,0 +1,11 @@
+invoice_id,customer,invoice_date,amount,status,paid_date
+SR-2001,Summit Retail Corp.,2026-09-10,240000.00,paid,2026-10-15
+SR-2002,Cascade Cold Chain,2026-09-18,180000.00,paid,2026-10-22
+SR-2003,Piedmont Hardware,2026-09-25,130000.00,paid,
+SR-2004,Summit Retail,2026-10-12,260000.00,void,
+SR-2005,Summit Retail,2026-10-12,260000.00,paid,2026-11-18
+SR-2006,Cascade Cold Chain,2026-10-20,190000.00,overdue,
+SR-2007,Blue Ridge Grocers,2026-10-28,150000.00,paid,2026-11-29
+SR-2008,Summit Retail Corp.,2026-11-11,280000.00,open,
+SR-2009,Cascade Cold Chain,2026-11-11,210000.00,open,
+SR-2010,Piedmont Hardware,2026-11-24,160000.00,open,

@@ -1,0 +1,113 @@
+bundle:
+  name: slategrey-pe-accelerator
+
+variables:
+  catalog:
+    description: "Unity Catalog target catalog (Databricks Free Edition default: workspace)"
+    default: workspace
+  schema:
+    description: "Target schema for Bronze/Silver/Gold tables and semantic views"
+    default: slategrey
+
+artifacts:
+  slategrey_wheel:
+    type: whl
+    build: uv build --wheel
+    path: .
+
+resources:
+  jobs:
+    slategrey_create_schemas:
+      name: "[${bundle.target}] SlateGrey 01 - Create Schemas & Load Ontology"
+      environments:
+        - environment_key: slategrey_serverless
+          spec:
+            client: "1"
+            dependencies:
+              - ./dist/*.whl
+      tasks:
+        - task_key: create_schemas
+          environment_key: slategrey_serverless
+          python_wheel_task:
+            package_name: slategrey
+            entry_point: slategrey-jobs
+            parameters:
+              - "create_schemas"
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+
+    slategrey_load_bronze:
+      name: "[${bundle.target}] SlateGrey 02 - Idempotent Bronze Load (Northbeam & Southridge)"
+      environments:
+        - environment_key: slategrey_serverless
+          spec:
+            client: "1"
+            dependencies:
+              - ./dist/*.whl
+      tasks:
+        - task_key: load_bronze
+          environment_key: slategrey_serverless
+          python_wheel_task:
+            package_name: slategrey
+            entry_point: slategrey-jobs
+            parameters:
+              - "load_bronze"
+              - "--data-root"
+              - "${workspace.file_path}/data"
+
+    slategrey_apply_semantic_layer:
+      name: "[${bundle.target}] SlateGrey 03 - Apply Semantic Layer (UC Metric Views / SQL Fallback)"
+      environments:
+        - environment_key: slategrey_serverless
+          spec:
+            client: "1"
+            dependencies:
+              - ./dist/*.whl
+      tasks:
+        - task_key: apply_semantic_layer
+          environment_key: slategrey_serverless
+          python_wheel_task:
+            package_name: slategrey
+            entry_point: slategrey-jobs
+            parameters:
+              - "apply_semantic_layer"
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+
+    slategrey_run_core:
+      name: "[${bundle.target}] SlateGrey 04 - Run Deterministic Core & Generate Baseline"
+      environments:
+        - environment_key: slategrey_serverless
+          spec:
+            client: "1"
+            dependencies:
+              - ./dist/*.whl
+      tasks:
+        - task_key: run_core
+          environment_key: slategrey_serverless
+          python_wheel_task:
+            package_name: slategrey
+            entry_point: slategrey-jobs
+            parameters:
+              - "run_core"
+              - "--data-root"
+              - "${workspace.file_path}/data"
+              - "--outputs-root"
+              - "${workspace.file_path}/outputs"
+
+targets:
+  free_edition:
+    mode: development
+    default: true
+    variables:
+      catalog: workspace
+      schema: slategrey
+  prod:
+    mode: production
+    variables:
+      catalog: slategrey_prod
+      schema: portfolio_core

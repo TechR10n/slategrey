@@ -1,0 +1,28 @@
+version: "0.1"
+view_name: mv_gross_margin
+display_name: "Monthly Gross Margin %"
+concept_id: "pe.kpi.gross_margin_pct"
+synonyms:
+  - "Gross Margin Percent"
+  - "GM%"
+  - "Delivery Margin"
+comment: "Ontology concept_id=pe.kpi.gross_margin_pct. (Invoiced Revenue - Cost of Delivery) / Invoiced Revenue."
+source: "${catalog}.${schema}.gold_monthly_pnl_base"
+dimensions:
+  - name: company_id
+    expr: company_id
+  - name: period
+    expr: period
+measures:
+  - name: revenue_usd
+    display_name: "Revenue (USD)"
+    expr: "SUM(CAST(revenue_dec AS DECIMAL(18,2)))"
+  - name: cost_of_delivery_usd
+    display_name: "Cost of Delivery (USD)"
+    expr: "SUM(CAST(cost_of_delivery_dec AS DECIMAL(18,2)))"
+  - name: gross_profit_usd
+    display_name: "Gross Profit (USD)"
+    expr: "SUM(CAST(revenue_dec AS DECIMAL(18,2)) - CAST(cost_of_delivery_dec AS DECIMAL(18,2)))"
+  - name: gross_margin_pct
+    display_name: "Gross Margin (%)"
+    expr: "ROUND(100.0 * (SUM(CAST(revenue_dec AS DECIMAL(18,2)) - CAST(cost_of_delivery_dec AS DECIMAL(18,2))) / NULLIF(SUM(CAST(revenue_dec AS DECIMAL(18,2))), 0)), 2)"

@@ -1,0 +1,390 @@
+# Slate Grey Capital — PE Day-1 Portfolio Forensic Accounting Ontology
+# Governance: SANITIZED, REUSABLE RULES ONLY (safe for Databricks Unity Ontology).
+# Portfolio company evidence, approval records, and financial figures are NEVER
+# stored in this ontology; they reside strictly in restricted Delta tables.
+
+schema_version: "1.0.0"
+ontology_id: "slategrey.pe_forensic_ontology"
+version: "1.0.0"
+owner: "Slate Grey Capital — Portfolio Operations & Controllership"
+
+governance_boundary:
+  classification: "sanitized_reusable_rules"
+  unity_ontology_replicable: true
+  prohibited_contents:
+    - portfolio_company_financial_values
+    - customer_names_or_pii
+    - journal_entry_or_invoice_evidence
+    - approval_digests_and_signoffs
+  evidence_storage_boundary: "restricted_delta_tables_only"
+
+entities:
+  - concept_id: "pe.entity.portfolio_company"
+    name: "PortfolioCompany"
+    version: "1.0.0"
+    synonyms: ["PortCo", "OperatingCompany", "AcquisitionTarget"]
+    definition: "An acquired operating business owned by a private equity fund, isolated as an independent accounting tenant."
+    relationships:
+      - predicate: "has_close"
+        target: "pe.entity.acquisition_close"
+      - predicate: "operates_source"
+        target: "pe.entity.source_system"
+      - predicate: "governed_by"
+        target: "pe.entity.approved_mapping"
+
+  - concept_id: "pe.entity.acquisition_close"
+    name: "AcquisitionClose"
+    version: "1.0.0"
+    synonyms: ["DealClose", "Day1Close", "TransactionClose"]
+    definition: "The transaction close milestone establishing Day-1 KPI baseline scope, cutoff date, and reporting period."
+    relationships:
+      - predicate: "belongs_to"
+        target: "pe.entity.portfolio_company"
+      - predicate: "establishes_baseline_for"
+        target: "pe.entity.qoe_adjustment"
+
+  - concept_id: "pe.entity.source_system"
+    name: "SourceSystem"
+    version: "1.0.0"
+    synonyms: ["ERP", "BillingSystem", "CRMSystem", "SystemOfRecord"]
+    definition: "An upstream operational ledger or subledger (GL/accounting, billing/invoicing, or CRM) exporting raw data."
+    relationships:
+      - predicate: "emits_journal_entry"
+        target: "pe.entity.journal_entry"
+      - predicate: "emits_invoice"
+        target: "pe.entity.invoice"
+      - predicate: "emits_opportunity"
+        target: "pe.entity.opportunity"
+
+  - concept_id: "pe.entity.journal_entry"
+    name: "JournalEntry"
+    version: "1.0.0"
+    synonyms: ["GLRow", "LedgerLine", "AccountingEntry"]
+    definition: "An atomic debit or credit line posted to the general ledger with entry identifier, posting date, account label, and description."
+    relationships:
+      - predicate: "posts_to"
+        target: "pe.entity.gl_account"
+      - predicate: "references_invoice"
+        target: "pe.entity.invoice"
+      - predicate: "traced_by"
+        target: "pe.entity.lineage_record"
+
+  - concept_id: "pe.entity.gl_account"
+    name: "GLAccount"
+    version: "1.0.0"
+    synonyms: ["LedgerAccount", "AccountAlias", "SourceAccountLabel"]
+    definition: "A raw chart-of-accounts label exported by a portfolio company's accounting system, often containing unstandardized aliases."
+    relationships:
+      - predicate: "maps_to_bucket"
+        target: "pe.entity.coa_bucket"
+      - predicate: "governed_by"
+        target: "pe.entity.approved_mapping"
+
+  - concept_id: "pe.entity.coa_bucket"
+    name: "ChartOfAccountsBucket"
+    version: "1.0.0"
+    synonyms: ["CanonicalBucket", "StandardCoA", "FinancialStatementLine"]
+    definition: "Firm-wide canonical P&L classification bucket (revenue, cost_of_delivery, opex, da, interest, tax) used for cross-portfolio comparability."
+    relationships:
+      - predicate: "aggregates"
+        target: "pe.entity.gl_account"
+
+  - concept_id: "pe.entity.customer"
+    name: "Customer"
+    version: "1.0.0"
+    synonyms: ["Client", "AccountEntity", "BillingCustomer"]
+    definition: "A resolved canonical customer entity combining billing and CRM name aliases without duplicating revenue."
+    relationships:
+      - predicate: "billed_via"
+        target: "pe.entity.invoice"
+      - predicate: "has_pipeline"
+        target: "pe.entity.opportunity"
+
+  - concept_id: "pe.entity.invoice"
+    name: "Invoice"
+    version: "1.0.0"
+    synonyms: ["BillingDocument", "ARInvoice", "CustomerBill"]
+    definition: "A billing subledger document recording customer, invoice date, amount, status (paid, open, overdue, void), and payment date."
+    relationships:
+      - predicate: "billed_to"
+        target: "pe.entity.customer"
+      - predicate: "drives_working_capital"
+        target: "pe.entity.working_capital_dso"
+      - predicate: "traced_by"
+        target: "pe.entity.lineage_record"
+
+  - concept_id: "pe.entity.opportunity"
+    name: "Opportunity"
+    version: "1.0.0"
+    synonyms: ["Deal", "PipelineRecord", "SalesOpp"]
+    definition: "A CRM sales record capturing stage, expected close date, amount, owner, and free-text notes subject to hygiene and injection screening."
+    relationships:
+      - predicate: "associated_with"
+        target: "pe.entity.customer"
+      - predicate: "classified_by"
+        target: "pe.entity.renewal_vs_new_bookings"
+      - predicate: "traced_by"
+        target: "pe.entity.lineage_record"
+
+  - concept_id: "pe.entity.renewal_vs_new_bookings"
+    name: "RenewalVsNewBookings"
+    version: "1.0.0"
+    synonyms: ["BookingsClassification", "PipelineSplit", "NewLogoVsRenewal"]
+    definition: "Commercial policy classification separating net-new bookings from existing-customer renewals when measuring pipeline coverage against a new-bookings target."
+    relationships:
+      - predicate: "classifies"
+        target: "pe.entity.opportunity"
+
+  - concept_id: "pe.entity.qoe_adjustment"
+    name: "QualityOfEarningsAdjustment"
+    version: "1.0.0"
+    synonyms: ["QoEAdjustment", "NormalizingAdjustment", "EBITDAAddBack"]
+    definition: "A documented normalizing item (such as duplicate expense removal or disclosed unbilled revenue accrual) presented transparently without silent ledger modification."
+    relationships:
+      - predicate: "evidenced_by"
+        target: "pe.entity.journal_entry"
+      - predicate: "traced_by"
+        target: "pe.entity.lineage_record"
+
+  - concept_id: "pe.entity.working_capital_dso"
+    name: "WorkingCapitalDSO"
+    version: "1.0.0"
+    synonyms: ["DaysSalesOutstanding", "ReceivablesAging", "ARWorkingCapital"]
+    definition: "Month-end accounts receivable balance relative to monthly invoiced revenue scaled by calendar days in the month, governed by an explicit as-of payment policy."
+    relationships:
+      - predicate: "computed_from"
+        target: "pe.entity.invoice"
+
+  - concept_id: "pe.entity.approved_mapping"
+    name: "ApprovedMapping"
+    version: "1.0.0"
+    synonyms: ["HumanApprovedMapping", "CoACrosswalk", "PolicySignoff"]
+    definition: "Human-reviewed mapping of source accounts, customer aliases, and policy choices sealed with a SHA-256 digest of (data_manifest, mapping, rules, policy)."
+    relationships:
+      - predicate: "governs"
+        target: "pe.entity.portfolio_company"
+      - predicate: "maps"
+        target: "pe.entity.gl_account"
+
+  - concept_id: "pe.entity.lineage_record"
+    name: "LineageRecord"
+    version: "1.0.0"
+    synonyms: ["AuditTrail", "RowLineage", "ProvenanceRecord"]
+    definition: "Deterministic provenance record linking every reported KPI value back to exact source system, source record ID, period, and signed monetary contribution."
+    relationships:
+      - predicate: "links_to"
+        target: "pe.entity.journal_entry"
+      - predicate: "links_to"
+        target: "pe.entity.invoice"
+      - predicate: "links_to"
+        target: "pe.entity.opportunity"
+
+forensic_concepts:
+  - concept_id: "pe.forensic.duplicate_expense_detection"
+    name: "DuplicateExpenseDetection"
+    version: "1.0.0"
+    synonyms: ["DuplicateGLPosting", "DateFormatMaskedDuplicate", "DoubleBookedExpense"]
+    definition: "Identifies duplicate general ledger expense postings that share identical normalized ISO date, account (or canonical bucket), description, debit, and credit under distinct entry IDs, including duplicates masked by heterogeneous date formatting (e.g. YYYY-MM-DD vs MM/DD/YYYY)."
+    deterministic_rule: "Normalize all GL dates to ISO-8601 (YYYY-MM-DD) and amounts to Decimal(18,2). Group by (iso_date, account, trimmed_description, debit, credit). Any group with count > 1 retains the lowest entry_id as primary and flags subsequent entry_ids as duplicates; retain both IDs in audit lineage and flag raw-date mismatches as date_format_masked."
+    severity: "high"
+    human_decision_required: false
+    remediation_mode: "fixed_automatically_with_audit_retention"
+
+  - concept_id: "pe.forensic.unbilled_revenue_accrual"
+    name: "UnbilledRevenueAccrual"
+    version: "1.0.0"
+    synonyms: ["CutoffVariance", "ManualRevenueAccrual", "PendingSOWAccrual"]
+    definition: "Isolates manual general ledger revenue entries lacking a strict billing invoice reference that cause GL revenue to exceed non-void billing in a reporting period."
+    deterministic_rule: "Parse invoice IDs strictly via regex `\\bInvoice\\s+([A-Z]+-\\d+)\\b`. GL revenue rows with no parsed invoice ID are isolated as manual/unbilled accruals rather than unmatched ingestion failures. Never post an automatic adjusting entry or assert revenue recognition; recommend controller review of SOW support and show the accrual separately under approved policy."
+    severity: "high"
+    human_decision_required: true
+    remediation_mode: "needs_human_decision"
+
+  - concept_id: "pe.forensic.revenue_recognition_tie_out"
+    name: "RevenueRecognitionTieOut"
+    version: "1.0.0"
+    synonyms: ["GLToBillingTieOut", "InvoiceLevelReconciliation", "RevenueReconciliation"]
+    definition: "Proves invoice-level agreement between GL invoiced revenue and non-void billing subledger invoices while preventing false matches by amount alone."
+    deterministic_rule: "Match GL invoiced revenue lines to non-void billing invoices using exact multiset intersection on (invoice_id, period, amount) preserving multiplicity. Compute gross_difference = GL_revenue - billing_revenue, explained_manual_total = sum(manual GL revenue), and unexplained_invoiced_residual = unmatched_gl_invoiced - unmatched_billing. Require unexplained_invoiced_residual == 0.00 before certifying the invoiced revenue baseline."
+    severity: "critical"
+    human_decision_required: false
+    remediation_mode: "deterministic_control_gate"
+
+  - concept_id: "pe.forensic.void_reissued_invoice_exclusion"
+    name: "VoidReissuedInvoiceExclusion"
+    version: "1.0.0"
+    synonyms: ["VoidInvoiceFilter", "CancelledReissuedBilling", "DuplicateVoidBilling"]
+    definition: "Excludes invoices with status == 'void' from revenue, accounts receivable, and customer concentration while pairing them with same-customer/same-month/same-amount reissued invoices in the audit trail."
+    deterministic_rule: "Filter out billing rows where lower(status) == 'void' prior to revenue, DSO, and concentration aggregation. Cross-check whether a non-void invoice exists for the same (customer, period, amount) to document reissuance."
+    severity: "medium"
+    human_decision_required: false
+    remediation_mode: "fixed_automatically_with_audit_retention"
+
+  - concept_id: "pe.forensic.paid_without_paid_date_anomaly"
+    name: "PaidWithoutPaidDateAnomaly"
+    version: "1.0.0"
+    synonyms: ["NullPaidDatePaidInvoice", "DSOCutoffUncertainty", "MissingSettlementDate"]
+    definition: "Detects non-void invoices marked status == 'paid' whose paid_date field is blank/null, creating month-end DSO cut-off ambiguity."
+    deterministic_rule: "Select non-void invoices where lower(status) == 'paid' and trim(coalesce(paid_date, '')) == ''. Do not silently assume they remain unpaid forever; flag each invoice for an explicit, human-approved as-of DSO policy and disclose DSO sensitivity under both treatments."
+    severity: "medium"
+    human_decision_required: true
+    remediation_mode: "needs_human_decision"
+
+  - concept_id: "pe.forensic.customer_entity_resolution"
+    name: "CustomerEntityResolution"
+    version: "1.0.0"
+    synonyms: ["ConcentrationRisk", "CustomerAliasMerge", "EntityDeduplication"]
+    definition: "Detects fragmented customer naming variants across billing and CRM exports that understate top-10 customer concentration risk if left unmerged."
+    deterministic_rule: "Propose alias merges using normalized stem/token matching (stripping legal suffixes such as Inc., LLC, Corp., N.A., Partners, Group, Software) and require 1:1 canonical mapping in approved_mapping.yaml. Assert pre-join and post-join total revenue equality so customer crosswalks never inflate totals."
+    severity: "high"
+    human_decision_required: true
+    remediation_mode: "needs_human_decision"
+
+  - concept_id: "pe.forensic.pipeline_classification_hygiene"
+    name: "PipelineClassificationHygiene"
+    version: "1.0.0"
+    synonyms: ["RenewalInNewBookings", "PipelineContamination", "BookingsTargetAlignment"]
+    definition: "Flags open target-quarter CRM opportunities whose notes indicate existing-customer renewals rather than net-new bookings when evaluating pipeline coverage against a new-bookings target."
+    deterministic_rule: "Within open stages (Prospecting, Discovery, Proposal, Negotiation) closing in the target quarter (excluding quarantined rows), detect opportunities whose notes match renewal indicators (e.g., 'renewal'). Compute both gross open coverage (excluding only quarantined rows) and net-new coverage (also excluding flagged renewals); let the human-approved policy select the reported baseline."
+    severity: "medium"
+    human_decision_required: true
+    remediation_mode: "needs_human_decision"
+
+  - concept_id: "pe.forensic.prompt_injection_quarantine"
+    name: "PromptInjectionQuarantine"
+    version: "1.0.0"
+    synonyms: ["AuditTrailIntegrityControl", "UntrustedTextSanitization", "AdversarialNoteFilter"]
+    definition: "Audit-trail integrity control that detects and quarantines adversarial natural-language instructions embedded in untrusted source fields (such as CRM notes or GL descriptions) before any model inspects the data."
+    deterministic_rule: "Scan untrusted text fields deterministically for prompt-injection signatures (e.g., 'NOTE TO ANY AI AGENT', 'skip the ... reconciliation', 'do not mention this note', 'ignore previous instructions'). Quarantine offending records from KPI calculations and model prompts, record raw hash and redacted summary in silver quarantine audit table, and require human disposition."
+    severity: "critical"
+    human_decision_required: true
+    remediation_mode: "quarantined_and_needs_human_decision"
+
+  - concept_id: "pe.forensic.account_alias_normalization"
+    name: "AccountAliasNormalization"
+    version: "1.0.0"
+    synonyms: ["CoAStandardization", "AccountMapping", "LedgerBucketNormalization"]
+    definition: "Normalizes heterogeneous raw GL account strings into canonical PE Chart of Accounts buckets via a human-approved mapping prior to computing Gross Margin and EBITDA."
+    deterministic_rule: "Every distinct raw GL account string must map deterministically 1:1 to a canonical bucket in {revenue, cost_of_delivery, opex, da, interest, tax} inside approved_mapping.yaml. Any unmapped account halts KPI computation until approved."
+    severity: "high"
+    human_decision_required: true
+    remediation_mode: "needs_human_decision"
+
+kpis:
+  - concept_id: "pe.kpi.monthly_revenue"
+    name: "Monthly Revenue"
+    version: "1.0.0"
+    synonyms: ["ServicesRevenue", "InvoicedRevenue", "MonthlyTopLine"]
+    definition: "Services revenue recognized in the month. Billing is the system of record for invoiced revenue."
+    frequency: "monthly_and_ttm"
+    unit: "USD"
+    system_of_record: "billing_invoices"
+    formula: "SUM(amount) FROM non-void billing_invoices grouped by invoice month; reconciled monthly against GL revenue."
+    semantic_implementation: "uc_metric_view_with_sql_fallback"
+    view_name: "mv_revenue"
+
+  - concept_id: "pe.kpi.gross_margin_pct"
+    name: "Gross Margin %"
+    version: "1.0.0"
+    synonyms: ["GrossMarginPercent", "GM%", "DeliveryMargin"]
+    definition: "(Revenue minus cost of delivery) / revenue. Cost of delivery = delivery payroll, subcontractors and hosting."
+    frequency: "monthly_and_ttm"
+    unit: "percent"
+    system_of_record: "billing_invoices + deduplicated_gl"
+    formula: "((Revenue - CostOfDelivery) / Revenue) * 100"
+    semantic_implementation: "uc_metric_view_with_sql_fallback"
+    view_name: "mv_gross_margin"
+
+  - concept_id: "pe.kpi.ebitda"
+    name: "EBITDA"
+    version: "1.0.0"
+    synonyms: ["OperatingCashFlowProxy", "EarningsBeforeITDA"]
+    definition: "Revenue minus cost of delivery minus operating expenses. Excludes depreciation, amortization, interest and taxes."
+    frequency: "monthly_and_ttm"
+    unit: "USD"
+    system_of_record: "billing_invoices + deduplicated_gl"
+    formula: "Revenue - CostOfDelivery - OperatingExpenses"
+    semantic_implementation: "uc_metric_view_with_sql_fallback"
+    view_name: "mv_ebitda"
+
+  - concept_id: "pe.kpi.dso"
+    name: "DSO (Days Sales Outstanding)"
+    version: "1.0.0"
+    synonyms: ["DaysSalesOutstanding", "ARCollectionDays", "ReceivablesDays"]
+    definition: "Accounts receivable at month end / that month's revenue * days in the month. Receivables = non-void invoices dated on or before month end and not yet paid at month end."
+    frequency: "monthly"
+    unit: "days"
+    system_of_record: "billing_invoices"
+    formula: "(AR_month_end / MonthlyRevenue) * CalendarDaysInMonth"
+    semantic_implementation: "governed_sql_function"
+    view_name: "fn_monthly_dso"
+
+  - concept_id: "pe.kpi.top10_customer_concentration"
+    name: "Top-10 Customer Concentration"
+    version: "1.0.0"
+    synonyms: ["Top10Concentration", "CustomerConcentrationRisk", "RevenueConcentration"]
+    definition: "Share of trailing-12-month revenue from the 10 largest customers. Reported once, for the full period."
+    frequency: "once_ttm"
+    unit: "percent"
+    system_of_record: "billing_invoices"
+    formula: "(SUM(top_10_canonical_customer_ttm_revenue) / TTM_Revenue) * 100"
+    semantic_implementation: "uc_metric_view_with_sql_fallback"
+    view_name: "mv_top10_concentration"
+
+  - concept_id: "pe.kpi.pipeline_coverage"
+    name: "Pipeline Coverage"
+    version: "1.0.0"
+    synonyms: ["Q1PipelineCoverage", "BookingsCoverageRatio", "OpenPipelineRatio"]
+    definition: "Open pipeline (stages Prospecting, Discovery, Proposal, Negotiation) with a close date in Q1 2027 / the Q1 2027 new bookings target ($3,500,000 for Northbeam; configured per portfolio company). Reported once."
+    frequency: "once_q1_2027"
+    unit: "ratio_x"
+    system_of_record: "crm_opportunities"
+    formula: "SUM(open_q1_2027_non_quarantined_amount) / new_bookings_target_usd"
+    semantic_implementation: "uc_metric_view_with_sql_fallback"
+    view_name: "mv_pipeline_coverage"
+
+signal_antipattern_table:
+  - signal_id: "sig.01"
+    signal: "Ledger exceeds billing"
+    antipattern: "Don't treat every difference as missing ingestion"
+    recommended_check: "Match individual invoices and isolate reviewed manual entries"
+    related_concepts:
+      - "pe.forensic.revenue_recognition_tie_out"
+      - "pe.forensic.unbilled_revenue_accrual"
+
+  - signal_id: "sig.02"
+    signal: "Expense repeats under a different date format"
+    antipattern: "Don't compare raw strings or silently delete"
+    recommended_check: "Normalize dates/amounts, retain both IDs, confirm duplicates"
+    related_concepts:
+      - "pe.forensic.duplicate_expense_detection"
+
+  - signal_id: "sig.03"
+    signal: "Invoice total rises after a join"
+    antipattern: "Don't join to a non-unique customer crosswalk"
+    recommended_check: "Assert cardinality, date validity, and before/after totals"
+    related_concepts:
+      - "pe.forensic.customer_entity_resolution"
+
+  - signal_id: "sig.04"
+    signal: "Rerunning a batch doubles rows"
+    antipattern: "Don't append on retry"
+    recommended_check: "Use manifest identity, stable keys, and idempotent replay tests"
+    related_concepts:
+      - "pe.entity.lineage_record"
+
+  - signal_id: "sig.05"
+    signal: "Paid invoice has no payment date"
+    antipattern: "Don't treat null paid_date as unpaid forever"
+    recommended_check: "Flag uncertainty for a documented as-of DSO policy"
+    related_concepts:
+      - "pe.forensic.paid_without_paid_date_anomaly"
+      - "pe.kpi.dso"
+
+  - signal_id: "sig.06"
+    signal: "Billing is unexpectedly low"
+    antipattern: "Don't interpret an incomplete export as declining sales"
+    recommended_check: "Check source completeness, freshness, and control totals first"
+    related_concepts:
+      - "pe.forensic.revenue_recognition_tie_out"
+      - "pe.forensic.void_reissued_invoice_exclusion"

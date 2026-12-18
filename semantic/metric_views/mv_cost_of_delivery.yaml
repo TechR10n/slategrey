@@ -1,0 +1,21 @@
+version: "0.1"
+view_name: mv_cost_of_delivery
+display_name: "Monthly Cost of Delivery"
+concept_id: "pe.entity.coa_bucket"
+synonyms:
+  - "COGS"
+  - "Delivery Costs"
+  - "Cost of Services"
+comment: "Ontology concept_id=pe.entity.coa_bucket (bucket=cost_of_delivery). Deduplicated GL delivery payroll, subcontractors, and hosting."
+source: "${catalog}.${schema}.silver_gl"
+filter: "is_duplicate = 0 AND coa_bucket = 'cost_of_delivery'"
+dimensions:
+  - name: company_id
+    expr: company_id
+  - name: period
+    expr: period
+measures:
+  - name: cost_of_delivery_usd
+    display_name: "Cost of Delivery (USD)"
+    expr: "SUM(CAST(debit_dec AS DECIMAL(18,2)) - CAST(credit_dec AS DECIMAL(18,2)))"
+    comment: "Net debit cost of delivery after removing confirmed duplicate GL postings."

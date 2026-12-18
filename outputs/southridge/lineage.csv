@@ -1,0 +1,76 @@
+company_id,kpi_id,period,source_system,source_record_id,role,signed_amount,detail
+southridge,monthly_revenue,2026-09,billing_invoices,SR-2001,invoiced_revenue,240000.00,customer=Summit Retail Corp.; status=paid
+southridge,gross_margin_pct,2026-09,billing_invoices,SR-2001,revenue_component,240000.00,customer=Summit Retail Corp.
+southridge,ebitda,2026-09,billing_invoices,SR-2001,revenue_component,240000.00,customer=Summit Retail Corp.
+southridge,monthly_revenue,2026-09,billing_invoices,SR-2002,invoiced_revenue,180000.00,customer=Cascade Cold Chain; status=paid
+southridge,gross_margin_pct,2026-09,billing_invoices,SR-2002,revenue_component,180000.00,customer=Cascade Cold Chain
+southridge,ebitda,2026-09,billing_invoices,SR-2002,revenue_component,180000.00,customer=Cascade Cold Chain
+southridge,monthly_revenue,2026-09,billing_invoices,SR-2003,invoiced_revenue,130000.00,customer=Piedmont Hardware; status=paid
+southridge,gross_margin_pct,2026-09,billing_invoices,SR-2003,revenue_component,130000.00,customer=Piedmont Hardware
+southridge,ebitda,2026-09,billing_invoices,SR-2003,revenue_component,130000.00,customer=Piedmont Hardware
+southridge,monthly_revenue,2026-10,billing_invoices,SR-2005,invoiced_revenue,260000.00,customer=Summit Retail Corp.; status=paid
+southridge,gross_margin_pct,2026-10,billing_invoices,SR-2005,revenue_component,260000.00,customer=Summit Retail Corp.
+southridge,ebitda,2026-10,billing_invoices,SR-2005,revenue_component,260000.00,customer=Summit Retail Corp.
+southridge,monthly_revenue,2026-10,billing_invoices,SR-2006,invoiced_revenue,190000.00,customer=Cascade Cold Chain; status=overdue
+southridge,gross_margin_pct,2026-10,billing_invoices,SR-2006,revenue_component,190000.00,customer=Cascade Cold Chain
+southridge,ebitda,2026-10,billing_invoices,SR-2006,revenue_component,190000.00,customer=Cascade Cold Chain
+southridge,monthly_revenue,2026-10,billing_invoices,SR-2007,invoiced_revenue,150000.00,customer=Blue Ridge Grocers; status=paid
+southridge,gross_margin_pct,2026-10,billing_invoices,SR-2007,revenue_component,150000.00,customer=Blue Ridge Grocers
+southridge,ebitda,2026-10,billing_invoices,SR-2007,revenue_component,150000.00,customer=Blue Ridge Grocers
+southridge,monthly_revenue,2026-11,billing_invoices,SR-2008,invoiced_revenue,280000.00,customer=Summit Retail Corp.; status=open
+southridge,gross_margin_pct,2026-11,billing_invoices,SR-2008,revenue_component,280000.00,customer=Summit Retail Corp.
+southridge,ebitda,2026-11,billing_invoices,SR-2008,revenue_component,280000.00,customer=Summit Retail Corp.
+southridge,monthly_revenue,2026-11,billing_invoices,SR-2009,invoiced_revenue,210000.00,customer=Cascade Cold Chain; status=open
+southridge,gross_margin_pct,2026-11,billing_invoices,SR-2009,revenue_component,210000.00,customer=Cascade Cold Chain
+southridge,ebitda,2026-11,billing_invoices,SR-2009,revenue_component,210000.00,customer=Cascade Cold Chain
+southridge,monthly_revenue,2026-11,billing_invoices,SR-2010,invoiced_revenue,160000.00,customer=Piedmont Hardware; status=open
+southridge,gross_margin_pct,2026-11,billing_invoices,SR-2010,revenue_component,160000.00,customer=Piedmont Hardware
+southridge,ebitda,2026-11,billing_invoices,SR-2010,revenue_component,160000.00,customer=Piedmont Hardware
+southridge,gross_margin_pct,2026-09,gl_export,SR-JE-1004,cost_of_delivery,-195000.00,account=5010 Driver & Ops Payroll; bucket=cost_of_delivery
+southridge,ebitda,2026-09,gl_export,SR-JE-1004,cost_of_delivery,-195000.00,account=5010 Driver & Ops Payroll; bucket=cost_of_delivery
+southridge,gross_margin_pct,2026-09,gl_export,SR-JE-1005,cost_of_delivery,-88000.00,account=5150 Carrier Subcontractors; bucket=cost_of_delivery
+southridge,ebitda,2026-09,gl_export,SR-JE-1005,cost_of_delivery,-88000.00,account=5150 Carrier Subcontractors; bucket=cost_of_delivery
+southridge,gross_margin_pct,2026-09,gl_export,SR-JE-1006,cost_of_delivery,-22000.00,account=5250 Fleet Telematics Hosting; bucket=cost_of_delivery
+southridge,ebitda,2026-09,gl_export,SR-JE-1006,cost_of_delivery,-22000.00,account=5250 Fleet Telematics Hosting; bucket=cost_of_delivery
+southridge,ebitda,2026-09,gl_export,SR-JE-1007,operating_expense,-55000.00,account=6050 Commercial Sales Payroll; bucket=opex
+southridge,ebitda,2026-09,gl_export,SR-JE-1008,operating_expense,-42000.00,account=6150 Corporate Admin; bucket=opex
+southridge,ebitda,2026-09,gl_export,SR-JE-1009,operating_expense,-38000.00,account=6250 Warehouse Leases; bucket=opex
+southridge,gross_margin_pct,2026-10,gl_export,SR-JE-1016,cost_of_delivery,-205000.00,account=5010 Driver & Ops Payroll; bucket=cost_of_delivery
+southridge,ebitda,2026-10,gl_export,SR-JE-1016,cost_of_delivery,-205000.00,account=5010 Driver & Ops Payroll; bucket=cost_of_delivery
+southridge,gross_margin_pct,2026-10,gl_export,SR-JE-1017,cost_of_delivery,-94000.00,account=5150 Carrier Subcontractors; bucket=cost_of_delivery
+southridge,ebitda,2026-10,gl_export,SR-JE-1017,cost_of_delivery,-94000.00,account=5150 Carrier Subcontractors; bucket=cost_of_delivery
+southridge,gross_margin_pct,2026-10,gl_export,SR-JE-1019,cost_of_delivery,-23000.00,account=5250 Fleet Telematics Hosting; bucket=cost_of_delivery
+southridge,ebitda,2026-10,gl_export,SR-JE-1019,cost_of_delivery,-23000.00,account=5250 Fleet Telematics Hosting; bucket=cost_of_delivery
+southridge,ebitda,2026-10,gl_export,SR-JE-1020,operating_expense,-56000.00,account=6050 Commercial Sales Payroll; bucket=opex
+southridge,ebitda,2026-10,gl_export,SR-JE-1021,operating_expense,-43000.00,account=6150 Corporate Admin; bucket=opex
+southridge,ebitda,2026-10,gl_export,SR-JE-1022,operating_expense,-38000.00,account=6250 Warehouse Leases; bucket=opex
+southridge,gross_margin_pct,2026-11,gl_export,SR-JE-1028,cost_of_delivery,-215000.00,account=5010 Driver & Ops Payroll; bucket=cost_of_delivery
+southridge,ebitda,2026-11,gl_export,SR-JE-1028,cost_of_delivery,-215000.00,account=5010 Driver & Ops Payroll; bucket=cost_of_delivery
+southridge,gross_margin_pct,2026-11,gl_export,SR-JE-1029,cost_of_delivery,-98000.00,account=5150 Carrier Subcontractors; bucket=cost_of_delivery
+southridge,ebitda,2026-11,gl_export,SR-JE-1029,cost_of_delivery,-98000.00,account=5150 Carrier Subcontractors; bucket=cost_of_delivery
+southridge,gross_margin_pct,2026-11,gl_export,SR-JE-1030,cost_of_delivery,-24000.00,account=5250 Fleet Telematics Hosting; bucket=cost_of_delivery
+southridge,ebitda,2026-11,gl_export,SR-JE-1030,cost_of_delivery,-24000.00,account=5250 Fleet Telematics Hosting; bucket=cost_of_delivery
+southridge,ebitda,2026-11,gl_export,SR-JE-1031,operating_expense,-58000.00,account=6050 Commercial Sales Payroll; bucket=opex
+southridge,ebitda,2026-11,gl_export,SR-JE-1032,operating_expense,-44000.00,account=6150 Corporate Admin; bucket=opex
+southridge,ebitda,2026-11,gl_export,SR-JE-1033,operating_expense,-38000.00,account=6250 Warehouse Leases; bucket=opex
+southridge,dso,2026-09,billing_invoices,SR-2001,ar_month_end_receivable,240000.00,as_of=2026-09-30; status=paid; paid_date=2026-10-15
+southridge,dso,2026-09,billing_invoices,SR-2002,ar_month_end_receivable,180000.00,as_of=2026-09-30; status=paid; paid_date=2026-10-22
+southridge,dso,2026-10,billing_invoices,SR-2005,ar_month_end_receivable,260000.00,as_of=2026-10-31; status=paid; paid_date=2026-11-18
+southridge,dso,2026-10,billing_invoices,SR-2006,ar_month_end_receivable,190000.00,as_of=2026-10-31; status=overdue; paid_date=NULL
+southridge,dso,2026-10,billing_invoices,SR-2007,ar_month_end_receivable,150000.00,as_of=2026-10-31; status=paid; paid_date=2026-11-29
+southridge,dso,2026-11,billing_invoices,SR-2006,ar_month_end_receivable,190000.00,as_of=2026-11-30; status=overdue; paid_date=NULL
+southridge,dso,2026-11,billing_invoices,SR-2008,ar_month_end_receivable,280000.00,as_of=2026-11-30; status=open; paid_date=NULL
+southridge,dso,2026-11,billing_invoices,SR-2009,ar_month_end_receivable,210000.00,as_of=2026-11-30; status=open; paid_date=NULL
+southridge,dso,2026-11,billing_invoices,SR-2010,ar_month_end_receivable,160000.00,as_of=2026-11-30; status=open; paid_date=NULL
+southridge,top10_customer_concentration,TTM,billing_invoices,SR-2001,top10_customer_revenue,240000.00,canonical_customer=Summit Retail Corp.; raw_customer=Summit Retail Corp.
+southridge,top10_customer_concentration,TTM,billing_invoices,SR-2002,top10_customer_revenue,180000.00,canonical_customer=Cascade Cold Chain; raw_customer=Cascade Cold Chain
+southridge,top10_customer_concentration,TTM,billing_invoices,SR-2003,top10_customer_revenue,130000.00,canonical_customer=Piedmont Hardware; raw_customer=Piedmont Hardware
+southridge,top10_customer_concentration,TTM,billing_invoices,SR-2005,top10_customer_revenue,260000.00,canonical_customer=Summit Retail Corp.; raw_customer=Summit Retail
+southridge,top10_customer_concentration,TTM,billing_invoices,SR-2006,top10_customer_revenue,190000.00,canonical_customer=Cascade Cold Chain; raw_customer=Cascade Cold Chain
+southridge,top10_customer_concentration,TTM,billing_invoices,SR-2007,top10_customer_revenue,150000.00,canonical_customer=Blue Ridge Grocers; raw_customer=Blue Ridge Grocers
+southridge,top10_customer_concentration,TTM,billing_invoices,SR-2008,top10_customer_revenue,280000.00,canonical_customer=Summit Retail Corp.; raw_customer=Summit Retail Corp.
+southridge,top10_customer_concentration,TTM,billing_invoices,SR-2009,top10_customer_revenue,210000.00,canonical_customer=Cascade Cold Chain; raw_customer=Cascade Cold Chain
+southridge,top10_customer_concentration,TTM,billing_invoices,SR-2010,top10_customer_revenue,160000.00,canonical_customer=Piedmont Hardware; raw_customer=Piedmont Hardware
+southridge,pipeline_coverage,2027-Q1,crm_opportunities,SR-OPP-101,q1_open_net_new_pipeline,900000.00,account=Appalachian Beverage; stage=Proposal; close_date=2027-01-20
+southridge,pipeline_coverage,2027-Q1,crm_opportunities,SR-OPP-102,q1_open_net_new_pipeline,1100000.00,account=Carolina MedSupply; stage=Negotiation; close_date=2027-02-18
+southridge,pipeline_coverage,2027-Q1,crm_opportunities,SR-OPP-103,q1_open_renewal_flagged,600000.00,account=Summit Retail Corp.; stage=Discovery; close_date=2027-03-10

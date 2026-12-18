@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+dist/
+build/
+
+# Testing & linting
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local runtime databases & env secrets
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example
+.databrickscfg
+
+# Databricks bundle local state
+.databricks/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
