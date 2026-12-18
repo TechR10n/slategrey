@@ -29,6 +29,8 @@ databricks auth login --host "https://<your-workspace>.cloud.databricks.com"
 databricks bundle deploy -t free && databricks bundle run slategrey_app -t free
 ```
 
+- **Full Technical Specifications & Databricks UI Navigation Guide:** [Jump to Databricks Tech Specs & Navigation](#databricks-technical-specifications--navigation-guide)
+
 ---
 
 ## Committed Deliverables & Key Outputs
@@ -47,7 +49,7 @@ databricks bundle deploy -t free && databricks bundle run slategrey_app -t free
 - **Sanitized PE & Forensic Ontology:** [ontology/pe_forensic_ontology.yaml](ontology/pe_forensic_ontology.yaml)
 - **Acquisition #2 Reuse Analysis:** [docs/reuse.md](docs/reuse.md)
 - **Databricks Free Edition Capability Probe:** [docs/free_edition_probe.md](docs/free_edition_probe.md)
-- **Executive Presentation Deck (7 Slides):** [docs/deck.pdf](docs/deck.pdf) (PDF) · [docs/deck.md](docs/deck.md) (Marp Markdown) · [docs/deck.html](docs/deck.html) (standalone editorial HTML deck)
+- **Executive Presentation Deck (8 Slides):** [docs/deck.pdf](docs/deck.pdf) (PDF) · [docs/deck.md](docs/deck.md) (Marp Markdown) · [docs/deck.html](docs/deck.html) (standalone editorial HTML deck)
 - **Prompt Evolution & Runtime Prompts:** [prompts/build/](prompts/build/) (incl. [v1 → v2 Mapper Evolution](prompts/build/mapper_prompt_v1_vs_v2.md)) · [prompts/runtime/](prompts/runtime/)
 
 ---
@@ -135,6 +137,63 @@ Test coverage includes:
 - `tests/test_vp_app_ui.py` — Single-app UI + MCP + A2A check, 403 human-gate enforcement, live preview, approval lock, lineage drawer, stale-snapshot notice, and Southridge playbook
 - `tests/test_protocols_and_orchestration.py` — A2A 1.0.0 Agent Cards, stateless MCP, digest staleness, repair loop & max-2 circuit breaker, Databricks bundle/CI validation
 - `tests/test_southridge.py`, `tests/test_ontology.py`, `tests/test_lakehouse.py`, `tests/test_vertical_slice.py`, `tests/test_repo_hygiene.py`
+
+---
+
+## Databricks Technical Specifications & Navigation Guide
+
+This section specifies every Databricks capability verified in this repository (live Free Edition probe in [docs/free_edition_probe.md](docs/free_edition_probe.md)), how each component behaves in live vs. fallback mode, and **exactly where to navigate in the Databricks workspace UI** to inspect or operate it.
+
+### 1. Capability & Workspace Navigation Matrix
+
+| Capability | Technical Specification | Free Edition Status | Where to Navigate in Databricks UI |
+|---|---|---|---|
+| **Unified Databricks App** (`slategrey-pe-accelerator`) | 1 FastAPI/Uvicorn app (`app.yaml`, port `8000`) serving the compiled React 19 VP UI (`/`), thin REST (`/api/*`), Stateless MCP (`/mcp`, spec `2026-07-28`), and 4 A2A 1.0.0 role servers (`/a2a/<role>`). Runtime SQLite DB at `/tmp/slategrey_app.db`; outputs at `/tmp/slategrey_outputs`. | **LIVE & VERIFIED** (`RUNNING` / `ACTIVE`; `CAN_USE` on `users`; auto-stops 24h after deploy) | **Sidebar → Compute → Apps → `slategrey-pe-accelerator`** → click the App URL (or **Deployments** / **Logs** / **Permissions** tabs) |
+| **Unity Catalog Schema & Managed Volume** | Catalog `workspace`, schema `slategrey` (prefixed `dev_<user>_slategrey` under `free` target's `mode: development`), managed volume `raw_exports` (`databricks.yml`). | **LIVE & VERIFIED** (`SHOW CATALOGS` + schema & volume deployed by bundle) | **Sidebar → Catalog → `workspace` → `dev_<your_user>_slategrey`** (expand **Volumes → `raw_exports`**, **Tables**, **Views**) |
+| **Unity Catalog Metric Views & Governed SQL** | 6 UC Metric View YAML specs (`semantic/metric_views/mv_*.yaml`: `mv_revenue`, `mv_cost_of_delivery`, `mv_gross_margin`, `mv_ebitda`, `mv_top10_concentration`, `mv_pipeline_coverage`) + 12 standard/forensic SQL views (`semantic/sql/views.sql`, `semantic/sql/forensic_and_dso.sql`) including `v_governed_monthly_dso`. | **LIVE & VERIFIED** (`CREATE OR REPLACE VIEW ... WITH METRICS LANGUAGE YAML` passed live; SQL views mirror identically in local SQLite) | **Sidebar → Catalog → `workspace` → `dev_<your_user>_slategrey` → Views**, or **Sidebar → SQL Editor** to run `SELECT * FROM mv_ebitda` |
+| **Serverless Bundle Jobs (4)** | Python wheel tasks (`slategrey-jobs` entry point built from `pyproject.toml`, `environment_key: slategrey_serverless`): `01 Create Schemas & Load Ontology`, `02 Idempotent Bronze Load`, `03 Apply Semantic Layer`, `04 Run Deterministic Core & Generate Baseline`. | **DEPLOYED & VERIFIED** (4 serverless jobs provisioned by `databricks bundle deploy -t free`) | **Sidebar → Jobs & Pipelines (Workflows) → Jobs** → filter `SlateGrey` (`[dev <user>] [free] SlateGrey 01..04`) → **Run now** / **Runs** |
+| **Unity AI Gateway (`system.ai.*`)** | `UnityGatewayModelAdapter.propose()` calls `<workspace>/ai-gateway/mlflow/v1/responses` (fallback `/v1/chat/completions`) targeting configurable `SLATEGREY_GATEWAY_MODEL` (default `system.ai.meta-llama-3-3-70b-instruct`), validated strictly by Pydantic schemas. **Zero LLM arithmetic**; Reconciler never calls a model. | **LIVE & VERIFIED** (11 `system.ai.*` model services discovered; live test call to `system.ai.llama-4-maverick` returned HTTP 200; deterministic offline fallback activates when unconfigured) | **Sidebar → Serving / AI Gateway** (or CLI: `databricks ai-gateway list-model-services --parent schemas/system.ai`) |
+| **MLflow Tracing & Run Observability** | `src/slategrey/observability/tracing.py` (`RunTracer` / `TraceRegistry`) emits 1 trace per `run_id` covering 10 span types (`a2a.send_message`, `a2a.get_task`, `mcp.tool_call`, `model.propose`, `forensic.injection_quarantine`, `hitl.pause`, `hitl.resume`, `hitl.stale_approval`, `verifier.repair`, `verifier.circuit_breaker_failed`). | **DUAL-MODE** (Live `mlflow.set_tracking_uri("databricks")` + `mlflow.start_span()` activates automatically when `mlflow` extra + `DATABRICKS_HOST`/`DATABRICKS_TOKEN` are set; base venv uses structured MLflow-compatible JSON export + `agent_state` / `a2a_tasks` persistence) | **Live MLflow mode:** **Sidebar → Experiments → `<experiment>` → Traces tab**.<br/>**JSON trace artifacts:** `outputs/<company>/trace_latest.json` & `outputs/<company>/traces/<run_id>.json` (or inside **Workspace → `.bundle/.../files/outputs/`**) |
+| **Genie & Unity Ontology APIs** | Sanitized ontology (`ontology/pe_forensic_ontology.yaml` v1.0.0: 14 entities, 9 forensic concepts, 6 KPIs, 6 signals; zero company evidence) seeded into `gold.ontology_concepts`, with optional live Unity Ontology passthrough (`SLATEGREY_UNITY_ONTOLOGY_PASSTHROUGH=1` → `/api/2.0/knowledge/pages`). | **PARTIAL ON FREE EDITION** (`/api/2.0/genie/spaces` & `/api/2.0/knowledge/pages` HTTP 200; `/api/2.0/knowledge/domains` HTTP 404 → committed YAML + `gold.ontology_concepts` active) | **Sidebar → Genie** (view/create Genie spaces backed by `mv_*` views) · **Workspace → `.bundle/.../files/ontology/pe_forensic_ontology.yaml`** |
+| **Asset Bundle & Workspace Files** | Parameterized `databricks.yml` (`free` default dev target + `prod` target, zero hardcoded workspace hosts/tokens) + `.github/workflows/deploy-databricks.yml`. | **LIVE & VERIFIED** (`databricks bundle validate -t free` & `deploy -t free` passed from fresh GitHub clone) | **Sidebar → Workspace → Users → `<your-email>` → `.bundle/slategrey-pe-accelerator/free/files`** |
+
+### 2. Enabling Live Workspace MLflow Tracing
+
+By default, the lightweight runtime (`uv sync`) keeps zero heavy ML dependencies and exports full structured run traces to `outputs/<company>/traces/<run_id>.json`. To stream the exact same spans directly into **Databricks Experiments → Traces**:
+
+```bash
+# Install optional Databricks + MLflow SDK extras
+uv sync --extra databricks
+
+# Point tracing at your Databricks workspace
+export DATABRICKS_HOST="https://<your-workspace>.cloud.databricks.com"
+export DATABRICKS_TOKEN="<your-token-or-oauth-token>"
+export MLFLOW_EXPERIMENT_NAME="/Users/<your-email>/slategrey-pe-accelerator"
+
+# Run the app or orchestrator — RunTracer auto-detects mlflow_databricks_workspace
+uv run slategrey serve --host 127.0.0.1 --port 8000
+```
+
+Then open **Databricks UI → Experiments → `slategrey-pe-accelerator` → Traces** to inspect per-run spans (`A2A`, `MCP`, `LLM`, `GUARDRAIL`, `HITL`, `VERIFIER`) alongside latency, inputs/outputs, and approval digest events.
+
+### 3. Unified Databricks App Endpoint & Protocol Reference
+
+All routes are served from the single Databricks App URL (`https://<app-host>.aws.databricksapps.com` or `http://127.0.0.1:8000` locally):
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/` | `GET` | Editorial 4-Step VP Web UI (React 19 + TypeScript static bundle) |
+| `/healthz` · `/api/status` | `GET` | Liveness check + protocol versions (`MCP 2026-07-28`, `A2A 1.0.0`, `ui_ready`) |
+| `/api/companies` · `/api/companies/{id}/workspace` | `GET` | Company switcher state & full 4-step workspace payload |
+| `/api/companies/{id}/runs/start` | `POST` | Starts A2A Profiler → Mapper run pausing at `TASK_STATE_INPUT_REQUIRED` |
+| `/api/runs/{run_id}/preview` | `POST` | Deterministic Decimal **Live EBITDA Decision Impact Preview** & live SHA-256 digest |
+| `/api/runs/{run_id}/approve` | `POST` | Records `ApprovedMapping vN` and resumes Reconciler → Verifier/Reporter |
+| `/api/companies/{id}/baseline` · `/lineage` | `GET` | Certified KPI baseline (HTTP `403` before approval) & right-hand Lineage Drawer (`ontology` + `SQL` + `source rows`) |
+| `/api/companies/{id}/memo` · `/memo.md` | `GET` | Grounded Operating Partner memo JSON & `.md` file download (HTTP `403` before approval) |
+| `/api/playbook/acquisition-2` | `POST` | Runs Acquisition #2 (**Southridge Logistics**) and returns reused ontology/rules vs. new approvals needed |
+| `/mcp` | `POST` | **Stateless Streamable HTTP MCP** (`tools/list`, `tools/call` across 9 governed tools; `X-MCP-Session-Mode: stateless-disabled`) |
+| `/.well-known/agent-card.json` · `/a2a/{role}/.well-known/agent-card.json` | `GET` | A2A 1.0.0 Directory Card & 4 Pydantic-validated role Agent Cards (`profiler`, `mapper`, `reconciler`, `verifier_reporter`) |
+| `/a2a/{role}` | `POST` | A2A 1.0.0 JSON-RPC (`SendMessage`, `GetTask`) |
 
 ---
 

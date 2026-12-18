@@ -166,7 +166,7 @@
 </head>
 <body>
   <div class="toolbar">
-    <span><strong>Slate Grey Capital</strong> · Databricks PE Day-1 Portfolio Accelerator — Consultancy Pitch &amp; Architecture Deck (7 Slides)</span>
+    <span><strong>Slate Grey Capital</strong> · Databricks PE Day-1 Portfolio Accelerator — Consultancy Pitch &amp; Architecture Deck (8 Slides)</span>
     <div>
       <button type="button" onclick="window.print()">Print / Save PDF</button>
     </div>
@@ -222,7 +222,7 @@
           </div>
         </div>
       </div>
-      <div class="slide-foot"><span>Slate Grey Capital · Repeatable Databricks PE Practice Accelerator</span><span>1 / 7</span></div>
+      <div class="slide-foot"><span>Slate Grey Capital · Repeatable Databricks PE Practice Accelerator</span><span>1 / 8</span></div>
     </section>
 
     <!-- SLIDE 2 -->
@@ -255,7 +255,7 @@
           </div>
         </div>
       </div>
-      <div class="slide-foot"><span>Slate Grey Capital · Audit-Grade Control Plane</span><span>2 / 7</span></div>
+      <div class="slide-foot"><span>Slate Grey Capital · Audit-Grade Control Plane</span><span>2 / 8</span></div>
     </section>
 
     <!-- SLIDE 3 -->
@@ -303,13 +303,69 @@
           </tbody>
         </table>
       </div>
-      <div class="slide-foot"><span>Slate Grey Capital · Free Edition → Enterprise Rollout</span><span>3 / 7</span></div>
+      <div class="slide-foot"><span>Slate Grey Capital · Free Edition → Enterprise Rollout</span><span>3 / 8</span></div>
     </section>
 
     <!-- SLIDE 4 -->
     <section class="slide">
       <div>
-        <div class="kicker">Slide 04 · Prompt Engineering &amp; AI Tooling Retrospective</div>
+        <div class="kicker">Slide 04 · Technical Specifications, MLflow Tracing &amp; Workspace Navigation</div>
+        <h2>Working Databricks Capabilities &amp; Where to Find Everything</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Databricks Capability</th>
+              <th>Technical Spec &amp; Live Status</th>
+              <th>Databricks UI Navigation Path</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Unified Databricks App</strong></td>
+              <td><strong>1 FastAPI/React App</strong> (<code>app.yaml</code>) serving VP UI (<code>/</code>), REST (<code>/api/*</code>), Stateless MCP (<code>/mcp</code>, 9 tools), &amp; 4 A2A 1.0.0 roles (<code>/a2a/*</code>). <strong>LIVE &amp; RUNNING.</strong></td>
+              <td><strong>Compute → Apps → <code>slategrey-pe-accelerator</code></strong> (URL, Logs, Permissions)</td>
+            </tr>
+            <tr>
+              <td><strong>Unity Catalog &amp; Metric Views</strong></td>
+              <td><code>workspace.dev_&lt;user&gt;_slategrey</code> + Volume <code>raw_exports</code>; 6 UC Metric Views (<code>mv_*</code>, live <code>WITH METRICS</code> <strong>PASS</strong>) + 12 governed SQL views.</td>
+              <td><strong>Catalog → <code>workspace</code> → <code>dev_&lt;user&gt;_slategrey</code></strong> · <strong>SQL Editor</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Serverless Bundle Jobs (4)</strong></td>
+              <td>4 Python wheel tasks (<code>slategrey-jobs</code>): <code>01 Create Schemas</code>, <code>02 Bronze Load</code>, <code>03 Semantic Layer</code>, <code>04 Core Baseline</code>. <strong>DEPLOYED.</strong></td>
+              <td><strong>Jobs &amp; Pipelines → Jobs</strong> → filter <code>SlateGrey</code></td>
+            </tr>
+            <tr>
+              <td><strong>Unity AI Gateway</strong></td>
+              <td><code>/ai-gateway/mlflow/v1/responses</code> (fallback <code>chat/completions</code>), 11 live <code>system.ai.*</code> models (<code>llama-4-maverick</code> HTTP 200) + offline fallback.</td>
+              <td><strong>Serving / AI Gateway</strong> · CLI <code>databricks ai-gateway list-model-services</code></td>
+            </tr>
+            <tr>
+              <td><strong>MLflow Tracing &amp; Audit Spans</strong></td>
+              <td>1 trace/run across 10 span types (<code>A2A</code>, <code>MCP</code>, <code>LLM</code>, <code>GUARDRAIL</code>, <code>HITL</code>, <code>VERIFIER</code>). Live <code>mlflow.start_span</code> with <code>--extra databricks</code>; JSON traces by default.</td>
+              <td><strong>Experiments → Traces</strong> (live MLflow) · <code>outputs/&lt;co&gt;/trace_latest.json</code></td>
+            </tr>
+            <tr>
+              <td><strong>Genie &amp; Ontology</strong></td>
+              <td>Sanitized <code>pe_forensic_ontology.yaml</code> + <code>gold.ontology_concepts</code>; <code>/genie/spaces</code> &amp; <code>/knowledge/pages</code> HTTP 200 on Free Edition.</td>
+              <td><strong>Genie</strong> (bind to <code>mv_*</code> views) · <strong>Workspace → <code>.bundle/.../files</code></strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout" style="margin-top:14px">
+          <strong>Full Technical Specifications, Endpoint Matrix &amp; MLflow Setup Commands:</strong>
+          <a href="https://github.com/TechR10n/slategrey#databricks-technical-specifications--navigation-guide" style="color:var(--slate);font-weight:600;text-decoration:underline">
+            https://github.com/TechR10n/slategrey#databricks-technical-specifications--navigation-guide
+          </a>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Slate Grey Capital · Databricks Technical Specifications &amp; Navigation</span><span>4 / 8</span></div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide">
+      <div>
+        <div class="kicker">Slide 05 · Prompt Engineering &amp; AI Tooling Retrospective</div>
         <h2>Mapper Prompt Evolution (v1 → v2) &amp; Where Human Judgment Mattered</h2>
         <div class="grid-2">
           <div class="panel accent">
@@ -328,13 +384,13 @@
           </div>
         </div>
       </div>
-      <div class="slide-foot"><span>Slate Grey Capital · Production AI Discipline</span><span>4 / 7</span></div>
+      <div class="slide-foot"><span>Slate Grey Capital · Production AI Discipline</span><span>5 / 8</span></div>
     </section>
 
-    <!-- SLIDE 5 -->
+    <!-- SLIDE 6 -->
     <section class="slide">
       <div>
-        <div class="kicker">Slide 05 · Verification, What Broke &amp; Another Week</div>
+        <div class="kicker">Slide 06 · Verification, What Broke &amp; Another Week</div>
         <h2>Northbeam Golden Proof, Hardened Defects &amp; Next-Week Roadmap</h2>
         <div class="grid-2">
           <div class="panel">
@@ -358,13 +414,13 @@
           </div>
         </div>
       </div>
-      <div class="slide-foot"><span>Slate Grey Capital · Deterministic Verification Report</span><span>5 / 7</span></div>
+      <div class="slide-foot"><span>Slate Grey Capital · Deterministic Verification Report</span><span>6 / 8</span></div>
     </section>
 
-    <!-- SLIDE 6 -->
+    <!-- SLIDE 7 -->
     <section class="slide">
       <div>
-        <div class="kicker">Slide 06 · Operating Partner Brief &amp; Engineering Point of View</div>
+        <div class="kicker">Slide 07 · Operating Partner Brief &amp; Engineering Point of View</div>
         <h2>Plain-Language Note to the Operating Partner &amp; One Contrarian Take</h2>
         <div class="grid-2">
           <div class="panel">
@@ -387,13 +443,13 @@
           </div>
         </div>
       </div>
-      <div class="slide-foot"><span>Slate Grey Capital · Executive Alignment</span><span>6 / 7</span></div>
+      <div class="slide-foot"><span>Slate Grey Capital · Executive Alignment</span><span>7 / 8</span></div>
     </section>
 
-    <!-- SLIDE 7 -->
+    <!-- SLIDE 8 -->
     <section class="slide">
       <div>
-        <div class="kicker">Slide 07 · PE Portfolio Pathways &amp; Consultancy Delivery Motion</div>
+        <div class="kicker">Slide 08 · PE Portfolio Pathways &amp; Consultancy Delivery Motion</div>
         <h2>PE Portfolio Pathways: Day-1 QoE → Fund-Wide Portfolio Intelligence</h2>
         <table>
           <thead>
@@ -442,7 +498,7 @@
           </div>
         </div>
       </div>
-      <div class="slide-foot"><span>Slate Grey Capital · Repeatable PE Offering &amp; Next Steps</span><span>7 / 7</span></div>
+      <div class="slide-foot"><span>Slate Grey Capital · Repeatable PE Offering &amp; Next Steps</span><span>8 / 8</span></div>
     </section>
   </main>
 </body>
