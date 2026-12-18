@@ -11,7 +11,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
-SKIP_DIRS = {".git", ".venv", ".databricks", "__pycache__", ".pytest_cache", ".ruff_cache", "dist", "build"}
+SKIP_DIRS = {".git", ".venv", ".databricks", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules"}
+ROOT_SKIP_DIRS = {"dist", "build"}
 SKIP_FILES = {"test_repo_hygiene.py", ".env", ".databrickscfg"}
 
 FORBIDDEN_PATTERNS = (
@@ -27,7 +28,7 @@ FORBIDDEN_PATTERNS = (
     re.compile(r"ghp_[A-Za-z0-9]{20,}"),
     re.compile(r"sk-[A-Za-z0-9]{20,}"),
     re.compile(r"/home/[A-Za-z0-9_-]+/"),
-    re.compile(r"dbc-34579f80-cb37\.cloud\.databricks\.com", re.IGNORECASE),
+    re.compile(r"dbc-[0-9a-f]{8}-[0-9a-f]{4}\.cloud\.databricks\.com", re.IGNORECASE),
 )
 
 
@@ -36,7 +37,10 @@ def test_no_forbidden_homelab_or_secret_references_in_repo() -> None:
     for path in REPO_ROOT.rglob("*"):
         if not path.is_file():
             continue
-        if any(part in SKIP_DIRS for part in path.parts):
+        rel_parts = path.relative_to(REPO_ROOT).parts
+        if any(part in SKIP_DIRS for part in rel_parts):
+            continue
+        if rel_parts and rel_parts[0] in ROOT_SKIP_DIRS:
             continue
         # Do not scan this test file itself or gitignored local env/config files
         if path.name in SKIP_FILES:

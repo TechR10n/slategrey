@@ -1,7 +1,7 @@
 # KPI Baseline — Southridge Logistics
 
 - **Portfolio Company:** `southridge` (Southridge Logistics)
-- **Mapping Status:** `awaiting_approval` | **Approval Digest:** `6211ca80a68499f7ed7d1acc9e286f57f031175b21e6c2cefbe930086a7fb491`
+- **Mapping Status:** `approved` | **Approval Digest:** `982a64c62b06c2da715ca4217d314282c5c8f8b53187b792bc43c3560a362cc4`
 - **Period Covered:** `2026-09` through `2026-11` (3 months)
 - **Calculation Engine:** Deterministic Python `Decimal` (zero LLM arithmetic; every figure traced to `lineage.csv`)
 

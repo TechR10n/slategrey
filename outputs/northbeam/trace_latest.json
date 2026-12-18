@@ -1,6 +1,6 @@
 {
   "company_id": "northbeam",
-  "created_at": "2026-12-18T15:02:51Z",
+  "created_at": "2026-12-18T15:57:13Z",
   "run_id": "run-northbeam-baseline",
   "span_count": 19,
   "spans": [
@@ -10,7 +10,7 @@
         "severity": "critical"
       },
       "duration_ms": 0.004,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "record_id": "OPP-3185",
@@ -24,19 +24,19 @@
         "quarantined": true
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-429c7859243e",
+      "span_id": "sp-1bdc488b75b6",
       "span_type": "GUARDRAIL",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "protocol_version": "2026-07-28",
         "tool": "profile_sources"
       },
-      "duration_ms": 9.681,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 8.237,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "arguments": {
@@ -50,67 +50,67 @@
         "ok": true
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-8a3a91d03674",
+      "span_id": "sp-c9fbe4c42674",
       "span_type": "MCP",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "protocol_version": "1.0.0",
         "role": "profiler"
       },
-      "duration_ms": 9.961,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 8.534,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "role": "profiler",
         "run_id": "run-northbeam-baseline",
-        "task_id": "task-profiler-4ead4d68"
+        "task_id": "task-profiler-7632a1db"
       },
       "name": "a2a.send_message",
       "outputs": {
         "state": "TASK_STATE_COMPLETED",
-        "task_id": "task-profiler-4ead4d68"
+        "task_id": "task-profiler-7632a1db"
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-7bbbb963764f",
+      "span_id": "sp-ee5b9a25ff6e",
       "span_type": "A2A",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "role": "profiler"
       },
-      "duration_ms": 0.836,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 0.797,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "role": "profiler",
-        "task_id": "task-profiler-4ead4d68"
+        "task_id": "task-profiler-7632a1db"
       },
       "name": "a2a.get_task",
       "outputs": {
         "state": "TASK_STATE_COMPLETED",
-        "task_id": "task-profiler-4ead4d68"
+        "task_id": "task-profiler-7632a1db"
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-f59add4a9cce",
+      "span_id": "sp-8cac8d9449fb",
       "span_type": "A2A",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "protocol_version": "2026-07-28",
         "tool": "propose_mapping_context"
       },
-      "duration_ms": 2.056,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 2.404,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "arguments": {
@@ -124,25 +124,25 @@
         "ok": true
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-dfb5320cc326",
+      "span_id": "sp-4d47123e641b",
       "span_type": "MCP",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "endpoint_used": "offline_deterministic",
         "fallback_reason": "force_offline_enabled",
         "mode": "offline_deterministic",
-        "model_service": "system.ai.databricks-meta-llama-3-3-70b-instruct",
+        "model_service": "system.ai.meta-llama-3-3-70b-instruct",
         "role": "mapper"
       },
-      "duration_ms": 0.17,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 0.15,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
-        "model_service": "system.ai.databricks-meta-llama-3-3-70b-instruct",
+        "model_service": "system.ai.meta-llama-3-3-70b-instruct",
         "role": "mapper"
       },
       "name": "model.propose",
@@ -151,64 +151,64 @@
         "mode": "offline_deterministic"
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-2df94c31215e",
+      "span_id": "sp-df31ace0d040",
       "span_type": "LLM",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "protocol_version": "1.0.0",
         "role": "mapper"
       },
-      "duration_ms": 5.207,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 5.646,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "role": "mapper",
         "run_id": "run-northbeam-baseline",
-        "task_id": "task-mapper-34dc4351"
+        "task_id": "task-mapper-ff665853"
       },
       "name": "a2a.send_message",
       "outputs": {
         "state": "TASK_STATE_INPUT_REQUIRED",
-        "task_id": "task-mapper-34dc4351"
+        "task_id": "task-mapper-ff665853"
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-b985384ea743",
+      "span_id": "sp-e748569d57b7",
       "span_type": "A2A",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "role": "mapper"
       },
-      "duration_ms": 0.802,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 0.741,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "role": "mapper",
-        "task_id": "task-mapper-34dc4351"
+        "task_id": "task-mapper-ff665853"
       },
       "name": "a2a.get_task",
       "outputs": {
         "state": "TASK_STATE_INPUT_REQUIRED",
-        "task_id": "task-mapper-34dc4351"
+        "task_id": "task-mapper-ff665853"
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-01efe123c39f",
+      "span_id": "sp-1c7cfee9d738",
       "span_type": "A2A",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {},
       "duration_ms": 0.002,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "mapping_version": 1,
@@ -220,16 +220,16 @@
         "task_state": "TASK_STATE_INPUT_REQUIRED"
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-a2f0a8c41eaf",
+      "span_id": "sp-62aaebf0cedf",
       "span_type": "HITL",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {},
       "duration_ms": 0.002,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "approver": "controller@slategrey.example",
@@ -238,23 +238,23 @@
       },
       "name": "hitl.resume",
       "outputs": {
-        "approval_digest": "b6d2f1edfa9581f1c319be210456140594b9562a104d0f3df82974e61d078780",
+        "approval_digest": "5a297af4a2ec79b753758d2274a4a0b8d19ad9f0ed33e60cbbe016445e9e9417",
         "state": "APPROVED"
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-1ad15007ee96",
+      "span_id": "sp-3eb64f166c63",
       "span_type": "HITL",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "protocol_version": "2026-07-28",
         "tool": "compute_kpis"
       },
-      "duration_ms": 66.42,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 53.577,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "arguments": {
@@ -268,67 +268,67 @@
         "ok": true
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-3b3cf2fd1f3c",
+      "span_id": "sp-6c0a46fb1831",
       "span_type": "MCP",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "protocol_version": "1.0.0",
         "role": "reconciler"
       },
-      "duration_ms": 66.746,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 53.885,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "role": "reconciler",
         "run_id": "run-northbeam-baseline",
-        "task_id": "task-reconciler-084a2ff2"
+        "task_id": "task-reconciler-c1d0337a"
       },
       "name": "a2a.send_message",
       "outputs": {
         "state": "TASK_STATE_COMPLETED",
-        "task_id": "task-reconciler-084a2ff2"
+        "task_id": "task-reconciler-c1d0337a"
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-e66ef483e1bf",
+      "span_id": "sp-6b78df7c7ee2",
       "span_type": "A2A",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "role": "reconciler"
       },
-      "duration_ms": 0.807,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 0.774,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "role": "reconciler",
-        "task_id": "task-reconciler-084a2ff2"
+        "task_id": "task-reconciler-c1d0337a"
       },
       "name": "a2a.get_task",
       "outputs": {
         "state": "TASK_STATE_COMPLETED",
-        "task_id": "task-reconciler-084a2ff2"
+        "task_id": "task-reconciler-c1d0337a"
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-a15c1ba032f7",
+      "span_id": "sp-b12a7ac0b8d2",
       "span_type": "A2A",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "protocol_version": "2026-07-28",
         "tool": "verify_run"
       },
-      "duration_ms": 0.539,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 0.613,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "arguments": {
@@ -341,19 +341,19 @@
         "ok": true
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-4a77d6d639f4",
+      "span_id": "sp-9f00f355ada2",
       "span_type": "MCP",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "protocol_version": "2026-07-28",
         "tool": "get_lineage"
       },
-      "duration_ms": 0.791,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 0.754,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "arguments": {
@@ -367,19 +367,19 @@
         "ok": true
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-a236872662dc",
+      "span_id": "sp-f87b0d6b63de",
       "span_type": "MCP",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "protocol_version": "2026-07-28",
         "tool": "get_quality_findings"
       },
-      "duration_ms": 0.066,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 0.061,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "arguments": {
@@ -392,25 +392,25 @@
         "ok": true
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-4b47f907b6b8",
+      "span_id": "sp-87f9e405439a",
       "span_type": "MCP",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "endpoint_used": "offline_deterministic",
         "fallback_reason": "force_offline_enabled",
         "mode": "offline_deterministic",
-        "model_service": "system.ai.databricks-meta-llama-3-3-70b-instruct",
+        "model_service": "system.ai.meta-llama-3-3-70b-instruct",
         "role": "verifier_reporter"
       },
-      "duration_ms": 0.046,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 0.042,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
-        "model_service": "system.ai.databricks-meta-llama-3-3-70b-instruct",
+        "model_service": "system.ai.meta-llama-3-3-70b-instruct",
         "role": "verifier_reporter"
       },
       "name": "model.propose",
@@ -419,61 +419,61 @@
         "mode": "offline_deterministic"
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-c1069164df6f",
+      "span_id": "sp-11fbd0c57da3",
       "span_type": "LLM",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "protocol_version": "1.0.0",
         "role": "verifier_reporter"
       },
-      "duration_ms": 2.389,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 2.525,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "role": "verifier_reporter",
         "run_id": "run-northbeam-baseline",
-        "task_id": "task-verifier_reporter-90e1db82"
+        "task_id": "task-verifier_reporter-99f7d856"
       },
       "name": "a2a.send_message",
       "outputs": {
         "state": "TASK_STATE_COMPLETED",
-        "task_id": "task-verifier_reporter-90e1db82"
+        "task_id": "task-verifier_reporter-99f7d856"
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-02f00d936fae",
+      "span_id": "sp-836eac129e4c",
       "span_type": "A2A",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     },
     {
       "attributes": {
         "role": "verifier_reporter"
       },
-      "duration_ms": 0.813,
-      "ended_at": "2026-12-18T15:02:52Z",
+      "duration_ms": 0.693,
+      "ended_at": "2026-12-18T15:57:13Z",
       "error": null,
       "inputs": {
         "role": "verifier_reporter",
-        "task_id": "task-verifier_reporter-90e1db82"
+        "task_id": "task-verifier_reporter-99f7d856"
       },
       "name": "a2a.get_task",
       "outputs": {
         "state": "TASK_STATE_COMPLETED",
-        "task_id": "task-verifier_reporter-90e1db82"
+        "task_id": "task-verifier_reporter-99f7d856"
       },
       "run_id": "run-northbeam-baseline",
-      "span_id": "sp-480a715cb76b",
+      "span_id": "sp-5f43b6fb14ea",
       "span_type": "A2A",
-      "started_at": "2026-12-18T15:02:52Z",
+      "started_at": "2026-12-18T15:57:13Z",
       "status": "OK",
-      "trace_id": "tr-cceb2479708244b3"
+      "trace_id": "tr-1a185b9a0514412e"
     }
   ],
-  "trace_id": "tr-cceb2479708244b3",
+  "trace_id": "tr-1a185b9a0514412e",
   "tracing_backend": "local_json_fallback"
 }

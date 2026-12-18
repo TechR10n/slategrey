@@ -1,0 +1,9 @@
+# Build Prompt 04 · Verification, Reuse Documentation, Executive Deck & Ship
+
+## Build Goal
+Finalize verification, documentation, slide deck, hygiene checks, and live Databricks Free Edition deployment for public GitHub submission:
+1. **Verification & Failed-Control Replays (`outputs/verification.md`):** Confirm every finding and KPI references a valid ontology `concept_id`, lineage covers every reported figure, and injected prompt text never reaches any model prompt. Execute isolated failed-control replays for (a) `$0.01` invoice mutation and (b) two offsetting invoice errors netting to `$0.00`, asserting digest invalidation, verification failure, preservation of the last approved snapshot with a stale/blocked notice, and resumption only after correction and re-approval.
+2. **Acquisition #2 Reuse (`docs/reuse.md` + `outputs/southridge/`):** Run Southridge Logistics end-to-end and document exact reused ontology concepts, metric views, and rules vs newly proposed company-specific mappings.
+3. **Prompts History (`prompts/build/` + `prompts/runtime/`):** Commit versioned runtime prompts actually executed by agents plus build prompts, sanitized coding-agent session history, and the `v1 -> v2` mapper prompt evolution.
+4. **Executive README & 7-Slide Editorial Deck (`docs/deck.md` + `docs/deck.html`):** Full architecture diagram, honest time-spent breakdown, 60-second demo script, Free Edition fallbacks, enterprise scale path, v1->v2 prompt failure, AI tooling retrospective, what broke, another week, plain-language Operating Partner note, contrarian opinion, and PE Portfolio Pathways slide.
+5. **Ship & Verify:** Scan full git history and working tree for public-mirror hygiene, commit to main, mirror to public GitHub, test a fresh clone following the README, deploy to Databricks Free Edition, and verify the live app runs.

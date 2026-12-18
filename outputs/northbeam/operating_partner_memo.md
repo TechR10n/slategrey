@@ -1,6 +1,6 @@
 # Day-1 Verified KPI Baseline — Northbeam Services
 
-- **Model Adapter Mode:** `offline_deterministic` (`system.ai.databricks-meta-llama-3-3-70b-instruct`, endpoint=`offline_deterministic`)
+- **Model Adapter Mode:** `offline_deterministic` (`system.ai.meta-llama-3-3-70b-instruct`, endpoint=`offline_deterministic`)
 - **Cited Gold Tables:** `gold_kpis`, `gold_reconciliation`, `lineage`, `approved_mappings`, `ontology_concepts`
 - **Cited Lineage Artifact:** `lineage.csv`
 

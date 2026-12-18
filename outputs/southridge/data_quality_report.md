@@ -3,7 +3,7 @@
 - **Portfolio Company:** `southridge` (Southridge Logistics)
 - **Data Manifest SHA-256:** `1e3cef07e7b6244c107f1bfc7ccf5a204e35b1757be8c4bfa9a8f81860d1d83a`
 - **Rules Version:** `1.0.0`
-- **Approval Digest SHA-256:** `6211ca80a68499f7ed7d1acc9e286f57f031175b21e6c2cefbe930086a7fb491`
+- **Approval Digest SHA-256:** `982a64c62b06c2da715ca4217d314282c5c8f8b53187b792bc43c3560a362cc4`
 - **Raw Row Counts:** GL=35, Billing=10, CRM=5
 
 ## Issue Summary

@@ -811,16 +811,30 @@ class StatelessMCPToolkit:
         if not ok_buckets:
             failures.append(f"Invalid CoA buckets mapped: {bad_buckets}")
 
-        # 2. Every reconciled month has $0.00 unexplained invoiced residual
+        # 2. Every reconciled month has $0.00 unexplained invoiced residual AND 100% 1-for-1
+        #    invoice matching (catches both $0.01 drift AND offsetting errors that net to $0.00)
         recon_rows = self.lakehouse.conn.execute(
-            "SELECT period, unexplained_invoiced_residual FROM gold_reconciliation WHERE company_id = ?",
+            """
+            SELECT period, gl_revenue, billing_revenue, matched_invoiced_total,
+                   explained_manual_total, unexplained_invoiced_residual
+            FROM gold_reconciliation
+            WHERE company_id = ?
+            """,
             (cid,),
         ).fetchall()
-        bad_recons = [
-            f"{r['period']} residual={r['unexplained_invoiced_residual']}"
-            for r in recon_rows
-            if parse_decimal(r["unexplained_invoiced_residual"]) != ZERO
-        ]
+        bad_recons: list[str] = []
+        for r in recon_rows:
+            residual = parse_decimal(r["unexplained_invoiced_residual"])
+            gl_rev = parse_decimal(r["gl_revenue"])
+            bill_rev = parse_decimal(r["billing_revenue"])
+            matched_tot = parse_decimal(r["matched_invoiced_total"])
+            manual_tot = parse_decimal(r["explained_manual_total"])
+            expected_invoiced_gl = round_cents(gl_rev - manual_tot)
+            if residual != ZERO or matched_tot != bill_rev or matched_tot != expected_invoiced_gl:
+                bad_recons.append(
+                    f"{r['period']} residual={residual} matched={matched_tot} "
+                    f"billing={bill_rev} invoiced_gl={expected_invoiced_gl}"
+                )
         ok_recon = len(recon_rows) > 0 and len(bad_recons) == 0
         checks.append({"check": "gl_billing_invoiced_tie_out", "concept_id": "pe.forensic.revenue_recognition_tie_out", "passed": ok_recon})
         if not ok_recon:

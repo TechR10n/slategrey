@@ -5,10 +5,10 @@
 # Any material edit to data, mapping, rules, or policy invalidates prior approvals.
 company_id: southridge
 display_name: Southridge Logistics
-approval_status: awaiting_approval
-approved_by: null
-approved_at: null
-approval_digest: 6211ca80a68499f7ed7d1acc9e286f57f031175b21e6c2cefbe930086a7fb491
+approval_status: approved
+approved_by: controller@slategrey.example
+approved_at: '2026-12-06T00:00:00Z'
+approval_digest: 982a64c62b06c2da715ca4217d314282c5c8f8b53187b792bc43c3560a362cc4
 data_manifest_sha256: 1e3cef07e7b6244c107f1bfc7ccf5a204e35b1757be8c4bfa9a8f81860d1d83a
 rules_version: 1.0.0
 source_field_mappings:
@@ -34,12 +34,13 @@ source_field_mappings:
     close_date: expected_close_date (Q1 2027 = 2027-01-01..2027-03-31)
     notes: untrusted_notes (screened by prompt_injection_quarantine)
 policy:
+  dso_paid_without_paid_date_policy: exclude_paid_status_with_flag_and_sensitivity
+  pipeline_bookings_target_usd: '2000000.00'
+  pipeline_coverage_basis: exclude_quarantined_and_renewals
+  pipeline_target_quarter: 2027-Q1
+  remove_duplicate_gl_expenses: remove_confirmed_duplicates
   revenue_system_of_record: billing_invoiced_system_of_record
   unbilled_accrual_treatment: disclose_separately_pending_controller_sow_review
-  dso_paid_without_paid_date_policy: exclude_paid_status_with_flag_and_sensitivity
-  pipeline_coverage_basis: exclude_quarantined_and_renewals
-  pipeline_bookings_target_usd: '2000000.00'
-  pipeline_target_quarter: 2027-Q1
 customer_aliases:
   Summit Retail: Summit Retail Corp.
 account_buckets:

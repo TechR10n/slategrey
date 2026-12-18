@@ -3,7 +3,7 @@
 - **Portfolio Company:** `northbeam` (Northbeam Services)
 - **Data Manifest SHA-256:** `013ef52a978532d3fbcceaf280b8fc5910a01bdfea31250f16ac1107a8252db7`
 - **Rules Version:** `1.0.0`
-- **Approval Digest SHA-256:** `b6d2f1edfa9581f1c319be210456140594b9562a104d0f3df82974e61d078780`
+- **Approval Digest SHA-256:** `5a297af4a2ec79b753758d2274a4a0b8d19ad9f0ed33e60cbbe016445e9e9417`
 - **Raw Row Counts:** GL=616, Billing=444, CRM=85
 
 ## Issue Summary
