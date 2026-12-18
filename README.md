@@ -9,7 +9,7 @@ Clean, ontology-grounded **Day-1 Quality of Earnings (QoE) & KPI Baseline Accele
 ## Try It Now (Pitch Decks · Local 30-Second Backup · Live Databricks Deploy)
 
 - **Executive Sales Pitch Deck (PDF, 6 Slides — Non-Technical Audience & Northbeam Problem→Resolution Map):** [docs/sales_deck.pdf](docs/sales_deck.pdf) *(inline-viewable on GitHub; also [docs/sales_deck.md](docs/sales_deck.md) & [docs/sales_deck.html](docs/sales_deck.html))*
-- **Technical Architecture & Databricks Specs Deck (PDF, 8 Slides):** [docs/deck.pdf](docs/deck.pdf) *(also [docs/deck.md](docs/deck.md) & [docs/deck.html](docs/deck.html))*
+- **Engineering Architecture & Databricks Specs Deck (PDF, 8 Slides):** [docs/engineering_deck.pdf](docs/engineering_deck.pdf) *(also [docs/engineering_deck.md](docs/engineering_deck.md) & [docs/engineering_deck.html](docs/engineering_deck.html))*
 
 ### Option A — Run Locally on Your Machine in 30 Seconds (Zero Databricks Setup Required)
 
@@ -51,7 +51,7 @@ databricks bundle deploy -t free && databricks bundle run slategrey_app -t free
 - **Acquisition #2 Reuse Analysis:** [docs/reuse.md](docs/reuse.md)
 - **Databricks Free Edition Capability Probe:** [docs/free_edition_probe.md](docs/free_edition_probe.md)
 - **Executive Sales Pitch Deck (6 Slides):** [docs/sales_deck.pdf](docs/sales_deck.pdf) (PDF) · [docs/sales_deck.md](docs/sales_deck.md) · [docs/sales_deck.html](docs/sales_deck.html)
-- **Technical Architecture Deck (8 Slides):** [docs/deck.pdf](docs/deck.pdf) (PDF) · [docs/deck.md](docs/deck.md) (Marp Markdown) · [docs/deck.html](docs/deck.html) (standalone editorial HTML deck)
+- **Engineering Architecture Deck (8 Slides):** [docs/engineering_deck.pdf](docs/engineering_deck.pdf) (PDF) · [docs/engineering_deck.md](docs/engineering_deck.md) (Marp Markdown) · [docs/engineering_deck.html](docs/engineering_deck.html) (standalone editorial HTML deck)
 - **Prompt Evolution & Runtime Prompts:** [prompts/build/](prompts/build/) (incl. [v1 → v2 Mapper Evolution](prompts/build/mapper_prompt_v1_vs_v2.md)) · [prompts/runtime/](prompts/runtime/)
 
 ---

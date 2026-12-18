@@ -66,4 +66,4 @@ When a private equity firm acquires a new portfolio company, leadership waits we
 - **Why Us:** Already working (not slideware), finance-first audit discipline with zero black-box AI math, and ready to scale as a repeatable Databricks PE offering.
 
 - **Try Live / Repo:** `https://github.com/TechR10n/slategrey`
-- **Technical Architecture Deck:** `https://github.com/TechR10n/slategrey/blob/main/docs/deck.pdf`
+- **Engineering Architecture Deck:** `https://github.com/TechR10n/slategrey/blob/main/docs/engineering_deck.pdf`
