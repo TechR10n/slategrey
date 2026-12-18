@@ -23,6 +23,7 @@ When a private equity firm acquires a new portfolio company, leadership usually 
 | **See It Running Yourself** *(30 seconds locally or 2 commands on Databricks)* | [Try It Now](#try-it-now-30-seconds-locally--2-commands-on-databricks) · [60-Second Executive Demo Script](#60-second-executive-demo-script) |
 | **Inspect the Actual Outputs** *(Northbeam #1 & Southridge #2)* | [Committed Deliverables & Key Outputs](#committed-deliverables--key-outputs) · [Acquisition #2 Reuse Analysis](docs/reuse.md) |
 | **Engineering & Architecture Review** *(ontology, protocols, controls, tests, live `/engineer` console)* | **[Engineering Architecture Deck (PDF, 8 Slides)](docs/engineering_deck.pdf)** · [Architecture (Ontology at the Center)](#architecture-ontology-at-the-center) · [How to Run Tests](#how-to-run-tests) |
+| **Chronological R&D History, Prompts & Traces** *(lab notebook, Opik → MLflow, v1 → v2 prompts)* | **[Engineering Lab Notebook (PDF, 6 Pages)](docs/engineering_lab_notebook.pdf)** · **[Compiled Trace & Prompt Log](prompts/traces/compiled_trace_and_prompt_log.md)** · [Prompts Index](prompts/README.md) |
 | **Databricks Platform Deep-Dive** *(Unity Catalog, AI Gateway, MLflow tracing, UI navigation)* | [Databricks Technical Specifications & Navigation Guide](#databricks-technical-specifications--navigation-guide) · [Enterprise Scale Path](#enterprise-scale-path-beyond-free-edition) |
 
 ---
@@ -31,6 +32,8 @@ When a private equity firm acquires a new portfolio company, leadership usually 
 
 - **Executive Sales Pitch Deck (PDF, 6 Slides — Non-Technical Overview & Northbeam Problem→Resolution Map):** [docs/sales_deck.pdf](docs/sales_deck.pdf) *(inline-viewable on GitHub; also [docs/sales_deck.md](docs/sales_deck.md) & [docs/sales_deck.html](docs/sales_deck.html))*
 - **Engineering Architecture & Databricks Specs Deck (PDF, 8 Slides):** [docs/engineering_deck.pdf](docs/engineering_deck.pdf) *(also [docs/engineering_deck.md](docs/engineering_deck.md) & [docs/engineering_deck.html](docs/engineering_deck.html))*
+- **Engineering Lab Notebook (PDF, 6 Pages — Chronological Research-to-Databricks Log):** [docs/engineering_lab_notebook.pdf](docs/engineering_lab_notebook.pdf) *(also [docs/engineering_lab_notebook.md](docs/engineering_lab_notebook.md) & [docs/engineering_lab_notebook.html](docs/engineering_lab_notebook.html))*
+- **Compiled Prompts & Execution Trace Catalog:** [prompts/README.md](prompts/README.md) · [prompts/traces/compiled_trace_and_prompt_log.md](prompts/traces/compiled_trace_and_prompt_log.md)
 
 ### Option A — Run Locally on Your Machine in 30 Seconds (Zero Databricks Setup Required)
 
@@ -66,14 +69,15 @@ databricks bundle deploy -t free && databricks bundle run slategrey_app -t free
 | **Operating Partner Memo** | [outputs/northbeam/operating_partner_memo.md](outputs/northbeam/operating_partner_memo.md) | [outputs/southridge/operating_partner_memo.md](outputs/southridge/operating_partner_memo.md) |
 | **Execution Trace (JSON)** | [outputs/northbeam/trace_latest.json](outputs/northbeam/trace_latest.json) | [outputs/southridge/trace_latest.json](outputs/southridge/trace_latest.json) |
 
-**Governance, Verification & Presentation Artifacts:**
+**Complete Document, Governance & Prompt Library (All Included in This Repo):**
+- **Executive Sales Pitch Deck (6 Slides):** [docs/sales_deck.pdf](docs/sales_deck.pdf) · [docs/sales_deck.md](docs/sales_deck.md) · [docs/sales_deck.html](docs/sales_deck.html)
+- **Engineering Architecture Deck (8 Slides):** [docs/engineering_deck.pdf](docs/engineering_deck.pdf) · [docs/engineering_deck.md](docs/engineering_deck.md) · [docs/engineering_deck.html](docs/engineering_deck.html)
+- **Engineering Lab Notebook (6 Pages):** [docs/engineering_lab_notebook.pdf](docs/engineering_lab_notebook.pdf) · [docs/engineering_lab_notebook.md](docs/engineering_lab_notebook.md) · [docs/engineering_lab_notebook.html](docs/engineering_lab_notebook.html)
+- **Compiled Prompts & Traces Directory:** [prompts/README.md](prompts/README.md) · [Compiled Trace & Prompt Log](prompts/traces/compiled_trace_and_prompt_log.md) · [v1 → v2 Mapper Evolution](prompts/build/mapper_prompt_v1_vs_v2.md) · [Session Summary](prompts/build/coding_agent_session_summary.md) · [Build Prompts](prompts/build/) · [Runtime Prompts](prompts/runtime/)
 - **Verification & Failed-Control Replay Report:** [outputs/verification.md](outputs/verification.md)
 - **Sanitized PE & Forensic Ontology:** [ontology/pe_forensic_ontology.yaml](ontology/pe_forensic_ontology.yaml)
 - **Acquisition #2 Reuse Analysis:** [docs/reuse.md](docs/reuse.md)
 - **Databricks Free Edition Capability Probe:** [docs/free_edition_probe.md](docs/free_edition_probe.md)
-- **Executive Sales Pitch Deck (6 Slides):** [docs/sales_deck.pdf](docs/sales_deck.pdf) (PDF) · [docs/sales_deck.md](docs/sales_deck.md) · [docs/sales_deck.html](docs/sales_deck.html)
-- **Engineering Architecture Deck (8 Slides):** [docs/engineering_deck.pdf](docs/engineering_deck.pdf) (PDF) · [docs/engineering_deck.md](docs/engineering_deck.md) (Marp Markdown) · [docs/engineering_deck.html](docs/engineering_deck.html) (standalone editorial HTML deck)
-- **Prompt Evolution & Runtime Prompts:** [prompts/build/](prompts/build/) (incl. [v1 → v2 Mapper Evolution](prompts/build/mapper_prompt_v1_vs_v2.md)) · [prompts/runtime/](prompts/runtime/)
 
 ---
 

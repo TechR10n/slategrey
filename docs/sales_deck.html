@@ -6,29 +6,31 @@
   <title>Slate Grey Capital · PE Post-Close Portfolio Accelerator — Executive Sales Deck</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     @page {
       size: 13.333in 7.5in;
       margin: 0;
     }
+    /* Unified Databricks × Blue Orange Digital Visual Theme */
     :root {
-      --bg: #f8f6f1;
-      --sheet: #fdfbf7;
-      --tint: #f1ede5;
-      --ink: #17191c;
-      --muted: #525963;
-      --slate: #1e2d3b;
-      --accent: #b84a1c;
-      --accent-soft: #f7ebe4;
-      --ok: #265943;
-      --rule: #d8d1c5;
-      --rule-strong: #b6aea0;
+      --bg: #f8f9fa;
+      --sheet: #ffffff;
+      --tint: #f1f5f9;
+      --ink: #111827;
+      --muted: #4b5563;
+      --slate: #0f2942;
+      --blue: #1b5aa6;
+      --accent: #e84e24;
+      --accent-soft: #fff3ee;
+      --ok: #166534;
+      --rule: #d8e0e8;
+      --rule-strong: #94a3b8;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: #e9e4da;
+      background: #e5eaf0;
       color: var(--ink);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 15px;
@@ -41,7 +43,8 @@
       top: 0; left: 0; right: 0;
       z-index: 20;
       background: var(--slate);
-      color: #f8f6f1;
+      color: #ffffff;
+      border-bottom: 3px solid var(--accent);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -49,15 +52,17 @@
       font-size: 13px;
     }
     .toolbar button {
-      background: transparent;
-      color: #f8f6f1;
-      border: 1px solid rgba(248,246,241,0.35);
-      padding: 5px 12px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 3px;
+      padding: 5px 14px;
       cursor: pointer;
       font-family: inherit;
       font-size: 12.5px;
+      font-weight: 600;
     }
-    .toolbar button:hover { background: rgba(248,246,241,0.12); }
+    .toolbar button:hover { opacity: 0.92; }
     .deck {
       padding: 68px 24px 48px;
       display: flex;
@@ -68,9 +73,10 @@
     .slide {
       width: 1280px;
       height: 720px;
-      background: var(--bg);
-      border: 1px solid var(--rule-strong);
+      background: var(--sheet);
+      border: 1px solid var(--rule);
       border-top: 5px solid var(--slate);
+      position: relative;
       padding: 40px 56px 30px;
       display: flex;
       flex-direction: column;
@@ -79,27 +85,38 @@
       page-break-after: always;
       break-after: page;
     }
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 260px;
+      height: 5px;
+      background: var(--accent);
+    }
     .slide:last-child {
       page-break-after: auto;
       break-after: auto;
     }
     .kicker {
+      font-family: 'IBM Plex Mono', monospace;
       font-size: 11px;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.13em;
-      color: var(--accent);
+      letter-spacing: 0.1em;
+      color: var(--blue);
       margin-bottom: 6px;
     }
     h1, h2, h3 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-weight: 500;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       color: var(--slate);
       margin: 0;
     }
-    h1 { font-size: 46px; line-height: 1.12; }
-    h2 { font-size: 30px; line-height: 1.18; padding-bottom: 10px; border-bottom: 1.5px solid var(--slate); margin-bottom: 18px; }
-    h3 { font-size: 20px; margin-bottom: 6px; }
+    h1 { font-size: 42px; line-height: 1.12; }
+    h2 { font-size: 28px; line-height: 1.18; padding-bottom: 10px; border-bottom: 2px solid var(--slate); margin-bottom: 18px; }
+    h3 { font-size: 18px; margin-bottom: 6px; }
     .lead {
       font-size: 17px;
       color: var(--muted);
@@ -126,9 +143,10 @@
       border-left: 1px solid var(--rule);
     }
     .stat-num {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 38px;
-      font-weight: 500;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       color: var(--slate);
       line-height: 1.1;
     }
@@ -139,9 +157,9 @@
       margin-top: 6px;
     }
     .panel {
-      background: var(--sheet);
+      background: var(--bg);
       border: 1px solid var(--rule);
-      border-top: 2px solid var(--slate);
+      border-top: 3px solid var(--blue);
       padding: 18px 20px;
     }
     .panel.accent { border-top-color: var(--accent); }
@@ -448,10 +466,12 @@
         </div>
 
         <div class="callout slate" style="margin-top: 22px;">
-          <strong>Explore Live or Dive Deeper:</strong> Try the app in 30 seconds locally or deploy in 2 commands on Databricks via
-          <a href="https://github.com/TechR10n/slategrey" style="color:var(--slate);font-weight:600;text-decoration:underline">github.com/TechR10n/slategrey</a> ·
-          Full Engineering Architecture &amp; Databricks Specs:
-          <a href="https://github.com/TechR10n/slategrey/blob/main/docs/engineering_deck.pdf" style="color:var(--slate);font-weight:600;text-decoration:underline">docs/engineering_deck.pdf</a>
+          <strong>Explore Live or Dive Deeper:</strong> Try locally in 30s or deploy in 2 Databricks commands via
+          <a href="https://github.com/TechR10n/slategrey" style="color:var(--blue);font-weight:600;text-decoration:underline">github.com/TechR10n/slategrey</a> ·
+          Architecture Deck:
+          <a href="https://github.com/TechR10n/slategrey/blob/main/docs/engineering_deck.pdf" style="color:var(--blue);font-weight:600;text-decoration:underline">engineering_deck.pdf</a> ·
+          Lab Notebook:
+          <a href="https://github.com/TechR10n/slategrey/blob/main/docs/engineering_lab_notebook.pdf" style="color:var(--blue);font-weight:600;text-decoration:underline">engineering_lab_notebook.pdf</a>
         </div>
       </div>
       <div class="slide-foot"><span>PE Post-Close Portfolio Accelerator · Let's Schedule a 20-Minute Walkthrough</span><span>6 / 6</span></div>

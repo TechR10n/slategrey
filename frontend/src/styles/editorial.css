@@ -1,34 +1,35 @@
-/* Slate Grey Capital — Editorial Institutional Quality-of-Earnings Design System
- * Palette: Warm off-white paper, near-black ink, deep slate primary, one restrained burnt-orange accent.
- * Rules: Hairline rules, generous whitespace, refined serif headings, tabular numerals, zero gradients or heavy cards.
+/* Slate Grey Capital — Databricks × Blue Orange Digital Institutional QoE Design System
+ * Palette: Crisp clean paper, deep midnight-navy primary (#0F2942), Blue Orange engineering blue (#1B5AA6),
+ *          and Databricks × Blue Orange signature orange accent (#E84E24).
+ * Rules: Hairline rules, generous whitespace, crisp geometric typography, tabular numerals, simple & consistent.
  */
 
 :root {
-  --bg-paper: #f8f6f1;
-  --bg-sheet: #fdfbf7;
-  --bg-tint: #f1ede5;
-  --bg-hover: #ece6db;
+  --bg-paper: #f8f9fa;
+  --bg-sheet: #ffffff;
+  --bg-tint: #f1f5f9;
+  --bg-hover: #e8eef5;
 
-  --ink-primary: #17191c;
-  --ink-secondary: #4a515b;
-  --ink-muted: #6e757f;
+  --ink-primary: #111827;
+  --ink-secondary: #4b5563;
+  --ink-muted: #6b7280;
 
-  --slate-deep: #1e2d3b;
-  --slate-mid: #324659;
-  --accent-burnt: #b84a1c;
-  --accent-burnt-soft: #f7ebe4;
+  --slate-deep: #0f2942;
+  --slate-mid: #1b5aa6;
+  --accent-burnt: #e84e24;
+  --accent-burnt-soft: #fff3ee;
 
-  --status-ok: #265943;
-  --status-ok-soft: #eaf3ee;
-  --status-warn: #7d5318;
-  --status-crit: #962c2b;
+  --status-ok: #166534;
+  --status-ok-soft: #ecfdf5;
+  --status-warn: #92400e;
+  --status-crit: #991b1b;
 
-  --rule-hairline: #ddd7cc;
-  --rule-strong: #bdb5a7;
-  --rule-ink: #1e2d3b;
+  --rule-hairline: #d8e0e8;
+  --rule-strong: #94a3b8;
+  --rule-ink: #0f2942;
 
-  --font-serif: 'Newsreader', 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --container-max: 1200px;
@@ -56,11 +57,11 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  color: var(--slate-deep);
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 button,
@@ -96,7 +97,18 @@ select {
 /* Masthead */
 .masthead {
   background-color: var(--bg-sheet);
+  border-top: 4px solid var(--slate-deep);
   border-bottom: 1px solid var(--rule-hairline);
+  position: relative;
+}
+.masthead::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 240px;
+  height: 4px;
+  background: var(--accent-burnt);
 }
 
 .masthead-top {

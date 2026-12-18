@@ -38,7 +38,7 @@ function EditorialSparkBars({
       aria-label={`${kpiId} monthly trend`}
       style={{ display: 'block', overflow: 'visible' }}
     >
-      <line x1="0" y1="42" x2="100" y2="42" stroke="#bdb5a7" strokeWidth="0.6" />
+      <line x1="0" y1="42" x2="100" y2="42" stroke="#94a3b8" strokeWidth="0.6" />
       {rows.map((r, i) => {
         const val = accessor(r)
         const h = Math.max(2, ((val - base) / span) * 36)
@@ -60,8 +60,8 @@ function EditorialSparkBars({
               y={y}
               width={w}
               height={h}
-              fill={isLatest ? '#b84a1c' : '#1e2d3b'}
-              opacity={isLatest ? 0.95 : 0.78}
+              fill={isLatest ? '#e84e24' : '#1b5aa6'}
+              opacity={isLatest ? 0.96 : 0.82}
             />
           </g>
         )

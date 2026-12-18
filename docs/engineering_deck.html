@@ -6,28 +6,30 @@
   <title>Slate Grey Capital · Databricks PE Post-Close Portfolio Accelerator — Pitch &amp; Architecture Deck</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     @page {
       size: 13.333in 7.5in;
       margin: 0;
     }
+    /* Unified Databricks × Blue Orange Digital Visual Theme */
     :root {
-      --bg: #f8f6f1;
-      --sheet: #fdfbf7;
-      --tint: #f1ede5;
-      --ink: #17191c;
-      --muted: #525963;
-      --slate: #1e2d3b;
-      --accent: #b84a1c;
-      --rule: #d8d1c5;
-      --rule-strong: #b6aea0;
-      --ok: #265943;
+      --bg: #f8f9fa;
+      --sheet: #ffffff;
+      --tint: #f1f5f9;
+      --ink: #111827;
+      --muted: #4b5563;
+      --slate: #0f2942;
+      --blue: #1b5aa6;
+      --accent: #e84e24;
+      --rule: #d8e0e8;
+      --rule-strong: #94a3b8;
+      --ok: #166534;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: #e9e4da;
+      background: #e5eaf0;
       color: var(--ink);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 14.5px;
@@ -40,7 +42,8 @@
       top: 0; left: 0; right: 0;
       z-index: 20;
       background: var(--slate);
-      color: #f8f6f1;
+      color: #ffffff;
+      border-bottom: 3px solid var(--accent);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -48,16 +51,18 @@
       font-size: 13px;
     }
     .toolbar button {
-      background: transparent;
-      color: #f8f6f1;
-      border: 1px solid rgba(248,246,241,0.35);
-      padding: 5px 12px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 3px;
+      padding: 5px 14px;
       cursor: pointer;
       margin-left: 8px;
       font-family: inherit;
       font-size: 12.5px;
+      font-weight: 600;
     }
-    .toolbar button:hover { background: rgba(248,246,241,0.12); }
+    .toolbar button:hover { opacity: 0.92; }
     .deck {
       padding: 68px 24px 48px;
       display: flex;
@@ -68,9 +73,10 @@
     .slide {
       width: 1280px;
       height: 720px;
-      background: var(--bg);
-      border: 1px solid var(--rule-strong);
+      background: var(--sheet);
+      border: 1px solid var(--rule);
       border-top: 5px solid var(--slate);
+      position: relative;
       padding: 36px 52px 28px;
       display: flex;
       flex-direction: column;
@@ -79,27 +85,38 @@
       page-break-after: always;
       break-after: page;
     }
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 260px;
+      height: 5px;
+      background: var(--accent);
+    }
     .slide:last-child {
       page-break-after: auto;
       break-after: auto;
     }
     .kicker {
+      font-family: 'IBM Plex Mono', monospace;
       font-size: 11px;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--accent);
+      letter-spacing: 0.1em;
+      color: var(--blue);
       margin-bottom: 5px;
     }
     h1, h2, h3 {
-      font-family: 'Newsreader', Georgia, serif;
-      font-weight: 500;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       color: var(--slate);
       margin: 0;
     }
-    h1 { font-size: 34px; line-height: 1.15; padding-bottom: 10px; border-bottom: 2px solid var(--slate); }
-    h2 { font-size: 27px; line-height: 1.2; padding-bottom: 9px; border-bottom: 1px solid var(--rule-strong); margin-bottom: 14px; }
-    h3 { font-size: 18px; margin-bottom: 5px; }
+    h1 { font-size: 32px; line-height: 1.15; padding-bottom: 10px; border-bottom: 2px solid var(--slate); }
+    h2 { font-size: 25px; line-height: 1.2; padding-bottom: 9px; border-bottom: 1.5px solid var(--slate); margin-bottom: 14px; }
+    h3 { font-size: 17px; margin-bottom: 5px; }
     .sublead {
       font-size: 14px;
       color: var(--muted);
@@ -111,9 +128,9 @@
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
     .panel {
-      background: var(--sheet);
+      background: var(--bg);
       border: 1px solid var(--rule);
-      border-top: 2px solid var(--slate);
+      border-top: 3px solid var(--blue);
       padding: 14px 16px;
     }
     .panel.accent { border-top-color: var(--accent); }

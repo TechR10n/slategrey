@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engineering Lab Notebook · Databricks × Blue Orange Digital · Slate Grey Capital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Unified Databricks × Blue Orange Digital Motif (Simple, Crisp, Consistent) */
+    :root {
+      --bg-canvas: #f8f9fa;
+      --bg-surface: #ffffff;
+      --bg-tint: #f1f5f9;
+      --bg-orange-soft: #fff3ee;
+      --bg-blue-soft: #edf4fc;
+
+      --navy: #0f2942;        /* Databricks Deep Navy × Blue Orange Midnight */
+      --blue: #1b5aa6;        /* Blue Orange Digital Engineering Blue */
+      --orange: #e84e24;      /* Databricks Lava Orange × Blue Orange Vibrant Accent */
+      --ok: #166534;
+      --ok-soft: #ecfdf5;
+
+      --ink: #111827;
+      --muted: #4b5563;
+      --subtle: #6b7280;
+      --rule: #d8e0e8;
+      --rule-strong: #94a3b8;
+
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #e5eaf0;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 12.2px;
+      line-height: 1.42;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--navy);
+      color: #ffffff;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      border-bottom: 3px solid var(--orange);
+    }
+    .toolbar button {
+      background: var(--orange);
+      color: #ffffff;
+      border: none;
+      padding: 6px 14px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .pages {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 24px;
+      align-items: center;
+    }
+
+    /* Crisp Engineering Lab Notebook Sheet (11in × 8.5in Landscape) */
+    .sheet {
+      width: 11in;
+      height: 8.5in;
+      background: var(--bg-surface);
+      border: 1px solid var(--rule);
+      border-top: 4px solid var(--navy);
+      box-shadow: 0 8px 24px rgba(15, 41, 66, 0.08);
+      padding: 0.4in 0.55in 0.34in 0.55in;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    /* Subtle orange/blue notebook corner accent */
+    .sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2.2in;
+      height: 4px;
+      background: var(--orange);
+    }
+
+    .top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .top-meta .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--navy);
+      font-weight: 600;
+    }
+    .dot-orange {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--orange); display: inline-block;
+    }
+    .dot-blue {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--blue); display: inline-block;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 10px;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h3 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 6px;
+    }
+    p { margin: 0 0 10px; color: var(--muted); }
+    .lead { font-size: 14px; color: var(--muted); max-width: 86ch; margin-bottom: 16px; }
+
+    .entry-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 3px;
+      background: var(--navy);
+      color: #ffffff;
+      letter-spacing: 0.04em;
+    }
+    .entry-badge.orange { background: var(--orange); }
+    .entry-badge.blue { background: var(--blue); }
+
+    .mono { font-family: var(--mono); font-size: 11.5px; }
+    .num { font-variant-numeric: tabular-nums lining-nums; }
+    code {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--bg-tint);
+      color: var(--navy);
+      padding: 1px 5px;
+      border-radius: 2px;
+      border: 1px solid var(--rule);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+    .card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--blue);
+      padding: 9px 12px;
+      border-radius: 2px;
+    }
+    .card.orange { border-left-color: var(--orange); background: var(--bg-orange-soft); }
+    .card.navy { border-left-color: var(--navy); }
+    .card.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--rule);
+      background: var(--bg-canvas);
+      margin: 12px 0 16px;
+    }
+    .kpi-cell {
+      padding: 12px 14px;
+      border-right: 1px solid var(--rule);
+    }
+    .kpi-cell:last-child { border-right: none; }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+    .kpi-val.orange { color: var(--orange); }
+    .kpi-val.blue { color: var(--blue); }
+    .kpi-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .entry-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .lab-meta-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      background: var(--bg-tint);
+      border: 1px solid var(--rule);
+      padding: 5px 10px;
+      margin-bottom: 9px;
+    }
+    .lab-meta-row strong { color: var(--navy); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      margin-top: 6px;
+    }
+    th {
+      text-align: left;
+      background: var(--bg-tint);
+      color: var(--navy);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 7px 8px;
+      border-top: 1px solid var(--rule);
+      border-bottom: 2px solid var(--navy);
+    }
+    td {
+      padding: 5.5px 8px;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+      color: var(--ink);
+    }
+    tr:nth-child(even) td { background: #fbfcfd; }
+
+    ul { margin: 3px 0 0; padding-left: 16px; }
+    li { margin-bottom: 3px; color: var(--muted); }
+    li strong { color: var(--ink); }
+
+    .decision-box {
+      border: 1px solid var(--rule);
+      border-left: 4px solid var(--orange);
+      background: var(--bg-orange-soft);
+      padding: 8px 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--ink);
+    }
+    .decision-box strong { color: var(--navy); }
+
+    .pill-pass {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 2px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid #bbf7d0;
+    }
+    .pill-blue {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 2px;
+      background: var(--bg-blue-soft);
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+    }
+
+    .sheet-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--rule);
+      padding-top: 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--subtle);
+    }
+
+    @media print {
+      @page { size: 11in 8.5in; margin: 0; }
+      body { background: #ffffff; }
+      .toolbar { display: none; }
+      .pages { padding: 0; gap: 0; }
+      .sheet { box-shadow: none; border: none; border-top: 4px solid var(--navy); margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span><strong>Engineering Lab Notebook (NB-SLATEGREY-2026-12)</strong> · Databricks × Blue Orange Digital · 6 Pages</span>
+    <button type="button" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <main class="pages">
+    <!-- PAGE 1: COVER & CHRONOLOGICAL LAB INDEX -->
+    <section class="sheet">
+      <div>
+        <div class="top-meta">
+          <span class="brand-pill"><span class="dot-orange"></span><span class="dot-blue"></span> DATABRICKS × BLUE ORANGE DIGITAL · ENGINEERING LAB NOTEBOOK</span>
+          <span>NOTEBOOK ID: NB-SLATEGREY-2026-12 · DEC 11–18, 2026</span>
+        </div>
+
+        <h1>Engineering Lab Notebook: From Local AI Systems Research to Databricks PE Post-Close Accelerator</h1>
+        <p class="lead">
+          A chronological, evidence-backed engineering log recording the experiments, prompt evolutions, knowledge/skill governance gates, and trace benchmarks conducted across six lab milestones—culminating in a clean, zero-lock-in Databricks Free Edition production application (<code>github.com/TechR10n/slategrey</code>).
+        </p>
+
+        <div class="kpi-strip num">
+          <div class="kpi-cell">
+            <div class="kpi-val orange">9 + 32</div>
+            <div class="kpi-lbl"><strong>Pre-Databricks Lab Telemetry</strong><br/>9 Opik workstation evals (7/7 PASS) + 32 R&amp;D project traces</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-val blue">0 Diffs</div>
+            <div class="kpi-lbl"><strong>Empirical Bake-Off Result</strong><br/>Typed Python FSM vs. LangGraph matched cell-for-cell on Northbeam</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-val">19 Spans</div>
+            <div class="kpi-lbl"><strong>Production Databricks Trace</strong><br/>Identical 19-span A2A + MCP + Guardrail + HITL lifecycle on Deal #1 &amp; #2</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-val" style="color:var(--ok)">29 / 29</div>
+            <div class="kpi-lbl"><strong>Automated Release Controls</strong><br/>100% pytest pass incl. $0.01 &amp; net-zero offsetting replay hardening</div>
+          </div>
+        </div>
+
+        <h3>Chronological Experiment Ledger</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:10%">Entry</th>
+              <th style="width:12%">Date</th>
+              <th style="width:22%">Experiment Scope</th>
+              <th style="width:32%">Core Engineering Question</th>
+              <th style="width:24%">Verified Outcome</th>
+            </tr>
+          </thead>
+          <tbody class="num">
+            <tr>
+              <td><span class="entry-badge">LAB-00</span></td>
+              <td class="mono">Dec 11–13</td>
+              <td><strong>Governed Skills &amp; Evals</strong></td>
+              <td>Can native graph skills + human approval gates prevent silent behavioral drift?</td>
+              <td><span class="pill-pass">7/7 PASS</span> · 17 SEP-2640 skills + Temporal approval blueprint</td>
+            </tr>
+            <tr>
+              <td><span class="entry-badge blue">LAB-01</span></td>
+              <td class="mono">Dec 14 AM</td>
+              <td><strong>FSM vs. LangGraph Bake-Off</strong></td>
+              <td>Does a multi-agent framework outperform a typed FSM on QoE math?</td>
+              <td><span class="pill-pass">0 DIFFS</span> · Typed FSM matched parity with lower complexity</td>
+            </tr>
+            <tr>
+              <td><span class="entry-badge orange">LAB-02</span></td>
+              <td class="mono">Dec 14 PM</td>
+              <td><strong>12-Fault Stress &amp; v1→v2</strong></td>
+              <td>Where do LLM prompts fail under messy financial exports &amp; injection?</td>
+              <td>Retired LLM math (<code>v1</code>); locked Pydantic <code>v2</code> + pre-LLM quarantine</td>
+            </tr>
+            <tr>
+              <td><span class="entry-badge blue">LAB-03</span></td>
+              <td class="mono">Dec 16</td>
+              <td><strong>Control-Plane Frontiers</strong></td>
+              <td>Where does open-ended agent debate help vs. hurt financial certification?</td>
+              <td>Scoped QoE to 4 crisp roles; mapped 3-stage PE product roadmap</td>
+            </tr>
+            <tr>
+              <td><span class="entry-badge">LAB-04</span></td>
+              <td class="mono">Dec 18 AM</td>
+              <td><strong>Databricks Distillation</strong></td>
+              <td>Can the full stack run natively on Databricks Free Edition in 1 App?</td>
+              <td><span class="pill-pass">VERIFIED</span> · 6 UC Metric Views, 11 <code>system.ai.*</code> models, MCP+A2A</td>
+            </tr>
+            <tr>
+              <td><span class="entry-badge orange">LAB-05</span></td>
+              <td class="mono">Dec 18 PM</td>
+              <td><strong>Replays &amp; Deal #2 Reuse</strong></td>
+              <td>Do controls catch net-zero invoice errors and reuse 100% on Southridge?</td>
+              <td><span class="pill-pass">29/29 PASS</span> · Caught net-zero gap; 9/9 rules reused on Deal #2</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sheet-foot">
+        <span>Slate Grey Capital · Engineering Lab Notebook (Public Hygiene Verified)</span>
+        <span>Companion Log: prompts/traces/compiled_trace_and_prompt_log.md · Page 1 / 6</span>
+      </div>
+    </section>
+
+    <!-- PAGE 2: LAB-00 & LAB-01 -->
+    <section class="sheet">
+      <div>
+        <div class="top-meta">
+          <span class="brand-pill"><span class="dot-orange"></span><span class="dot-blue"></span> PHASE A · LOCAL RESEARCH LAB (DEC 11–14 AM)</span>
+          <span>ENTRIES LAB-00 &amp; LAB-01</span>
+        </div>
+
+        <h2><span class="entry-badge">LAB-00</span> Governed Knowledge, Skills &amp; Behavioral Eval Baseline</h2>
+        <div class="lab-meta-row">
+          <span><strong>Window:</strong> Dec 11–13, 2026</span>
+          <span><strong>Stack:</strong> Cognee Knowledge Graph · SEP-2640 Read-Only Skills · Temporal Gate · Comet Opik</span>
+          <span><strong>Result:</strong> 7/7 (100%) PASS across 9 eval experiments</span>
+        </div>
+        <div class="grid-2">
+          <div class="card navy">
+            <h3>Protocol &amp; Governance Hypothesis</h3>
+            <ul>
+              <li><strong>Single Memory Authority:</strong> Eliminated fragmented static skill files by serving <strong>17 procedural skills</strong> from a Cognee graph via read-only <code>/mcp/skills</code> (SEP-2640).</li>
+              <li><strong>Human-Approved Promotion Gate:</strong> Routed candidate edits into <code>skills_staging</code> and required explicit Temporal human approval before live promotion, with 1-click archive rollback.</li>
+              <li><strong>Strict Prohibition:</strong> Autonomous bots were explicitly barred from self-approving skill promotions.</li>
+            </ul>
+          </div>
+          <div class="card orange">
+            <h3>Direct Transfer to Slate Grey Capital</h3>
+            <ul>
+              <li><strong>Eval Receipt:</strong> 9 Comet Opik workstation evaluation experiments verified 100% memory-first retrieval and skill-tagged trace provenance.</li>
+              <li><strong>Architectural Carryover:</strong> The Temporal <em>staging → human approval → immutable live state</em> pattern became the exact blueprint for Slate Grey's VP sign-off gate (<code>AWAITING_APPROVAL → APPROVED</code> bound to SHA-256 digest).</li>
+            </ul>
+          </div>
+        </div>
+
+        <h2 style="margin-top: 14px;"><span class="entry-badge blue">LAB-01</span> Empirical Orchestration Bake-Off: Typed Python FSM vs. LangGraph</h2>
+        <div class="lab-meta-row">
+          <span><strong>Window:</strong> Dec 14, 2026 AM</span>
+          <span><strong>Traces:</strong> <code>northbeam.session.bootstrap</code> · <code>northbeam.bakeoff.fsm</code> · <code>northbeam.bakeoff.langgraph</code></span>
+          <span><strong>Parity Delta:</strong> <code>cell_diffs_vs_fsm = 0</code></span>
+        </div>
+        <div class="entry-grid">
+          <div class="card">
+            <h3>Experimental Method</h3>
+            <ul>
+              <li>Ingested Northbeam Services exports (<code>616</code> GL rows, <code>412</code> Billing rows, <code>48</code> CRM opportunities) containing 8 planted financial &amp; quality defects.</li>
+              <li>Built a deterministic hexagonal accounting core (golden target: <strong>$30,263,450.00</strong> TTM Revenue, <strong>$5,393,858.17</strong> TTM EBITDA).</li>
+              <li>Implemented <strong>Track A (LangGraph StateGraph + interrupt)</strong> and <strong>Track B (zero-framework typed Python FSM)</strong> over identical deterministic tools and logged paired Comet Opik comparison traces.</li>
+            </ul>
+          </div>
+          <div class="card ok">
+            <h3>Observed Telemetry &amp; Verdict</h3>
+            <ul>
+              <li><strong>Anomalies Caught:</strong> <code>8 / 8</code> deterministic detection on both tracks.</li>
+              <li><strong>Numerical Parity:</strong> <code>cell_diffs_vs_fsm = 0</code> across every monthly P&amp;L, DSO, concentration, and pipeline cell.</li>
+              <li><strong>Auditability:</strong> Typed Python FSM required zero hidden framework state graphs, simplified replay testing, and reduced cold-start latency.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="decision-box">
+          <strong>LAB-01 Engineering Decision:</strong> For audited financial pipelines, an explicit typed state machine beats multi-agent graph frameworks on determinism, transparency, cost, and CFO/auditor sign-off.
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <span>Slate Grey Capital · Engineering Lab Notebook</span>
+        <span>Entries LAB-00 &amp; LAB-01 · Page 2 / 6</span>
+      </div>
+    </section>
+
+    <!-- PAGE 3: LAB-02 & LAB-03 -->
+    <section class="sheet">
+      <div>
+        <div class="top-meta">
+          <span class="brand-pill"><span class="dot-orange"></span><span class="dot-blue"></span> PHASE A · PROMPT HARDENING &amp; SCOPE BOUNDARIES (DEC 14 PM – DEC 16)</span>
+          <span>ENTRIES LAB-02 &amp; LAB-03</span>
+        </div>
+
+        <h2><span class="entry-badge orange">LAB-02</span> 12-Fault Stress Harness &amp; Mapper Prompt Evolution (<code>v1 → v2</code>)</h2>
+        <div class="lab-meta-row">
+          <span><strong>Window:</strong> Dec 14, 2026 PM</span>
+          <span><strong>Opik Traces:</strong> 20+ simulation runs (<code>sim_beacon</code>, <code>sim_redwood</code>, <code>sim_meridian</code>, <code>sim_crestview</code>, <code>sim_apex</code>)</span>
+          <span><strong>Artifact:</strong> <code>prompts/build/mapper_prompt_v1_vs_v2.md</code></span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18%">Failure Dimension</th>
+              <th style="width:38%">Retired Prompt <code>v1</code> (Observed Lab Failure)</th>
+              <th style="width:44%">Hardened Production Prompt <code>v2</code> (Verified Fix)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Arithmetic &amp; Rollups</strong></td>
+              <td>Asked LLM to sum 616 GL rows and compute TTM EBITDA; drifted by tens to hundreds of dollars.</td>
+              <td><strong>Zero LLM arithmetic.</strong> All financial math moved to deterministic Python <code>Decimal(18,2)</code> after human approval.</td>
+            </tr>
+            <tr>
+              <td><strong>Date-Masked Duplicates</strong></td>
+              <td>String-level LLM scan missed <code>JE-70612</code> &amp; <code>JE-70613</code> across mixed date formats (<code>-$323,109.35</code> EBITDA error).</td>
+              <td>Deterministic ISO date normalization runs prior to exact composite-key duplicate matching (<code>$535,736.15</code> caught).</td>
+            </tr>
+            <tr>
+              <td><strong>Revenue Cut-Off</strong></td>
+              <td>Risked amount-only false match between <code>JE-70443</code> ($186.4k) &amp; <code>INV-10701</code> ($186.4k) and proposed an auto-JE.</td>
+              <td>Strict <code>(invoice_id, period, amount)</code> multiset match; unbilled accrual disclosed separately for Controller SOW review.</td>
+            </tr>
+            <tr>
+              <td><strong>Prompt Injection</strong></td>
+              <td>Passing raw CRM notes exposed LLM context to <code>OPP-3185</code> adversarial instructions.</td>
+              <td>Deterministic <code>PromptInjectionQuarantine</code> isolates hostile records before any model call (<code>0.004 ms</code> span).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2 style="margin-top: 18px;"><span class="entry-badge blue">LAB-03</span> Multi-Industry Control-Plane Exploration &amp; Scope Discipline</h2>
+        <div class="lab-meta-row">
+          <span><strong>Window:</strong> Dec 16, 2026</span>
+          <span><strong>Opik Traces:</strong> <code>slategrey.agent7.naics_research.621111</code> (17.6s) · <code>slategrey.specialist_collab.naics_48_49</code> (100.7s)</span>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>What Was Explored</h3>
+            <ul>
+              <li>Built multi-industry antipattern auditing, a 6-pillar books-confidence engine, declarative YAML rules, and multi-round Specialist ↔ Critic research agents.</li>
+              <li>Measured real multi-round critic collaboration latency (<code>100.7s</code>) vs. deterministic reconciliation latency (<code>&lt;0.15s</code>).</li>
+            </ul>
+          </div>
+          <div class="card orange">
+            <h3>What Was Kept vs. Stripped</h3>
+            <ul>
+              <li><strong>Kept:</strong> Clean separation between firm-wide reusable PE ontology definitions and tenant-isolated company data; 3-stage PE roadmap (Post-Close QoE → Monthly Close → Fund-Wide).</li>
+              <li><strong>Stripped:</strong> Open-ended agent debate loops and experimental multi-industry bloat removed from the core post-close certification path.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <span>Slate Grey Capital · Engineering Lab Notebook</span>
+        <span>Entries LAB-02 &amp; LAB-03 · Page 3 / 6</span>
+      </div>
+    </section>
+
+    <!-- PAGE 4: LAB-04 DATABRICKS DISTILLATION -->
+    <section class="sheet">
+      <div>
+        <div class="top-meta">
+          <span class="brand-pill"><span class="dot-orange"></span><span class="dot-blue"></span> PHASE B · CLEAN-ROOM DATABRICKS FREE EDITION BUILD (DEC 18 AM)</span>
+          <span>ENTRY LAB-04</span>
+        </div>
+
+        <h2><span class="entry-badge">LAB-04</span> Clean-Room Distillation to Databricks Free Edition (Single App)</h2>
+        <div class="lab-meta-row">
+          <span><strong>Window:</strong> Dec 18, 2026 AM</span>
+          <span><strong>Target:</strong> Databricks Free Edition (<code>workspace</code> catalog, Serverless Jobs, 1 App)</span>
+          <span><strong>Probe Doc:</strong> <code>docs/free_edition_probe.md</code></span>
+        </div>
+
+        <div class="grid-3">
+          <div class="card navy">
+            <h3>1. Live Capability Probe</h3>
+            <ul>
+              <li>Verified live <code>workspace</code> Unity Catalog creation &amp; managed volumes.</li>
+              <li>Confirmed live <strong>UC Metric Views</strong> (<code>CREATE VIEW ... WITH METRICS LANGUAGE YAML</code>) + SQL fallbacks.</li>
+              <li>Confirmed <strong>11 live <code>system.ai.*</code></strong> Unity AI Gateway endpoints (<code>llama-4-maverick</code>, <code>meta-llama-3-3-70b-instruct</code>, etc.).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>2. Sanitized PE Ontology</h3>
+            <ul>
+              <li>Distilled lab knowledge rules into <code>ontology/pe_forensic_ontology.yaml</code>: <strong>14 entities · 9 forensic concepts · 6 KPIs · 6 antipatterns</strong>.</li>
+              <li>Automated test guarantees <strong>zero company evidence</strong> (no IDs or dollar amounts) inside the ontology—making it Unity Ontology safe.</li>
+            </ul>
+          </div>
+          <div class="card orange">
+            <h3>3. Clean Protocol Stack</h3>
+            <ul>
+              <li><strong>Stateless MCP</strong> (<code>/mcp</code>, spec <code>2026-07-28</code>, 9 tools, zero sessions).</li>
+              <li><strong>4 A2A 1.0.0 Role Servers</strong> (<code>/a2a/profiler</code>, <code>mapper</code>, <code>reconciler</code> [0 LLM], <code>verifier_reporter</code>).</li>
+              <li><strong>Dual UX on 1 App:</strong> Calm VP QoE App (<code>/</code>) + technical AI Engineer Console (<code>/engineer</code>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 16px;">Verified Production Execution Trace Waterfall (19 Spans · Acquisition #1 Northbeam · <code>139.44 ms</code>)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:12%">Span Range</th>
+              <th style="width:16%">Layer</th>
+              <th style="width:28%">Key Operations</th>
+              <th style="width:14%">Northbeam</th>
+              <th style="width:14%">Southridge</th>
+              <th style="width:16%">Control Proof</th>
+            </tr>
+          </thead>
+          <tbody class="num">
+            <tr>
+              <td class="mono">01 – 04</td>
+              <td><span class="pill-blue">GUARDRAIL + A2A</span></td>
+              <td><code>injection_quarantine</code> → <code>profile_sources</code> → <code>/a2a/profiler</code></td>
+              <td class="mono">17.57 ms</td>
+              <td class="mono">3.59 ms</td>
+              <td><code>OPP-3185</code> / <code>SR-OPP-104</code> isolated</td>
+            </tr>
+            <tr>
+              <td class="mono">05 – 08</td>
+              <td><span class="pill-blue">MCP + LLM + A2A</span></td>
+              <td><code>propose_mapping_context</code> → <code>model.propose</code> → <code>/a2a/mapper</code></td>
+              <td class="mono">8.94 ms</td>
+              <td class="mono">5.67 ms</td>
+              <td>Pauses <code>INPUT_REQUIRED</code></td>
+            </tr>
+            <tr>
+              <td class="mono">09 – 10</td>
+              <td><span class="entry-badge orange" style="font-size:9.5px;padding:1px 5px">HITL GATE</span></td>
+              <td><code>hitl.pause</code> → VP Approval → <code>hitl.resume</code></td>
+              <td class="mono">0.004 ms</td>
+              <td class="mono">0.004 ms</td>
+              <td>SHA-256 digest locked</td>
+            </tr>
+            <tr>
+              <td class="mono">11 – 13</td>
+              <td><span class="pill-pass">0-LLM CORE</span></td>
+              <td><code>compute_kpis</code> (<code>Decimal</code>) → <code>/a2a/reconciler</code></td>
+              <td class="mono">108.24 ms</td>
+              <td class="mono">13.74 ms</td>
+              <td><code>2,419</code> / <code>75</code> lineage rows</td>
+            </tr>
+            <tr>
+              <td class="mono">14 – 19</td>
+              <td><span class="pill-pass">VERIFY + MEMO</span></td>
+              <td><code>verify_run</code> (6 checks) → <code>get_metric/lineage</code> → <code>/a2a/verifier_reporter</code></td>
+              <td class="mono">4.69 ms</td>
+              <td class="mono">2.72 ms</td>
+              <td>100% Gold-table grounded</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sheet-foot">
+        <span>Slate Grey Capital · Engineering Lab Notebook</span>
+        <span>Entry LAB-04 · Exported Traces: outputs/*/trace_latest.json · Page 4 / 6</span>
+      </div>
+    </section>
+
+    <!-- PAGE 5: LAB-05 FAILED-CONTROL REPLAYS & REUSE -->
+    <section class="sheet">
+      <div>
+        <div class="top-meta">
+          <span class="brand-pill"><span class="dot-orange"></span><span class="dot-blue"></span> PHASE B · ADVERSARIAL VERIFICATION &amp; DEAL #2 REUSE (DEC 18 PM)</span>
+          <span>ENTRY LAB-05</span>
+        </div>
+
+        <h2><span class="entry-badge orange">LAB-05</span> Failed-Control Replays, Bug Discovery &amp; Acquisition #2 Proof</h2>
+        <div class="lab-meta-row">
+          <span><strong>Window:</strong> Dec 18, 2026 PM</span>
+          <span><strong>Test Suite:</strong> <code>tests/test_verification_and_controls.py</code> · <code>29/29 PASS</code></span>
+          <span><strong>Reports:</strong> <code>outputs/verification.md</code> · <code>docs/reuse.md</code></span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card orange">
+            <h3>Critical Defect Caught During Failed-Control Replay</h3>
+            <p style="font-size:12px">Running isolated post-approval mutation replays caught a real accounting verification blind spot before shipping:</p>
+            <ul>
+              <li><strong>Replay A (+$0.01 Invoice Drift):</strong> Triggered approval digest mismatch and blocked publication cleanly.</li>
+              <li><strong>Replay B (+$100.00 / -$100.00 Offsetting Errors):</strong> Two opposite edits in the same month caused net <code>unexplained_invoiced_residual</code> to cancel to <code>$0.00</code>, even though exact 1-for-1 matched invoices dropped!</li>
+              <li><strong>Deterministic Fix:</strong> Hardened <code>verify_run()</code> to enforce <code>matched_invoiced_total == billing_revenue == gl_revenue - explained_manual_total</code>. Both replays now deterministically halt publication, preserve the last approved baseline with a stale notice, and resume only after correction + re-approval.</li>
+            </ul>
+          </div>
+          <div class="card ok">
+            <h3>Acquisition #2 Proof: Southridge Logistics (Zero Rewrite)</h3>
+            <p style="font-size:12px">Executed the untouched accelerator against a second, distinct portfolio company in freight/logistics:</p>
+            <ul>
+              <li><strong>Reused Automatically (100%):</strong> All <strong>9 / 9 forensic rules</strong> and <strong>6 / 6 KPIs</strong> ran with zero code edits.</li>
+              <li><strong>Defects Caught Instantly:</strong> Duplicate expense <code>SR-JE-1018</code> (<code>$94,000</code>), unbilled accrual <code>SR-JE-1015</code> (<code>$45,000</code>), void invoice <code>SR-INV-1009</code>, customer alias drift, and tampered CRM note <code>SR-OPP-104</code> (<code>$1.50M</code> quarantined).</li>
+              <li><strong>Strict Tenant Isolation:</strong> 10 logistics GL accounts and $2M bookings target paused for independent VP approval; Northbeam's approved snapshot stayed 100% untouched.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 16px;">Verified Control Matrix (<code>29 / 29 pytest</code> + Live Databricks Free Edition App)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:26%">Verification Check</th>
+              <th style="width:48%">Deterministic Assertion</th>
+              <th style="width:14%">Evidence</th>
+              <th style="width:12%">Status</th>
+            </tr>
+          </thead>
+          <tbody class="num">
+            <tr>
+              <td><strong>Golden Financial Reconciliation</strong></td>
+              <td>Northbeam TTM Revenue <code>$30,263,450.00</code>, GM <code>38.41%</code>, EBITDA <code>$5,393,858.17</code> (17.82%), Nov DSO <code>57.34d</code>, Top-10 <code>52.20%</code>, Pipeline <code>2.30x / 1.82x</code></td>
+              <td class="mono">test_golden_*</td>
+              <td><span class="pill-pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong>Spy-Adapter Injection Isolation</strong></td>
+              <td>Injected CRM payload in <code>OPP-3185</code> verified absent from 100% of serialized model prompts</td>
+              <td class="mono">test_verif*</td>
+              <td><span class="pill-pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong>Complete Row-Level Lineage</strong></td>
+              <td>All <code>2,419</code> Northbeam &amp; <code>75</code> Southridge lineage rows sum cleanly to reported Gold KPIs</td>
+              <td class="mono">lineage.csv</td>
+              <td><span class="pill-pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong>Public-Mirror Hygiene Guard</strong></td>
+              <td>Zero private tailnet URLs, tokens, or local paths anywhere; zero lab runtime deps in product code</td>
+              <td class="mono">test_repo_*</td>
+              <td><span class="pill-pass">PASS</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sheet-foot">
+        <span>Slate Grey Capital · Engineering Lab Notebook</span>
+        <span>Entry LAB-05 · Verification Report: outputs/verification.md · Page 5 / 6</span>
+      </div>
+    </section>
+
+    <!-- PAGE 6: SYNTHESIS & REPO ARTIFACT MAP -->
+    <section class="sheet">
+      <div>
+        <div class="top-meta">
+          <span class="brand-pill"><span class="dot-orange"></span><span class="dot-blue"></span> SYNTHESIS · LAB RESEARCH → PRODUCTION DATABRICKS ARCHITECTURE</span>
+          <span>COMPLETE REPOSITORY MAP</span>
+        </div>
+
+        <h2>Lab Seed → Production Databricks Harvest</h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%">Engineering Layer</th>
+              <th style="width:38%">Local Research Lab (Dec 11–16)</th>
+              <th style="width:42%">Clean Databricks Production Build (Dec 18)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Knowledge &amp; Governance</strong></td>
+              <td>Cognee graph + 17 SEP-2640 skills + Temporal human approval gate</td>
+              <td>Sanitized <code>pe_forensic_ontology.yaml</code> (35 concepts) + SHA-256 <code>ApprovedMapping vN</code></td>
+            </tr>
+            <tr>
+              <td><strong>Orchestration</strong></td>
+              <td>Comet Opik LangGraph vs. Python FSM bake-off (<code>0</code> cell diffs)</td>
+              <td>Explicit 10-state typed orchestrator + 4 A2A <code>1.0.0</code> role servers + max-2 repair breaker</td>
+            </tr>
+            <tr>
+              <td><strong>Models &amp; Prompts</strong></td>
+              <td><code>v1</code> failure diagnostics + compact verified fact sheet fallback</td>
+              <td><code>UnityGatewayModelAdapter</code> (<code>system.ai.*</code>) + Pydantic <code>v2</code> + <strong>0-LLM Reconciler</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Observability &amp; Controls</strong></td>
+              <td>9 workstation evals + 32 Opik traces + 12-fault simulation suite</td>
+              <td>MLflow/JSON 19-span traces + <code>$0.01</code>/net-zero replays + live <code>/engineer</code> Console</td>
+            </tr>
+            <tr>
+              <td><strong>Executive Delivery</strong></td>
+              <td>Multi-agent research workbench &amp; prototype dashboards</td>
+              <td>Calm 4-step VP QoE App (<code>/</code>) + Northbeam/Southridge proof + Sales &amp; Engineering PDFs</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 style="margin-top: 18px;">Complete Repository Document &amp; Prompt Index (<code>github.com/TechR10n/slategrey</code>)</h3>
+        <div class="grid-2" style="margin-top: 6px;">
+          <div class="card navy">
+            <h3>Executive &amp; Architecture Documents (<code>docs/</code>)</h3>
+            <ul>
+              <li><code>docs/sales_deck.pdf</code> — 6-slide Executive Sales Pitch Deck &amp; Northbeam Problem→Resolution map.</li>
+              <li><code>docs/engineering_deck.pdf</code> — 8-slide Technical Architecture &amp; Databricks Specifications Deck.</li>
+              <li><code>docs/engineering_lab_notebook.pdf</code> — This chronological lab notebook (<code>.md</code> &amp; <code>.html</code> included).</li>
+              <li><code>docs/reuse.md</code> — Acquisition #1 → Acquisition #2 reuse proof.</li>
+              <li><code>docs/free_edition_probe.md</code> — Live Databricks Free Edition capability probe.</li>
+            </ul>
+          </div>
+          <div class="card orange">
+            <h3>Prompts, Traces &amp; Verification (<code>prompts/</code> &amp; <code>outputs/</code>)</h3>
+            <ul>
+              <li><code>prompts/README.md</code> — Master catalog of all build prompts, runtime prompts &amp; traces.</li>
+              <li><code>prompts/traces/compiled_trace_and_prompt_log.md</code> — Compiled Opik + MLflow/JSON trace ledger.</li>
+              <li><code>prompts/build/mapper_prompt_v1_vs_v2.md</code> — Prompt <code>v1 → v2</code> failure-mode evolution.</li>
+              <li><code>prompts/runtime/</code> — Production prompts for all 4 A2A roles.</li>
+              <li><code>outputs/verification.md</code> + <code>outputs/{northbeam,southridge}/</code> — Certified baselines, lineage &amp; JSON traces.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="decision-box">
+          <strong>Closing Engineering Principle:</strong> Research labs are where you discover what breaks; production systems are where you remove every unnecessary moving part until only deterministic truth, explicit human governance, and clean protocols remain.
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <span>Slate Grey Capital · Engineering Lab Notebook (Databricks × Blue Orange Digital)</span>
+        <span>NB-SLATEGREY-2026-12 · Page 6 / 6</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
