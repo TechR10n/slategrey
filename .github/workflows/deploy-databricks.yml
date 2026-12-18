@@ -35,25 +35,40 @@ jobs:
     name: Validate & Deploy Databricks Asset Bundle (free target)
     needs: test
     runs-on: ubuntu-latest
-    if: ${{ secrets.DATABRICKS_HOST != '' && secrets.DATABRICKS_TOKEN != '' }}
     env:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
       DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
     steps:
+      - name: Check Databricks deployment secrets
+        id: check_secrets
+        run: |
+          if [ -n "$DATABRICKS_HOST" ] && [ -n "$DATABRICKS_TOKEN" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping Databricks deploy: DATABRICKS_HOST and DATABRICKS_TOKEN secrets are not configured."
+          fi
+
       - name: Checkout repository
+        if: steps.check_secrets.outputs.configured == 'true'
         uses: actions/checkout@v4
 
       - name: Install uv
+        if: steps.check_secrets.outputs.configured == 'true'
         uses: astral-sh/setup-uv@v5
 
       - name: Set up Python 3.11
+        if: steps.check_secrets.outputs.configured == 'true'
         run: uv python install 3.11
 
       - name: Install Databricks CLI
+        if: steps.check_secrets.outputs.configured == 'true'
         uses: databricks/setup-cli@main
 
       - name: Validate Databricks Asset Bundle (free)
+        if: steps.check_secrets.outputs.configured == 'true'
         run: databricks bundle validate -t free
 
       - name: Deploy Databricks Asset Bundle (free)
+        if: steps.check_secrets.outputs.configured == 'true'
         run: databricks bundle deploy -t free

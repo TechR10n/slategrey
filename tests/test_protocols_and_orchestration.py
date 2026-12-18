@@ -445,5 +445,7 @@ def test_databricks_app_entrypoint_bundle_and_workflow_configs() -> None:
         (REPO_ROOT / ".github" / "workflows" / "deploy-databricks.yml").read_text(encoding="utf-8")
     )
     assert "test" in wf["jobs"] and "deploy" in wf["jobs"]
-    assert "secrets.DATABRICKS_HOST" in wf["jobs"]["deploy"]["if"]
-    assert "secrets.DATABRICKS_TOKEN" in wf["jobs"]["deploy"]["if"]
+    deploy_env = wf["jobs"]["deploy"]["env"]
+    assert "secrets.DATABRICKS_HOST" in deploy_env["DATABRICKS_HOST"]
+    assert "secrets.DATABRICKS_TOKEN" in deploy_env["DATABRICKS_TOKEN"]
+    assert any(s.get("id") == "check_secrets" for s in wf["jobs"]["deploy"]["steps"])
