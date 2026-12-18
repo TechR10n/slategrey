@@ -28,7 +28,7 @@ from slategrey.core.forensic import classify_gl_account_heuristic
 from slategrey.observability.tracing import RunTracer
 
 ALLOWED_COA_BUCKETS = frozenset({"revenue", "cost_of_delivery", "opex", "da", "interest", "tax"})
-DEFAULT_MODEL_SERVICE = "system.ai.databricks-meta-llama-3-3-70b-instruct"
+DEFAULT_MODEL_SERVICE = "system.ai.meta-llama-3-3-70b-instruct"
 logger = logging.getLogger(__name__)
 
 

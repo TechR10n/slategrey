@@ -35,11 +35,10 @@ def _resolve_workspace_auth() -> tuple[str | None, str | None, str]:
     if host and token:
         return host.rstrip("/"), token, "environment (DATABRICKS_HOST + DATABRICKS_TOKEN)"
     cfg_path = Path.home() / ".databrickscfg"
+    cfg_host: str | None = host.rstrip("/") if host else None
+    cfg_token: str | None = None
     if cfg_path.exists():
-        # Minimal INI parse for [DEFAULT]
         in_default = False
-        cfg_host: str | None = None
-        cfg_token: str | None = None
         for raw in cfg_path.read_text(encoding="utf-8").splitlines():
             line = raw.strip()
             if not line or line.startswith(("#", ";")):
@@ -54,7 +53,26 @@ def _resolve_workspace_auth() -> tuple[str | None, str | None, str]:
                 elif k == "token":
                     cfg_token = v
         if cfg_host and cfg_token:
-            return cfg_host, cfg_token, "~/.databrickscfg [DEFAULT]"
+            return cfg_host, cfg_token, "~/.databrickscfg [DEFAULT] (PAT)"
+
+    # Try Databricks CLI OAuth U2M (`databricks auth token`) when CLI is installed
+    cli_path = shutil.which("databricks")
+    if cli_path and cfg_host:
+        proc = subprocess.run(
+            [cli_path, "auth", "token", "--host", cfg_host],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        if proc.returncode == 0:
+            try:
+                tok = json.loads(proc.stdout).get("access_token")
+                if tok:
+                    return cfg_host, tok, "Databricks CLI OAuth U2M (`~/.databrickscfg` [DEFAULT])"
+            except json.JSONDecodeError:
+                pass
+
     return None, None, "none (neither DATABRICKS_HOST/DATABRICKS_TOKEN nor ~/.databrickscfg present)"
 
 
@@ -63,7 +81,7 @@ def _http_json(
     token: str,
     method: str = "GET",
     payload: dict[str, Any] | None = None,
-    timeout: int = 15,
+    timeout: int = 30,
 ) -> tuple[int, str]:
     body = json.dumps(payload).encode("utf-8") if payload is not None else None
     req = urllib.request.Request(
@@ -129,9 +147,13 @@ def run_probe() -> tuple[list[ProbeCheck], dict[str, str]]:
     """Run all five Databricks Free Edition probes safely without raising."""
     cli_path = shutil.which("databricks")
     host, token, auth_source = _resolve_workspace_auth()
+    cli_label = "NOT INSTALLED"
+    if cli_path:
+        ver = subprocess.run([cli_path, "--version"], capture_output=True, text=True, timeout=10, check=False)
+        cli_label = (ver.stdout or ver.stderr).strip() or "installed"
     meta = {
         "timestamp_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "databricks_cli": cli_path or "NOT INSTALLED",
+        "databricks_cli": cli_label,
         "auth_source": auth_source,
         "workspace_configured": "yes" if (host and token) else "no",
     }
@@ -259,15 +281,20 @@ def run_probe() -> tuple[list[ProbeCheck], dict[str, str]]:
             )
         )
 
-    # 3. Genie Agents & Ontology
+    # 3. Genie Agents & Unity Ontology (Knowledge Domains / Pages)
     g_status, g_body = _http_json(f"{host}/api/2.0/genie/spaces", token)
-    o_status, o_body = _http_json(f"{host}/api/2.1/unity-catalog/ontologies", token)
+    d_status, d_body = _http_json(f"{host}/api/2.0/knowledge/domains", token)
+    p_status, p_body = _http_json(f"{host}/api/2.0/knowledge/pages", token)
     checks.append(
         ProbeCheck(
             capability="3. Genie Agents & Genie/Unity Ontology APIs",
-            command_or_api="GET /api/2.0/genie/spaces & GET /api/2.1/unity-catalog/ontologies",
-            status="PASS" if g_status == 200 else "FAIL",
-            detail=f"genie/spaces HTTP {g_status} ({g_body[:160]}); ontologies HTTP {o_status} ({o_body[:160]})",
+            command_or_api="GET /api/2.0/genie/spaces, /api/2.0/knowledge/domains, /api/2.0/knowledge/pages",
+            status="PASS" if (g_status == 200 or d_status == 200 or p_status == 200) else "FAIL",
+            detail=(
+                f"genie/spaces HTTP {g_status} ({g_body[:100]}); "
+                f"knowledge/domains HTTP {d_status} ({d_body[:100]}); "
+                f"knowledge/pages HTTP {p_status} ({p_body[:100]})"
+            ),
             fallback="Maintain sanitized PE/forensic ontology in `ontology/pe_forensic_ontology.yaml` + `gold.ontology_concepts`.",
         )
     )
@@ -275,27 +302,65 @@ def run_probe() -> tuple[list[ProbeCheck], dict[str, str]]:
     # 4. Models (Unity AI Gateway)
     cli_out = "databricks CLI not installed"
     cli_ok = False
+    discovered_model: str | None = None
     if cli_path:
         proc = subprocess.run(
-            [cli_path, "ai-gateway", "list-model-services", "--parent", "schemas/system.ai"],
+            [cli_path, "ai-gateway", "list-model-services", "--parent", "schemas/system.ai", "-o", "json"],
             capture_output=True,
             text=True,
             timeout=20,
             check=False,
         )
         cli_ok = proc.returncode == 0
-        cli_out = (proc.stdout or proc.stderr).strip()[:240]
-    gw_status, gw_body = _http_json(
+        cli_out = (proc.stdout or proc.stderr).strip()[:260]
+        if cli_ok:
+            try:
+                parsed_svcs = json.loads(proc.stdout)
+                svcs = (
+                    parsed_svcs
+                    if isinstance(parsed_svcs, list)
+                    else parsed_svcs.get("model_services") or parsed_svcs.get("endpoints") or []
+                )
+                names = [
+                    str(s.get("name", "")).removeprefix("model-services/")
+                    for s in svcs
+                    if isinstance(s, dict) and s.get("name")
+                ]
+                # Prefer a fast chat/instruct model over embedding models for the tiny completion probe
+                chat_candidates = [
+                    n for n in names if any(k in n.lower() for k in ("llama", "instruct", "gemma", "gpt"))
+                ]
+                if chat_candidates:
+                    discovered_model = chat_candidates[0]
+                elif names:
+                    discovered_model = names[0]
+                cli_out = f"{len(names)} model services in schemas/system.ai: {', '.join(names[:8])}"
+            except json.JSONDecodeError:
+                pass
+    gw_status, _gw_body = _http_json(
         f"{host}/ai-gateway/mlflow/v1/models",
         token,
         method="GET",
     )
+    chat_note = ""
+    if discovered_model:
+        c_status, c_body = _http_json(
+            f"{host}/ai-gateway/mlflow/v1/chat/completions",
+            token,
+            method="POST",
+            payload={
+                "model": discovered_model,
+                "messages": [{"role": "user", "content": "Reply with OK"}],
+                "max_tokens": 5,
+            },
+        )
+        chat_note = f" | tiny call ({discovered_model}) HTTP {c_status}: {c_body[:120]}"
     checks.append(
         ProbeCheck(
             capability="4. Unity AI Gateway Model Services & MLflow Endpoint",
-            command_or_api="databricks ai-gateway list-model-services --parent schemas/system.ai + GET <workspace>/ai-gateway/mlflow/v1/models",
+            command_or_api="databricks ai-gateway list-model-services --parent schemas/system.ai + <workspace>/ai-gateway/mlflow/v1",
             status="PASS" if (cli_ok or gw_status == 200) else "FAIL",
-            detail=f"CLI={cli_out} | Gateway HTTP {gw_status}: {gw_body[:180]}",
+            detail=f"CLI(ok={cli_ok})={cli_out} | Gateway /models HTTP {gw_status}{chat_note}",
             fallback="Deterministic local rule proposer fallback; LLM never computes KPIs or totals.",
         )
     )
@@ -349,7 +414,8 @@ def render_probe_markdown(checks: list[ProbeCheck], meta: dict[str, str]) -> str
         f"- **Live workspace reachable:** `{meta['workspace_configured']}`",
     ]
     if "warehouse_id" in meta:
-        lines.append(f"- **SQL Warehouse ID:** `{meta['warehouse_id']}`")
+        wh_status = "discovered (serverless SQL warehouse)" if meta["warehouse_id"] != "NONE_FOUND" else "NONE_FOUND"
+        lines.append(f"- **SQL Warehouse:** `{wh_status}`")
 
     lines.extend(
         [
@@ -368,18 +434,27 @@ def render_probe_markdown(checks: list[ProbeCheck], meta: dict[str, str]) -> str
             f"| {c.capability} | `{cmd_clean}` | **{c.status}** | {detail_clean} | {fb_clean} |"
         )
 
+    mv_passed = any(c.capability.startswith("2.") and c.status == "PASS" for c in checks)
+    mv_decision = (
+        "1. **Metric Views Verified Live:** Live `CREATE OR REPLACE VIEW ... WITH METRICS LANGUAGE YAML` "
+        "succeeded on Databricks Free Edition. Both the Unity Catalog Metric View YAML specifications "
+        "(`semantic/metric_views/*.yaml`) AND equivalent standard SQL views with identical names "
+        "(`semantic/sql/views.sql`) remain committed so offline CI/local runs and workspaces without "
+        "metric views work identically."
+        if mv_passed
+        else (
+            "1. **Metric Views Fallback Active:** Because live `CREATE VIEW ... WITH METRICS` was not verified, "
+            "the repository commits both the Unity Catalog Metric View YAML specifications "
+            "(`semantic/metric_views/*.yaml`) AND equivalent standard SQL views with identical view names "
+            "(`semantic/sql/views.sql`)."
+        )
+    )
     lines.extend(
         [
             "",
             "## Fallback & Target Architecture Decisions",
             "",
-            "1. **Metric Views Fallback Active:** Because live `CREATE VIEW ... WITH METRICS` could not be verified",
-            "   without an authenticated Free Edition workspace in this build environment, the repository commits",
-            "   both the Unity Catalog Metric View YAML specifications (`semantic/metric_views/*.yaml`) AND",
-            "   equivalent standard SQL views with identical view names (`semantic/sql/views.sql`). The",
-            "   `apply_semantic_layer` Databricks Asset Bundle job attempts UC metric views first and",
-            "   automatically falls back to the identically named standard SQL views on Free Edition workspaces",
-            "   that do not support `WITH METRICS`.",
+            mv_decision,
             "2. **DSO & Forensic Detections:** Regardless of metric-view support, DSO (per-invoice as-of aging",
             "   with null `paid_date` uncertainty flags) and forensic rules (strict GL-to-billing invoice matching,",
             "   date-format-masked duplicate detection, prompt-injection quarantine) remain governed SQL/Python",
