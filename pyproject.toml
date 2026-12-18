@@ -9,7 +9,11 @@ description = "Blue Orange PE Day-1 Portfolio Accelerator for Slate Grey Capital
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "fastapi>=0.115.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.9.0",
     "pyyaml>=6.0.1",
+    "uvicorn>=0.32.0",
 ]
 
 [project.optional-dependencies]

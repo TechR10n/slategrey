@@ -1,16 +1,16 @@
-"""Explicit multi-agent orchestration layer with verifier feedback loop & HITL gate.
+"""Explicit Orchestrator State Machine (A2A 1.0.0 Client) + Direct Batch Runner.
 
-Four distinct agents coordinated by an explicit state machine persisted to `gold.agent_state`:
-1. ProfilerAgent       — ingests raw CSVs idempotently, profiles anomalies, quarantines prompt injections.
-2. SchemaMapperAgent   — proposes CoA bucket & customer alias mappings (AI Gateway or deterministic fallback).
-3. ReconcilerAgent     — runs deterministic Python Decimal forensic audit & monthly GL-to-billing tie-out.
-4. VerifierAgent       — enforces guardrails; if a mapping fails validation (e.g. unmapped account or
-                         unexplained invoiced residual), REJECTS and loops work back to SchemaMapperAgent.
+State machine:
+    INGESTED -> PROFILED -> MAPPING_PROPOSED -> AWAITING_APPROVAL
+    -> APPROVED -> RECONCILED -> VERIFIED -> REPORTED
+    with REPAIR (Verifier -> Mapper feedback loop, max 2 retries) and FAILED (circuit breaker).
 
-Human-in-the-loop (HITL) checkpoint:
-- When `require_human_approval=True` and the SHA-256 approval_digest is not yet approved in
-  `approved_mappings`, orchestration pauses cleanly after writing `data_quality_report.md` and
-  `approved_mapping.yaml` (status: `awaiting_approval`) without certifying `kpi_baseline.md`.
+Protocol boundaries:
+- Orchestrator communicates with the 4 role agents strictly via A2A 1.0.0
+  (`SendMessage` and `GetTask` at `/a2a/<role>`).
+- Role agents access data/ontology/calculations strictly via Stateless MCP (`/mcp`).
+- Human gate maps to A2A `TASK_STATE_INPUT_REQUIRED`; approval resumes the task.
+- Every run produces one MLflow/local trace exported as JSON to `outputs/<company>/`.
 """
 
 from __future__ import annotations
@@ -18,10 +18,13 @@ from __future__ import annotations
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
-from slategrey.agents.gateway import ALLOWED_COA_BUCKETS, AIGatewayProposer
+from fastapi.testclient import TestClient
+
+from slategrey.agents.gateway import ALLOWED_COA_BUCKETS, UnityGatewayModelAdapter
 from slategrey.core.decimals import ZERO
 from slategrey.core.forensic import (
     ForensicAuditResult,
@@ -40,6 +43,442 @@ from slategrey.core.reports import (
 )
 from slategrey.lakehouse.catalog import LakehouseCatalog
 from slategrey.lakehouse.semantic import apply_sql_semantic_layer
+from slategrey.server.app import SlateGreyRuntime
+
+
+class OrchestratorState(StrEnum):
+    INGESTED = "INGESTED"
+    PROFILED = "PROFILED"
+    MAPPING_PROPOSED = "MAPPING_PROPOSED"
+    AWAITING_APPROVAL = "AWAITING_APPROVAL"
+    APPROVED = "APPROVED"
+    RECONCILED = "RECONCILED"
+    VERIFIED = "VERIFIED"
+    REPORTED = "REPORTED"
+    REPAIR = "REPAIR"
+    FAILED = "FAILED"
+
+
+@dataclass(frozen=True)
+class A2AOrchestrationOutcome:
+    run_id: str
+    company_id: str
+    state: OrchestratorState
+    task_state: str  # A2A TaskState (e.g. TASK_STATE_INPUT_REQUIRED, TASK_STATE_COMPLETED, TASK_STATE_FAILED)
+    mapping_version: int
+    retry_count: int
+    state_history: tuple[OrchestratorState, ...]
+    last_task: dict[str, Any]
+    trace_path: Path | None
+    last_approved_snapshot: dict[str, Any] | None = None
+
+
+class A2APortfolioOrchestrator:
+    """A2A 1.0.0 client driving the 4 role servers through the explicit state machine."""
+
+    def __init__(
+        self,
+        runtime: SlateGreyRuntime,
+        *,
+        base_url: str = "http://slategrey.local",
+        max_retries: int = 2,
+    ) -> None:
+        self.runtime = runtime
+        self.base_url = base_url.rstrip("/")
+        self.max_retries = max_retries
+
+    def _client(self) -> TestClient:
+        return TestClient(self.runtime.app, base_url=self.base_url)
+
+    def _a2a_send_and_get(
+        self,
+        role: str,
+        run_id: str,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Call A2A 1.0.0 `SendMessage` followed by `GetTask` to confirm persisted state."""
+        tracer = self.runtime.tracers.get_or_create(
+            run_id, company_id=str(payload.get("company") or payload.get("company_id") or "unknown")
+        )
+        with self._client() as client:
+            send_resp = client.post(
+                f"/a2a/{role}",
+                json={
+                    "jsonrpc": "2.0",
+                    "id": f"req-{uuid.uuid4().hex[:8]}",
+                    "method": "SendMessage",
+                    "params": {
+                        "message": {
+                            "role": "user",
+                            "contextId": run_id,
+                            "parts": [{"data": {"run_id": run_id, **payload}}],
+                        }
+                    },
+                },
+            )
+            send_resp.raise_for_status()
+            send_body = send_resp.json()
+            if "error" in send_body:
+                raise RuntimeError(f"A2A SendMessage error ({role}): {send_body['error']}")
+            task = send_body["result"]
+
+            with tracer.span(
+                "a2a.get_task",
+                "A2A",
+                inputs={"role": role, "task_id": task["id"]},
+                attributes={"role": role},
+            ) as sp:
+                get_resp = client.post(
+                    f"/a2a/{role}",
+                    json={
+                        "jsonrpc": "2.0",
+                        "id": f"get-{uuid.uuid4().hex[:8]}",
+                        "method": "GetTask",
+                        "params": {"id": task["id"]},
+                    },
+                )
+                get_resp.raise_for_status()
+                fetched = get_resp.json()["result"]
+                sp.outputs = {"task_id": fetched["id"], "state": fetched["status"]["state"]}
+            return fetched
+
+    def _set_state(
+        self,
+        run_id: str,
+        state: OrchestratorState,
+        history: list[OrchestratorState],
+        *,
+        mapping_version: int | None = None,
+        retry_count: int | None = None,
+        last_error: str | None = None,
+    ) -> None:
+        history.append(state)
+        run_info = self.runtime.lakehouse.get_run(run_id)
+        if run_info is not None:
+            self.runtime.lakehouse.upsert_run(
+                run_id=run_id,
+                company_id=run_info["company_id"],
+                display_name=run_info["display_name"],
+                data_dir=run_info["data_dir"],
+                output_dir=run_info["output_dir"],
+                state=state.value,
+                current_mapping_version=(
+                    mapping_version
+                    if mapping_version is not None
+                    else int(run_info["current_mapping_version"])
+                ),
+                retry_count=(
+                    retry_count if retry_count is not None else int(run_info["retry_count"])
+                ),
+                last_error=last_error,
+            )
+
+    def start_run(
+        self,
+        company: str,
+        *,
+        run_id: str | None = None,
+        mapper_overrides: dict[str, Any] | None = None,
+    ) -> A2AOrchestrationOutcome:
+        """Execute INGESTED -> PROFILED -> MAPPING_PROPOSED -> AWAITING_APPROVAL (HITL pause)."""
+        cid = company.strip().lower()
+        rid = run_id or f"run-{cid}-{uuid.uuid4().hex[:8]}"
+        tracer = self.runtime.tracers.get_or_create(rid, company_id=cid)
+        history: list[OrchestratorState] = []
+
+        # 1. Profiler (handles Bronze ingest + forensic scan + injection quarantine)
+        history.append(OrchestratorState.INGESTED)
+        prof_task = self._a2a_send_and_get("profiler", rid, {"company": cid})
+        if prof_task["status"]["state"] != "TASK_STATE_COMPLETED":
+            self._set_state(rid, OrchestratorState.FAILED, history, last_error="Profiler failed")
+            return A2AOrchestrationOutcome(
+                run_id=rid,
+                company_id=cid,
+                state=OrchestratorState.FAILED,
+                task_state=prof_task["status"]["state"],
+                mapping_version=0,
+                retry_count=0,
+                state_history=tuple(history),
+                last_task=prof_task,
+                trace_path=self._export_trace(rid),
+            )
+        self._set_state(rid, OrchestratorState.PROFILED, history)
+
+        # 2. Mapper (proposes CoA buckets, customer merges, policy choices -> TASK_STATE_INPUT_REQUIRED)
+        mapper_payload: dict[str, Any] = {"company": cid}
+        if mapper_overrides:
+            mapper_payload.update(mapper_overrides)
+        map_task = self._a2a_send_and_get("mapper", rid, mapper_payload)
+        self._set_state(rid, OrchestratorState.MAPPING_PROPOSED, history)
+        mv_num = int(map_task["artifacts"][0]["mapping_version"])
+        self._set_state(rid, OrchestratorState.AWAITING_APPROVAL, history, mapping_version=mv_num)
+
+        tracer.record_event(
+            "hitl.pause",
+            "HITL",
+            inputs={"run_id": rid, "mapping_version": mv_num},
+            outputs={"state": OrchestratorState.AWAITING_APPROVAL.value, "task_state": map_task["status"]["state"]},
+        )
+        trace_path = self._export_trace(rid)
+        return A2AOrchestrationOutcome(
+            run_id=rid,
+            company_id=cid,
+            state=OrchestratorState.AWAITING_APPROVAL,
+            task_state=map_task["status"]["state"],
+            mapping_version=mv_num,
+            retry_count=0,
+            state_history=tuple(history),
+            last_task=map_task,
+            trace_path=trace_path,
+        )
+
+    def approve_run(
+        self,
+        run_id: str,
+        *,
+        mapping_version: int,
+        approver: str,
+        approved_at: str | None = None,
+        account_overrides: dict[str, str] | None = None,
+        customer_alias_overrides: dict[str, str] | None = None,
+        policy_overrides: dict[str, Any] | None = None,
+    ) -> MappingProposal:
+        """Record human approval binding (approver, timestamp, SHA-256 digest)."""
+        run_info = self.runtime.lakehouse.get_run(run_id)
+        if run_info is None:
+            raise KeyError(f"Unknown run_id: {run_id!r}")
+        approved = self.runtime.lakehouse.approve_mapping_version(
+            run_id=run_id,
+            mapping_version=mapping_version,
+            approver=approver,
+            approved_at=approved_at,
+            account_overrides=account_overrides,
+            customer_alias_overrides=customer_alias_overrides,
+            policy_overrides=policy_overrides,
+        )
+        self.runtime.lakehouse.upsert_run(
+            run_id=run_id,
+            company_id=run_info["company_id"],
+            display_name=run_info["display_name"],
+            data_dir=run_info["data_dir"],
+            output_dir=run_info["output_dir"],
+            state=OrchestratorState.APPROVED.value,
+            current_mapping_version=mapping_version,
+            retry_count=int(run_info["retry_count"]),
+        )
+        tracer = self.runtime.tracers.get_or_create(run_id, company_id=run_info["company_id"])
+        tracer.record_event(
+            "hitl.resume",
+            "HITL",
+            inputs={"run_id": run_id, "mapping_version": mapping_version, "approver": approver},
+            outputs={"approval_digest": approved.approval_digest, "state": OrchestratorState.APPROVED.value},
+        )
+        return approved
+
+    def resume_run(
+        self,
+        run_id: str,
+        *,
+        verifier_overrides: dict[str, Any] | None = None,
+        auto_approve_repair_by: str | None = None,
+    ) -> A2AOrchestrationOutcome:
+        """Resume APPROVED -> RECONCILED -> VERIFIED -> REPORTED (with REPAIR up to max_retries -> FAILED)."""
+        run_info = self.runtime.lakehouse.get_run(run_id)
+        if run_info is None:
+            raise KeyError(f"Unknown run_id: {run_id!r}")
+        cid = run_info["company_id"]
+        mv_num = int(run_info["current_mapping_version"])
+        retry_count = int(run_info["retry_count"])
+        tracer = self.runtime.tracers.get_or_create(run_id, company_id=cid)
+        history: list[OrchestratorState] = [OrchestratorState(run_info["state"])]
+
+        while True:
+            # 1. Reconciler (strictly deterministic; refuses unapproved or stale approval digest)
+            rec_task = self._a2a_send_and_get(
+                "reconciler",
+                run_id,
+                {"company": cid, "mapping_version": mv_num},
+            )
+            rec_state = rec_task["status"]["state"]
+            if rec_state == "TASK_STATE_INPUT_REQUIRED":
+                self._set_state(
+                    run_id,
+                    OrchestratorState.AWAITING_APPROVAL,
+                    history,
+                    mapping_version=mv_num,
+                    retry_count=retry_count,
+                    last_error=rec_task["status"].get("message"),
+                )
+                return A2AOrchestrationOutcome(
+                    run_id=run_id,
+                    company_id=cid,
+                    state=OrchestratorState.AWAITING_APPROVAL,
+                    task_state="TASK_STATE_INPUT_REQUIRED",
+                    mapping_version=mv_num,
+                    retry_count=retry_count,
+                    state_history=tuple(history),
+                    last_task=rec_task,
+                    trace_path=self._export_trace(run_id),
+                    last_approved_snapshot=self.runtime.lakehouse.get_last_approved_snapshot(cid),
+                )
+            if rec_state != "TASK_STATE_COMPLETED":
+                self._set_state(
+                    run_id,
+                    OrchestratorState.FAILED,
+                    history,
+                    mapping_version=mv_num,
+                    retry_count=retry_count,
+                    last_error=rec_task["status"].get("message"),
+                )
+                return A2AOrchestrationOutcome(
+                    run_id=run_id,
+                    company_id=cid,
+                    state=OrchestratorState.FAILED,
+                    task_state=rec_state,
+                    mapping_version=mv_num,
+                    retry_count=retry_count,
+                    state_history=tuple(history),
+                    last_task=rec_task,
+                    trace_path=self._export_trace(run_id),
+                )
+            self._set_state(
+                run_id,
+                OrchestratorState.RECONCILED,
+                history,
+                mapping_version=mv_num,
+                retry_count=retry_count,
+            )
+
+            # 2. Verifier / Reporter
+            ver_payload: dict[str, Any] = {"company": cid, "mapping_version": mv_num}
+            if verifier_overrides:
+                ver_payload.update(verifier_overrides)
+            ver_task = self._a2a_send_and_get("verifier_reporter", run_id, ver_payload)
+            ver_state = ver_task["status"]["state"]
+
+            if ver_state == "TASK_STATE_COMPLETED":
+                self._set_state(
+                    run_id,
+                    OrchestratorState.VERIFIED,
+                    history,
+                    mapping_version=mv_num,
+                    retry_count=retry_count,
+                )
+                self._set_state(
+                    run_id,
+                    OrchestratorState.REPORTED,
+                    history,
+                    mapping_version=mv_num,
+                    retry_count=retry_count,
+                )
+                return A2AOrchestrationOutcome(
+                    run_id=run_id,
+                    company_id=cid,
+                    state=OrchestratorState.REPORTED,
+                    task_state="TASK_STATE_COMPLETED",
+                    mapping_version=mv_num,
+                    retry_count=retry_count,
+                    state_history=tuple(history),
+                    last_task=ver_task,
+                    trace_path=self._export_trace(run_id),
+                    last_approved_snapshot=self.runtime.lakehouse.get_last_approved_snapshot(cid),
+                )
+
+            # 3. Verification failed -> REPAIR loop (max_retries=2), then FAILED circuit breaker
+            feedback = ver_task["artifacts"][0].get("repair_feedback", ["Verification failed"])
+            if retry_count >= self.max_retries:
+                tracer.record_event(
+                    "verifier.circuit_breaker_failed",
+                    "VERIFIER",
+                    inputs={"run_id": run_id, "retry_count": retry_count, "max_retries": self.max_retries},
+                    outputs={"state": OrchestratorState.FAILED.value, "feedback": feedback},
+                    status="ERROR",
+                )
+                self._set_state(
+                    run_id,
+                    OrchestratorState.FAILED,
+                    history,
+                    mapping_version=mv_num,
+                    retry_count=retry_count,
+                    last_error=f"Circuit breaker tripped after {retry_count} repair retries: {feedback}",
+                )
+                return A2AOrchestrationOutcome(
+                    run_id=run_id,
+                    company_id=cid,
+                    state=OrchestratorState.FAILED,
+                    task_state="TASK_STATE_FAILED",
+                    mapping_version=mv_num,
+                    retry_count=retry_count,
+                    state_history=tuple(history),
+                    last_task=ver_task,
+                    trace_path=self._export_trace(run_id),
+                    last_approved_snapshot=self.runtime.lakehouse.get_last_approved_snapshot(cid),
+                )
+
+            retry_count += 1
+            self._set_state(
+                run_id,
+                OrchestratorState.REPAIR,
+                history,
+                mapping_version=mv_num,
+                retry_count=retry_count,
+                last_error="; ".join(feedback),
+            )
+            tracer.record_event(
+                "verifier.repair",
+                "VERIFIER",
+                inputs={"run_id": run_id, "retry_count": retry_count, "feedback": feedback},
+                outputs={"routed_to": "mapper"},
+            )
+            # Route structured repair feedback back to Mapper via A2A
+            repaired_map_task = self._a2a_send_and_get(
+                "mapper",
+                run_id,
+                {"company": cid, "repair_feedback": feedback},
+            )
+            mv_num = int(repaired_map_task["artifacts"][0]["mapping_version"])
+
+            if auto_approve_repair_by is not None:
+                self.approve_run(run_id, mapping_version=mv_num, approver=auto_approve_repair_by)
+                self._set_state(
+                    run_id,
+                    OrchestratorState.APPROVED,
+                    history,
+                    mapping_version=mv_num,
+                    retry_count=retry_count,
+                )
+                continue
+
+            # Otherwise pause for human re-approval of the repaired mapping
+            self._set_state(
+                run_id,
+                OrchestratorState.AWAITING_APPROVAL,
+                history,
+                mapping_version=mv_num,
+                retry_count=retry_count,
+            )
+            return A2AOrchestrationOutcome(
+                run_id=run_id,
+                company_id=cid,
+                state=OrchestratorState.AWAITING_APPROVAL,
+                task_state="TASK_STATE_INPUT_REQUIRED",
+                mapping_version=mv_num,
+                retry_count=retry_count,
+                state_history=tuple(history),
+                last_task=repaired_map_task,
+                trace_path=self._export_trace(run_id),
+                last_approved_snapshot=self.runtime.lakehouse.get_last_approved_snapshot(cid),
+            )
+
+    def _export_trace(self, run_id: str) -> Path | None:
+        run_info = self.runtime.lakehouse.get_run(run_id)
+        tracer = self.runtime.tracers.get(run_id)
+        if run_info is None or tracer is None:
+            return None
+        return tracer.export_json(Path(run_info["output_dir"]))
+
+
+# --- Legacy Direct Batch Orchestrator (kept for CLI/Bundle batch compatibility & golden tests) ---
 
 
 @dataclass(frozen=True)
@@ -63,16 +502,16 @@ class OrchestrationResult:
 
 
 class PortfolioOrchestrator:
-    """Explicit state-machine orchestrator coordinating 4 specialized agents."""
+    """Direct deterministic batch orchestrator used by CLI & Databricks Asset Bundle jobs."""
 
     def __init__(
         self,
         lakehouse: LakehouseCatalog,
-        proposer: AIGatewayProposer | None = None,
+        proposer: UnityGatewayModelAdapter | None = None,
         max_mapping_attempts: int = 3,
     ) -> None:
         self.lakehouse = lakehouse
-        self.proposer = proposer or AIGatewayProposer()
+        self.proposer = proposer or UnityGatewayModelAdapter()
         self.max_mapping_attempts = max_mapping_attempts
 
     def run_company(
@@ -92,7 +531,6 @@ class PortfolioOrchestrator:
         step = 0
         self.lakehouse.load_ontology_concepts()
 
-        # --- AGENT 1: ProfilerAgent ---
         step += 1
         pack = load_raw_company_pack(company_id, display_name, data_dir)
         bronze_counts = self.lakehouse.load_bronze(pack)
@@ -113,7 +551,6 @@ class PortfolioOrchestrator:
             },
         )
 
-        # --- LOOP: SchemaMapperAgent -> ReconcilerAgent -> VerifierAgent ---
         verifier_rejections: list[str] = []
         feedback: str | None = None
         mapping: MappingProposal | None = None
@@ -126,10 +563,19 @@ class PortfolioOrchestrator:
                 source_engine = "human_approved_mapping"
             else:
                 distinct_accounts = sorted({r["account"].strip() for r in pack.gl_rows})
-                proposed_buckets, source_engine = self.proposer.propose_account_buckets(
-                    distinct_accounts, verifier_feedback=feedback
+                env = self.proposer.propose(
+                    "mapper",
+                    concept_context={"feedback": feedback},
+                    payload={
+                        "distinct_gl_accounts": distinct_accounts,
+                        "bookings_target_usd": f"{pack.bookings_target_usd:.2f}",
+                    },
                 )
-                # Inject deliberate initial override ONLY on attempt 1 (used to test verifier feedback loop)
+                proposed_buckets = {
+                    item["raw_account"]: item["coa_bucket"]
+                    for item in env.proposal["account_mappings"]
+                }
+                source_engine = env.metadata.mode
                 if initial_account_overrides and attempt == 1:
                     proposed_buckets.update(initial_account_overrides)
 
@@ -156,7 +602,6 @@ class PortfolioOrchestrator:
                 },
             )
 
-            # --- AGENT 3: ReconcilerAgent ---
             step += 1
             try:
                 audit = run_forensic_audit(pack, mapping)
@@ -180,17 +625,10 @@ class PortfolioOrchestrator:
                 verifier_rejections.append(reason)
                 feedback = reason
                 self.lakehouse.record_agent_step(
-                    run_id,
-                    company_id,
-                    step,
-                    "ReconcilerAgent",
-                    "rejected",
-                    attempt,
-                    {"error": reason},
+                    run_id, company_id, step, "ReconcilerAgent", "rejected", attempt, {"error": reason}
                 )
                 continue
 
-            # --- AGENT 4: VerifierAgent ---
             step += 1
             verdict = self._verify(pack, mapping, audit)
             self.lakehouse.record_agent_step(
@@ -208,7 +646,6 @@ class PortfolioOrchestrator:
             rejection_msg = "; ".join(verdict.reasons)
             verifier_rejections.append(rejection_msg)
             feedback = rejection_msg
-            # Clear approved_mapping so mapper re-proposes cleanly on next attempt
             approved_mapping = None
         else:
             raise RuntimeError(
@@ -218,7 +655,6 @@ class PortfolioOrchestrator:
         assert mapping is not None and audit is not None
         self.lakehouse.record_mapping_approval(mapping)
 
-        # --- HUMAN-IN-THE-LOOP APPROVAL CHECKPOINT ---
         is_approved = (
             mapping.approval_status == "approved"
             and self.lakehouse.is_digest_approved(company_id, mapping.approval_digest)
@@ -255,7 +691,6 @@ class PortfolioOrchestrator:
                 output_paths=output_paths,
             )
 
-        # --- DETERMINISTIC KPI BASELINE + GOLD + SEMANTIC VIEWS ---
         baseline = compute_kpi_baseline(audit, mapping, require_approved=require_human_approval)
         self.lakehouse.write_silver_and_gold(audit, baseline)
         apply_sql_semantic_layer(self.lakehouse)
@@ -298,24 +733,21 @@ class PortfolioOrchestrator:
         audit: ForensicAuditResult,
     ) -> VerificationVerdict:
         reasons: list[str] = []
-
-        # 1. Every GL account must map to a valid canonical bucket
         for acc, bucket in mapping.account_buckets.items():
             if bucket not in ALLOWED_COA_BUCKETS:
                 reasons.append(f"Invalid CoA bucket {bucket!r} for GL account {acc!r}")
-
-        # 2. Every period must have $0.00 unexplained invoiced residual
         for rec in audit.monthly_reconciliations:
-            if rec.unexplained_invoiced_residual != ZERO or rec.unmatched_gl_invoiced_keys or rec.unmatched_billing_keys:
+            if (
+                rec.unexplained_invoiced_residual != ZERO
+                or rec.unmatched_gl_invoiced_keys
+                or rec.unmatched_billing_keys
+            ):
                 reasons.append(
                     f"Period {rec.period} failed strict invoice tie-out: "
                     f"unexplained_residual={rec.unexplained_invoiced_residual}, "
                     f"unmatched_gl={len(rec.unmatched_gl_invoiced_keys)}, "
                     f"unmatched_billing={len(rec.unmatched_billing_keys)}"
                 )
-
-        # 3. Manifest digest integrity
         if mapping.data_manifest_sha256 != pack.data_manifest_sha256:
             reasons.append("Mapping data_manifest_sha256 does not match current raw CSV manifest")
-
         return VerificationVerdict(passed=len(reasons) == 0, reasons=tuple(reasons))

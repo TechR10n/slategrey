@@ -1,7 +1,7 @@
 # KPI Baseline — Northbeam Services
 
 - **Portfolio Company:** `northbeam` (Northbeam Services)
-- **Mapping Status:** `awaiting_approval` | **Approval Digest:** `b6d2f1edfa9581f1c319be210456140594b9562a104d0f3df82974e61d078780`
+- **Mapping Status:** `approved` | **Approval Digest:** `b6d2f1edfa9581f1c319be210456140594b9562a104d0f3df82974e61d078780`
 - **Period Covered:** `2025-12` through `2026-11` (12 months)
 - **Calculation Engine:** Deterministic Python `Decimal` (zero LLM arithmetic; every figure traced to `lineage.csv`)
 

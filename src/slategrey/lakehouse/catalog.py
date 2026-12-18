@@ -232,6 +232,66 @@ CREATE TABLE IF NOT EXISTS ontology_concepts (
     deterministic_rule TEXT NOT NULL,
     PRIMARY KEY (concept_id)
 );
+
+CREATE TABLE IF NOT EXISTS run_registry (
+    run_id TEXT NOT NULL,
+    company_id TEXT NOT NULL,
+    display_name TEXT NOT NULL,
+    data_dir TEXT NOT NULL,
+    output_dir TEXT NOT NULL,
+    state TEXT NOT NULL,
+    current_mapping_version INTEGER NOT NULL DEFAULT 0,
+    retry_count INTEGER NOT NULL DEFAULT 0,
+    last_error TEXT,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (run_id)
+);
+
+CREATE TABLE IF NOT EXISTS mapping_versions (
+    run_id TEXT NOT NULL,
+    mapping_version INTEGER NOT NULL,
+    company_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    approved_by TEXT,
+    approved_at TEXT,
+    approval_digest TEXT NOT NULL,
+    data_manifest_sha256 TEXT NOT NULL,
+    rules_version TEXT NOT NULL,
+    account_buckets_json TEXT NOT NULL,
+    customer_aliases_json TEXT NOT NULL,
+    policy_json TEXT NOT NULL,
+    proposals_json TEXT NOT NULL,
+    approved_snapshot_json TEXT,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (run_id, mapping_version)
+);
+
+CREATE TABLE IF NOT EXISTS run_quality_findings (
+    run_id TEXT NOT NULL,
+    finding_id TEXT NOT NULL,
+    company_id TEXT NOT NULL,
+    concept_id TEXT NOT NULL,
+    severity TEXT NOT NULL,
+    human_decision_required INTEGER NOT NULL,
+    disposition TEXT NOT NULL,
+    record_ids_json TEXT NOT NULL,
+    amount_dec TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    PRIMARY KEY (run_id, finding_id)
+);
+
+CREATE TABLE IF NOT EXISTS a2a_tasks (
+    task_id TEXT NOT NULL,
+    run_id TEXT NOT NULL,
+    role TEXT NOT NULL,
+    state TEXT NOT NULL,
+    context_id TEXT,
+    input_json TEXT NOT NULL,
+    output_json TEXT NOT NULL,
+    history_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (task_id)
+);
 """
 
 
@@ -246,7 +306,7 @@ class LakehouseCatalog:
         self.db_path = str(db_path)
         if self.db_path != ":memory:":
             Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(self.db_path)
+        self.conn = sqlite3.connect(self.db_path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.create_schemas()
 
@@ -703,3 +763,328 @@ class LakehouseCatalog:
             f"SELECT COUNT(*) AS c FROM {table} WHERE company_id = ?", (company_id,)
         ).fetchone()
         return int(row["c"]) if row else 0
+
+    # --- Run Registry, Versioned Approvals, Findings, and A2A Tasks ---
+
+    def upsert_run(
+        self,
+        *,
+        run_id: str,
+        company_id: str,
+        display_name: str,
+        data_dir: str,
+        output_dir: str,
+        state: str,
+        current_mapping_version: int = 0,
+        retry_count: int = 0,
+        last_error: str | None = None,
+    ) -> None:
+        with self.conn:
+            self.conn.execute(
+                """
+                INSERT OR REPLACE INTO run_registry (
+                    run_id, company_id, display_name, data_dir, output_dir,
+                    state, current_mapping_version, retry_count, last_error, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    run_id,
+                    company_id,
+                    display_name,
+                    data_dir,
+                    output_dir,
+                    state,
+                    current_mapping_version,
+                    retry_count,
+                    last_error,
+                    _utc_now(),
+                ),
+            )
+
+    def get_run(self, run_id: str) -> dict[str, Any] | None:
+        row = self.conn.execute(
+            "SELECT * FROM run_registry WHERE run_id = ?", (run_id,)
+        ).fetchone()
+        return dict(row) if row else None
+
+    def save_quality_findings(
+        self, run_id: str, company_id: str, findings: list[dict[str, Any]]
+    ) -> None:
+        with self.conn:
+            self.conn.execute("DELETE FROM run_quality_findings WHERE run_id = ?", (run_id,))
+            self.conn.executemany(
+                """
+                INSERT INTO run_quality_findings (
+                    run_id, finding_id, company_id, concept_id, severity,
+                    human_decision_required, disposition, record_ids_json, amount_dec, summary
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                [
+                    (
+                        run_id,
+                        f["finding_id"],
+                        company_id,
+                        f["concept_id"],
+                        f["severity"],
+                        1 if f["human_decision_required"] else 0,
+                        f["disposition"],
+                        json.dumps(f["record_ids"]),
+                        str(f["amount_dec"]),
+                        f["summary"],
+                    )
+                    for f in findings
+                ],
+            )
+
+    def get_quality_findings(self, run_id: str) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT * FROM run_quality_findings WHERE run_id = ? ORDER BY finding_id",
+            (run_id,),
+        ).fetchall()
+        out: list[dict[str, Any]] = []
+        for r in rows:
+            d = dict(r)
+            d["human_decision_required"] = bool(d["human_decision_required"])
+            d["record_ids"] = json.loads(d.pop("record_ids_json"))
+            out.append(d)
+        return out
+
+    def save_mapping_version(
+        self,
+        *,
+        run_id: str,
+        mapping: MappingProposal,
+        proposals_meta: dict[str, Any] | None = None,
+        mapping_version: int | None = None,
+    ) -> int:
+        if mapping_version is None:
+            row = self.conn.execute(
+                "SELECT COALESCE(MAX(mapping_version), 0) AS mv FROM mapping_versions WHERE run_id = ?",
+                (run_id,),
+            ).fetchone()
+            mapping_version = int(row["mv"]) + 1 if row else 1
+
+        snapshot = None
+        if mapping.approval_status == "approved":
+            snapshot = json.dumps(
+                {
+                    "run_id": run_id,
+                    "mapping_version": mapping_version,
+                    "approved_by": mapping.approved_by,
+                    "approved_at": mapping.approved_at,
+                    "approval_digest": mapping.approval_digest,
+                    "data_manifest_sha256": mapping.data_manifest_sha256,
+                    "rules_version": mapping.rules_version,
+                    "account_buckets": mapping.account_buckets,
+                    "customer_aliases": mapping.customer_aliases,
+                    "policy": mapping.policy,
+                },
+                sort_keys=True,
+            )
+
+        with self.conn:
+            self.conn.execute(
+                """
+                INSERT OR REPLACE INTO mapping_versions (
+                    run_id, mapping_version, company_id, status, approved_by, approved_at,
+                    approval_digest, data_manifest_sha256, rules_version,
+                    account_buckets_json, customer_aliases_json, policy_json,
+                    proposals_json, approved_snapshot_json, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    run_id,
+                    mapping_version,
+                    mapping.company_id,
+                    mapping.approval_status,
+                    mapping.approved_by,
+                    mapping.approved_at,
+                    mapping.approval_digest,
+                    mapping.data_manifest_sha256,
+                    mapping.rules_version,
+                    json.dumps(mapping.account_buckets, sort_keys=True),
+                    json.dumps(mapping.customer_aliases, sort_keys=True),
+                    json.dumps(mapping.policy, sort_keys=True),
+                    json.dumps(proposals_meta or {}, sort_keys=True),
+                    snapshot,
+                    _utc_now(),
+                ),
+            )
+        self.record_mapping_approval(mapping)
+        return mapping_version
+
+    def get_mapping_version(self, run_id: str, mapping_version: int) -> dict[str, Any] | None:
+        row = self.conn.execute(
+            "SELECT * FROM mapping_versions WHERE run_id = ? AND mapping_version = ?",
+            (run_id, mapping_version),
+        ).fetchone()
+        if not row:
+            return None
+        d = dict(row)
+        d["account_buckets"] = json.loads(d.pop("account_buckets_json"))
+        d["customer_aliases"] = json.loads(d.pop("customer_aliases_json"))
+        d["policy"] = json.loads(d.pop("policy_json"))
+        d["proposals"] = json.loads(d.pop("proposals_json"))
+        d["approved_snapshot"] = (
+            json.loads(d["approved_snapshot_json"]) if d["approved_snapshot_json"] else None
+        )
+        return d
+
+    def approve_mapping_version(
+        self,
+        *,
+        run_id: str,
+        mapping_version: int,
+        approver: str,
+        approved_at: str | None = None,
+        account_overrides: dict[str, str] | None = None,
+        customer_alias_overrides: dict[str, str] | None = None,
+        policy_overrides: dict[str, Any] | None = None,
+    ) -> MappingProposal:
+        from slategrey.core.forensic import compute_approval_digest
+
+        rec = self.get_mapping_version(run_id, mapping_version)
+        if rec is None:
+            raise KeyError(f"Unknown mapping_version {mapping_version} for run {run_id}")
+        run_info = self.get_run(run_id)
+        display_name = run_info["display_name"] if run_info else rec["company_id"]
+
+        buckets = dict(rec["account_buckets"])
+        if account_overrides:
+            buckets.update(account_overrides)
+        aliases = dict(rec["customer_aliases"])
+        if customer_alias_overrides:
+            aliases.update(customer_alias_overrides)
+        policy = dict(rec["policy"])
+        if policy_overrides:
+            policy.update(policy_overrides)
+
+        ts = approved_at or _utc_now()
+        digest = compute_approval_digest(
+            data_manifest_sha256=rec["data_manifest_sha256"],
+            account_buckets=buckets,
+            customer_aliases=aliases,
+            rules_version=rec["rules_version"],
+            policy=policy,
+        )
+        approved = MappingProposal(
+            company_id=rec["company_id"],
+            display_name=display_name,
+            approval_status="approved",
+            approved_by=approver,
+            approved_at=ts,
+            data_manifest_sha256=rec["data_manifest_sha256"],
+            rules_version=rec["rules_version"],
+            account_buckets=buckets,
+            customer_aliases=aliases,
+            policy=policy,
+            approval_digest=digest,
+        )
+        self.save_mapping_version(
+            run_id=run_id,
+            mapping=approved,
+            proposals_meta=rec["proposals"],
+            mapping_version=mapping_version,
+        )
+        return approved
+
+    def mark_mapping_version_stale(self, run_id: str, mapping_version: int) -> None:
+        """Mark an approval stale while preserving its `approved_snapshot_json` readable."""
+        with self.conn:
+            self.conn.execute(
+                """
+                UPDATE mapping_versions
+                SET status = 'stale'
+                WHERE run_id = ? AND mapping_version = ?
+                """,
+                (run_id, mapping_version),
+            )
+            rec = self.conn.execute(
+                "SELECT company_id, approval_digest FROM mapping_versions WHERE run_id = ? AND mapping_version = ?",
+                (run_id, mapping_version),
+            ).fetchone()
+            if rec:
+                self.conn.execute(
+                    "UPDATE approved_mappings SET status = 'stale' WHERE company_id = ? AND approval_digest = ?",
+                    (rec["company_id"], rec["approval_digest"]),
+                )
+
+    def get_last_approved_snapshot(self, company_id: str) -> dict[str, Any] | None:
+        """Keep the last approved snapshot readable even after an approval goes stale."""
+        row = self.conn.execute(
+            """
+            SELECT approved_snapshot_json, status
+            FROM mapping_versions
+            WHERE company_id = ? AND approved_snapshot_json IS NOT NULL
+            ORDER BY approved_at DESC, mapping_version DESC
+            LIMIT 1
+            """,
+            (company_id,),
+        ).fetchone()
+        if not row:
+            return None
+        snap = json.loads(row["approved_snapshot_json"])
+        snap["current_approval_status"] = row["status"]
+        return snap
+
+    def save_a2a_task(
+        self,
+        *,
+        task_id: str,
+        run_id: str,
+        company_id: str,
+        role: str,
+        state: str,
+        context_id: str | None,
+        task_input: dict[str, Any],
+        task_output: dict[str, Any],
+        history: list[dict[str, Any]],
+    ) -> None:
+        now = _utc_now()
+        with self.conn:
+            self.conn.execute(
+                """
+                INSERT OR REPLACE INTO a2a_tasks (
+                    task_id, run_id, role, state, context_id,
+                    input_json, output_json, history_json, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    task_id,
+                    run_id,
+                    role,
+                    state,
+                    context_id,
+                    json.dumps(task_input, sort_keys=True),
+                    json.dumps(task_output, sort_keys=True),
+                    json.dumps(history, sort_keys=True),
+                    now,
+                ),
+            )
+        # Mirror every A2A task state transition into gold.agent_state
+        step_row = self.conn.execute(
+            "SELECT COALESCE(MAX(step_order), 0) AS s FROM agent_state WHERE run_id = ?",
+            (run_id,),
+        ).fetchone()
+        next_step = int(step_row["s"]) + 1 if step_row else 1
+        self.record_agent_step(
+            run_id=run_id,
+            company_id=company_id,
+            step_order=next_step,
+            agent_role=f"a2a:{role}",
+            status=state,
+            attempt=len(history) or 1,
+            detail={"task_id": task_id, "context_id": context_id, "state": state},
+        )
+
+    def get_a2a_task(self, task_id: str) -> dict[str, Any] | None:
+        row = self.conn.execute(
+            "SELECT * FROM a2a_tasks WHERE task_id = ?", (task_id,)
+        ).fetchone()
+        if not row:
+            return None
+        d = dict(row)
+        d["input"] = json.loads(d.pop("input_json"))
+        d["output"] = json.loads(d.pop("output_json"))
+        d["history"] = json.loads(d.pop("history_json"))
+        return d

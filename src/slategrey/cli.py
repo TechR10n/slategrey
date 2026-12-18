@@ -81,6 +81,20 @@ def _cmd_run(args: argparse.Namespace) -> int:
         lh.close()
 
 
+def _cmd_serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from slategrey.server.app import create_app
+
+    runtime = create_app(
+        db_path=Path(args.db),
+        data_root=Path(args.data_root),
+        outputs_root=Path(args.outputs_root),
+    )
+    uvicorn.run(runtime.app, host=args.host, port=args.port)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="slategrey",
@@ -110,6 +124,14 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--mapping", default=None)
     p_run.add_argument("--require-approval", action="store_true")
     p_run.set_defaults(func=_cmd_run)
+
+    p_srv = sub.add_parser("serve", help="Run unified FastAPI app (/mcp stateless + /a2a/<role> 1.0.0)")
+    p_srv.add_argument("--host", default="127.0.0.1")
+    p_srv.add_argument("--port", type=int, default=8000)
+    p_srv.add_argument("--db", default=".slategrey_local.db")
+    p_srv.add_argument("--data-root", default="data")
+    p_srv.add_argument("--outputs-root", default="outputs")
+    p_srv.set_defaults(func=_cmd_serve)
 
     args = parser.parse_args(argv)
     return int(args.func(args))

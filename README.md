@@ -6,23 +6,25 @@ Clean, from-scratch implementation of the **Blue Orange PE Day-1 Portfolio Accel
 
 ---
 
-## Architecture Overview
+## Protocol Boundaries (Each Protocol Does One Job)
 
-1. **Sanitized PE & Forensic Ontology (`ontology/pe_forensic_ontology.yaml`):**
-   - Defines 14 core PE/accounting entities, 9 forensic detection concepts (with deterministic rules, severities, and human-decision flags), all 6 KPI definitions matching `data/northbeam/target_kpis.md`, and the 6-row Signal / Antipattern / Recommended Check table.
-   - **Governance Split:** The ontology holds **only** sanitized, reusable PE & forensic rules (safe to replicate into Databricks Unity Ontology). Company evidence, approval digests, and financial figures live strictly in restricted Delta/lakehouse tables.
-2. **Medallion Lakehouse & Semantic Layer (`src/slategrey/lakehouse/`, `semantic/`):**
-   - **Bronze (`bronze_gl`, `bronze_billing`, `bronze_crm`):** Idempotent loads keyed by `(company_id, record_id)` and `manifest_sha256` — re-running a batch never doubles rows.
-   - **Silver (`silver_gl`, `silver_billing`, `silver_crm`, `silver_quarantine`):** ISO-normalized dates, canonical PE CoA buckets via approved mapping, quarantined prompt-injection payloads, deduplicated GL lines retaining both primary and duplicate IDs.
-   - **Gold (`gold_kpis`, `gold_reconciliation`, `lineage`, `approved_mappings`, `agent_state`, `ontology_concepts`):** Every approval stores a SHA-256 digest of `(data_manifest, mapping, rules_version, policy)`; any material edit invalidates prior approval.
-   - **Semantic Layer:** Unity Catalog Metric View YAML specs (`semantic/metric_views/mv_*.yaml`) with `display_name`, `synonyms`, and `comment` tied to ontology `concept_id`s, paired with identically named standard SQL views (`semantic/sql/views.sql`) as a Free Edition fallback, plus governed SQL views for as-of DSO and forensic detections (`semantic/sql/forensic_and_dso.sql`).
-3. **Orchestrated Multi-Agent Pipeline (`src/slategrey/agents/`, `prompts/`):**
-   - Four distinct agents persisted to `gold.agent_state`: `ProfilerAgent` -> `SchemaMapperAgent` -> `ReconcilerAgent` -> `VerifierAgent`.
-   - **Verifier Feedback Loop:** If `VerifierAgent` detects unmapped accounts or a non-zero unexplained GL-to-billing invoiced residual, it rejects the mapping and routes structured feedback back to `SchemaMapperAgent`.
-   - **Human-in-the-Loop Gate:** Pauses with `approved_mapping.yaml` marked `awaiting_approval` until approved or edited and sealed with its SHA-256 digest.
-4. **Databricks Asset Bundle (`databricks.yml`):**
-   - Defines four jobs: `slategrey_create_schemas`, `slategrey_load_bronze`, `slategrey_apply_semantic_layer`, and `slategrey_run_core`.
-   - Step 0 Free Edition capability probe findings and fallback decisions are documented in [docs/free_edition_probe.md](docs/free_edition_probe.md).
+| Layer | Protocol / Surface | Single Responsibility |
+|---|---|---|
+| **Tools & Data** | **Stateless MCP** (`POST /mcp`, Streamable HTTP, spec `2026-07-28`, sessions disabled) | Agents to governed tools/data (`ontology_lookup`, `list_ontology_concepts`, `profile_sources`, `get_quality_findings`, `propose_mapping_context`, `compute_kpis`, `get_metric`, `get_lineage`, `verify_run`). Explicit `run_id` / `mapping_version` arguments; zero server-held session state. |
+| **Agent-to-Agent** | **A2A 1.0.0** (`/a2a/<role>` + `/.well-known/agent-card.json`) | Orchestrator client (`SendMessage` / `GetTask`) to four role servers (`profiler`, `mapper`, `reconciler`, `verifier_reporter`), persisted in `agent_state` / `a2a_tasks`. Human gate maps to `TASK_STATE_INPUT_REQUIRED`. |
+| **Model Access** | **Unity Gateway** (`UnityGatewayModelAdapter.propose(...)`)[^1] | Structured Pydantic-validated proposals via `<workspace>/ai-gateway/mlflow/v1/responses` (fallback `chat/completions`) using a Unity Gateway model-service name (`system.ai.<model>`), or offline deterministic mode when no hosted model is configured. |
+| **Governed Meaning** | **PE Forensic Ontology** (`ontology/pe_forensic_ontology.yaml`) | Sanitized, reusable PE entities, forensic rules, KPIs, and 6-row antipattern table (safe for Unity Ontology); company evidence and approvals live only in restricted Delta/lakehouse tables. |
+| **Observability** | **MLflow Tracing** (`src/slategrey/observability/tracing.py`) | One trace per run with spans for A2A messages, MCP tool calls, model calls, injection quarantine, HITL pause/resume, and verifier repair; exports JSON to `outputs/<company>/traces/` when workspace tracing is unavailable. |
+
+### Explicit Orchestrator State Machine
+
+```text
+INGESTED -> PROFILED -> MAPPING_PROPOSED -> AWAITING_APPROVAL (TASK_STATE_INPUT_REQUIRED)
+         -> APPROVED -> RECONCILED -> VERIFIED -> REPORTED
+                                 └──> REPAIR (Verifier -> Mapper, max 2 retries) -> FAILED (circuit breaker)
+```
+
+**Approval Binding:** Human approval records `(approver, timestamp, SHA-256(data_manifest, mapping, rules, policy))`. If any input changes afterwards, `compute_kpis` marks the approval `stale`, blocks publication, keeps the last approved snapshot readable, and returns the task to `TASK_STATE_INPUT_REQUIRED`.
 
 ---
 
@@ -38,31 +40,20 @@ uv run slategrey probe --write docs/free_edition_probe.md
 # 2. Run the August 2026 vertical slice (strict GL-to-billing revenue tie-out)
 uv run slategrey vertical-slice --data-dir data/northbeam
 
-# 3. Run the orchestrated pipeline (pauses for human approval if --require-approval is passed)
-uv run slategrey run --company northbeam --display-name "Northbeam Services" \
-  --data-dir data/northbeam --output-dir outputs/northbeam --require-approval
+# 3. Launch unified FastAPI server (/mcp stateless MCP + /a2a/<role> A2A 1.0.0)
+uv run slategrey serve --host 127.0.0.1 --port 8000
 
-# 4. Review/edit outputs/northbeam/approved_mapping.yaml, then approve and compute certified KPIs
-uv run slategrey approve --mapping outputs/northbeam/approved_mapping.yaml --approver "controller@slategrey.example"
-uv run slategrey run --company northbeam --display-name "Northbeam Services" \
-  --data-dir data/northbeam --output-dir outputs/northbeam \
-  --mapping outputs/northbeam/approved_mapping.yaml --require-approval
-
-# 5. Run full test suite (vertical slice, ontology, lakehouse, Northbeam golden, Southridge, hygiene)
+# 4. Run full test suite (golden tests, A2A cards, stateless MCP, approval digest gate, repair loop)
 uv run pytest -v
 ```
 
 ---
 
-## Key Outputs
+## Key Artifacts
 
-- **Northbeam Services (Acquisition #1):**
-  - `outputs/northbeam/data_quality_report.md`
-  - `outputs/northbeam/approved_mapping.yaml`
-  - `outputs/northbeam/kpi_baseline.md`
-  - `outputs/northbeam/lineage.csv`
-- **Southridge Logistics (Acquisition #2 — Synthetic Reuse Benchmark):**
-  - `outputs/southridge/data_quality_report.md`
-  - `outputs/southridge/approved_mapping.yaml`
-  - `outputs/southridge/kpi_baseline.md`
-  - `outputs/southridge/lineage.csv`
+- **Databricks Asset Bundle & Probe:** `databricks.yml`, `docs/free_edition_probe.md`
+- **Ontology & Semantic Layer:** `ontology/pe_forensic_ontology.yaml`, `semantic/metric_views/*.yaml`, `semantic/sql/views.sql`, `semantic/sql/forensic_and_dso.sql`
+- **Northbeam Services (Acquisition #1):** `outputs/northbeam/{data_quality_report.md, approved_mapping.yaml, kpi_baseline.md, lineage.csv, operating_partner_memo.md, trace_latest.json}`
+- **Southridge Logistics (Acquisition #2):** `outputs/southridge/{data_quality_report.md, approved_mapping.yaml, kpi_baseline.md, lineage.csv}`
+
+[^1]: Because model calls target a Unity Gateway model-service name (`system.ai.<model>`), the backing model can be swapped to a Databricks-hosted open-weight model or an OpenAI-compatible open-weight endpoint (e.g., self-hosted NVIDIA NIM) without changing orchestration.
