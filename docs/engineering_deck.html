@@ -193,53 +193,60 @@
     <!-- SLIDE 1 -->
     <section class="slide">
       <div>
-        <div class="kicker">Slide 01 · Databricks Consultancy Offering &amp; Ontology-Centered Architecture</div>
-        <h1>Databricks PE Post-Close Portfolio Accelerator (Slate Grey Capital)</h1>
+        <div class="kicker">Slide 01 · Slate Grey Capital · Databricks PE Post-Close Portfolio Accelerator</div>
+        <h1>Design Philosophy, Open Standards &amp; Architectural Decisions</h1>
         <p class="sublead">
-          A repeatable, audit-grade Databricks offering to turn every post-close PE data fire drill into a certified QoE baseline—reusable across Acquisitions #1..N without rewriting forensic rules.
+          An audit-grade, single-app Databricks architecture built on open protocols and strict human governance—reusable across Acquisitions #1..N without rewriting forensic rules.
         </p>
 
-        <div class="callout">
-          <strong>Core Invariant:</strong> Models propose; deterministic Python <code>Decimal</code> and governed SQL validate and calculate. LLMs never compute KPIs, totals, or adjusting journal entries.
+        <div class="callout" style="margin: 10px 0 12px; padding: 9px 14px;">
+          <strong>Core Design Philosophy:</strong> <em>Models propose; deterministic Python <code>Decimal(18,2)</code> and governed SQL validate and calculate.</em> LLMs never compute KPIs, financial totals, or adjusting journal entries.
         </div>
 
-        <div class="arch-diagram">               [ Editorial 4-Step VP Databricks App (/) ]  ─── Thin REST (/api/*) ───▶  [ Explicit 10-State Orchestrator ]
-                                                                                                   │  A2A 1.0.0 (SendMessage / GetTask)
-    ┌────────────────────────────────────────── SANITIZED PE &amp; FORENSIC ONTOLOGY ──────────────────────────────────────────┐
-    │  14 PE Entities (PortfolioCompany, ApprovedMapping, LineageRecord, QoEAdjustment)                                     │
-    │   9 Forensic Concepts (DuplicateExpense, UnbilledAccrual, RevenueTieOut, PromptInjectionQuarantine, EntityResolution) │
-    │   6 KPIs (Revenue, GM%, EBITDA, DSO, Top-10, Pipeline) · 6 Antipattern Signals · ZERO Company Evidence               │
-    └──────────────────────────────────────────────┬────────────────────────────────────────────────┬───────────────────────┘
-                                                   ▼                                                ▼
-       [ 4 A2A 1.0.0 Role Servers (/a2a/*) ] ──Stateless MCP (/mcp, 9 tools)──▶ [ Medallion Lakehouse + UC Metric Views ]
-       Profiler · Mapper · Reconciler (0 LLM) · Verifier/Reporter                 Bronze ─▶ Silver (+Quarantine) ─▶ Gold + Lineage
-                                                   │
-                                      Unity AI Gateway (system.ai.* / Pydantic) + MLflow JSON Traces</div>
-
-        <div class="grid-4">
-          <div class="panel">
-            <h3>1. Profiler</h3>
-            <div class="mono">/a2a/profiler</div>
-            <p style="font-size:12.5px;margin:5px 0 0">Idempotent Bronze load, ontology-tagged triage, deterministic pre-LLM quarantine of <code>OPP-3185</code>.</p>
+        <div class="grid-3" style="gap: 12px;">
+          <div class="panel accent" style="padding: 11px 14px;">
+            <h3>1. Stateless MCP (<code>2026-07-28</code>)</h3>
+            <p style="font-size:12px;margin:4px 0 0;color:var(--muted)">
+              All 9 tools on <code>/mcp</code> run over <strong>Stateless Streamable HTTP</strong> with server sessions disabled (<code>stateless-disabled</code>). Explicit <code>(run_id, mapping_version)</code> args guarantee serverless scale and replay.
+            </p>
           </div>
-          <div class="panel">
-            <h3>2. Schema Mapper</h3>
-            <div class="mono">/a2a/mapper</div>
-            <p style="font-size:12.5px;margin:5px 0 0">Proposes CoA buckets, 1:1 customer merges &amp; policies citing <code>concept_id</code>s; pauses at VP gate.</p>
+          <div class="panel" style="padding: 11px 14px;">
+            <h3>2. SEP-2640 Knowledge Projection</h3>
+            <p style="font-size:12px;margin:4px 0 0;color:var(--muted)">
+              Applies the <strong>SEP-2640</strong> read-only skill/knowledge projection + human-gated staging→promotion pattern: 35 PE concepts live in one sanitized <code>pe_forensic_ontology.yaml</code> with <strong>zero company evidence</strong>.
+            </p>
           </div>
-          <div class="panel accent">
-            <h3>3. Reconciler</h3>
-            <div class="mono">/a2a/reconciler</div>
-            <p style="font-size:12.5px;margin:5px 0 0"><strong>Zero LLM calls.</strong> Enforces approval digest, <code>Decimal</code> KPI math, 1-for-1 invoice tie-out &amp; lineage.</p>
+          <div class="panel" style="padding: 11px 14px;">
+            <h3>3. A2A <code>1.0.0</code> Roles + Typed FSM</h3>
+            <p style="font-size:12px;margin:4px 0 0;color:var(--muted)">
+              4 isolated role servers (<code>profiler</code>, <code>mapper</code>, <code>reconciler</code> [0 LLM], <code>verifier_reporter</code>) orchestrated by an explicit 10-state Python FSM (proven <strong>0 cell diffs</strong> vs. LangGraph) with max-2 repair breaker.
+            </p>
           </div>
-          <div class="panel">
-            <h3>4. Verifier / Reporter</h3>
-            <div class="mono">/a2a/verifier_reporter</div>
-            <p style="font-size:12.5px;margin:5px 0 0">Runs 6 control checks; routes repair feedback on failure or drafts Gold-grounded Operating Partner memo.</p>
+          <div class="panel" style="padding: 11px 14px;">
+            <h3>4. Cryptographic Human Sign-Off</h3>
+            <p style="font-size:12px;margin:4px 0 0;color:var(--muted)">
+              Pauses at <code>TASK_STATE_INPUT_REQUIRED</code> until a VP locks <code>ApprovedMapping vN</code> via <code>SHA-256(manifest, mapping, rules, policy)</code>. Any later edit—even <strong>$0.01</strong> or net-zero offsetting errors—blocks publication.
+            </p>
+          </div>
+          <div class="panel accent" style="padding: 11px 14px;">
+            <h3>5. Pre-LLM Guardrails &amp; 0-LLM Core</h3>
+            <p style="font-size:12px;margin:4px 0 0;color:var(--muted)">
+              Deterministic <code>PromptInjectionQuarantine</code> isolates hostile text (<code>OPP-3185</code>) <strong>before</strong> any Unity AI Gateway (<code>system.ai.*</code>) call. Reconciler executes 100% deterministic math and 1-for-1 invoice tie-outs with zero LLM calls.
+            </p>
+          </div>
+          <div class="panel" style="padding: 11px 14px;">
+            <h3>6. Single Databricks App · Dual UX</h3>
+            <p style="font-size:12px;margin:4px 0 0;color:var(--muted)">
+              One Databricks App serves the calm 4-step VP QoE app (<code>/</code>), live protocol &amp; 19-span MLflow/JSON trace console (<code>/engineer</code>), <code>/mcp</code>, and <code>/a2a/*</code> over Unity Catalog Medallion tables + UC Metric Views.
+            </p>
           </div>
         </div>
+
+        <div class="arch-diagram" style="margin: 12px 0 0; padding: 8px 14px; font-size: 11px;">[ VP App (/) + /engineer ] ──▶ [ 10-State FSM ] ──A2A 1.0.0──▶ [ Profiler · Mapper · Reconciler (0 LLM) · Verifier ]
+                                                                          │ Stateless MCP (2026-07-28, 9 tools)
+[ Sanitized Ontology (SEP-2640 Pattern · 35 Concepts) ] ◀────────────────┴────────────────▶ [ UC Medallion + Metric Views + MLflow Traces ]</div>
       </div>
-      <div class="slide-foot"><span>Slate Grey Capital · Repeatable Databricks PE Practice Accelerator</span><span>1 / 8</span></div>
+      <div class="slide-foot"><span>Slate Grey Capital · Design Philosophy &amp; Standards · Full Lab Notebook: docs/engineering_lab_notebook.pdf</span><span>1 / 8</span></div>
     </section>
 
     <!-- SLIDE 2 -->

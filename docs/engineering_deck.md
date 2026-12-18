@@ -25,18 +25,17 @@ style: |
   td, th { padding: 7px 10px; border-bottom: 1px solid #ddd7cc; }
 ---
 
-# Databricks PE Post-Close Portfolio Accelerator (Slate Grey Capital)
-### Repeatable Consultancy Offering · Ontology-Centered Architecture & Agent Roles
+# Databricks PE Post-Close Portfolio Accelerator — Design Philosophy & Standards
+### Open Protocols, Human Governance & Key Architectural Decisions (Slate Grey Capital)
 
-> **Core Invariant:** *Models propose, deterministic code validates. LLMs never compute KPIs, totals, or adjusting entries.*
+> **Core Design Philosophy:** *Models propose; deterministic Python `Decimal(18,2)` and governed SQL validate and calculate. LLMs never compute KPIs, financial totals, or adjusting journal entries.*
 
-- **Why Consultancies Sell This:** Eliminates the 30-day post-close QoE spreadsheet fire drill across every PE acquisition by reusing one sanitized ontology & Databricks control plane across Acquisitions #1..N.
-- **Ontology at the Center (`ontology/pe_forensic_ontology.yaml`):** 14 PE entities (`PortfolioCompany`, `ApprovedMapping`, `LineageRecord`, `QualityOfEarningsAdjustment`), 9 forensic rules (`DuplicateExpenseDetection`, `UnbilledRevenueAccrual`, `RevenueRecognitionTieOut`, `PromptInjectionQuarantine`), 6 KPI definitions, and 6 antipattern signals—**zero company evidence**, Unity Ontology safe.
-- **One Databricks App (`slategrey-pe-accelerator`):** Editorial 4-step VP UI (`/`), **Stateless MCP** (`/mcp`, 9 tools), and **4 A2A 1.0.0 Role Servers** (`/a2a/<role>`):
-  1. **Profiler (`/a2a/profiler`)** — Idempotent Bronze load, ontology-tagged triage, pre-LLM quarantine (`OPP-3185`).
-  2. **Schema Mapper (`/a2a/mapper`)** — Proposes CoA buckets, 1:1 customer merges & policies citing `concept_id`s via Unity Gateway; pauses at `TASK_STATE_INPUT_REQUIRED`.
-  3. **Reconciler (`/a2a/reconciler`)** — **Zero LLM calls.** Deterministic `Decimal(18,2)` KPI engine, strict `(invoice_id, period, amount)` tie-out, row-level lineage.
-  4. **Verifier & Reporter (`/a2a/verifier_reporter`)** — Runs 6 control checks; routes repair feedback to Mapper on failure, or drafts the Operating Partner memo from Gold tables only.
+1. **Stateless Streamable HTTP MCP (`2026-07-28`, Zero Sessions):** All 9 tools on `/mcp` disable server-held session state (`X-MCP-Session-Mode: stateless-disabled`) and require explicit `(run_id, mapping_version)` arguments for serverless horizontal scaling and deterministic replay.
+2. **SEP-2640 Read-Only Knowledge & Skill Projection Pattern:** Modeled on the MCP **SEP-2640** read-only projection + human-gated staging→promotion lifecycle: all 35 PE entities, forensic rules, KPIs, and antipatterns live in one sanitized `pe_forensic_ontology.yaml` with **zero company evidence** (Unity Ontology safe).
+3. **A2A `1.0.0` Role Isolation + Explicit Typed State Machine:** 4 isolated role servers (`/a2a/profiler`, `/a2a/mapper`, `/a2a/reconciler` [0 LLM], `/a2a/verifier_reporter`) coordinated by a typed 10-state FSM (proven **0 cell diffs** vs. LangGraph) with a max-2 repair circuit breaker.
+4. **Cryptographic Human Sign-Off Gate (`ApprovedMapping vN`):** Pauses at `TASK_STATE_INPUT_REQUIRED` until a VP locks `SHA-256(data_manifest, mapping, rules, policy)`. Any post-approval edit—even `$0.01` or net-zero offsetting errors—blocks publication and keeps the last approved snapshot intact.
+5. **Pre-LLM Guardrails & Zero-LLM Reconciler:** Deterministic `PromptInjectionQuarantine` screens hostile free text (`OPP-3185`) before any Unity AI Gateway (`system.ai.*`) call; Reconciler executes 100% deterministic math and 1-for-1 `(invoice_id, period, amount)` tie-outs with zero LLM calls.
+6. **Single Databricks App · Dual UX & Tracing:** One deployable app serves the calm 4-step VP QoE UI (`/`), live 19-span MLflow/JSON trace & protocol inspector (`/engineer`), `/mcp`, and `/a2a/*` over Unity Catalog + UC Metric Views.
 
 ---
 
