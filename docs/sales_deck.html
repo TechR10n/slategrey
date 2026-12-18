@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slate Grey Capital · PE Day-1 Portfolio Accelerator — Executive Sales Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+    :root {
+      --bg: #f8f6f1;
+      --sheet: #fdfbf7;
+      --tint: #f1ede5;
+      --ink: #17191c;
+      --muted: #525963;
+      --slate: #1e2d3b;
+      --accent: #b84a1c;
+      --accent-soft: #f7ebe4;
+      --ok: #265943;
+      --rule: #d8d1c5;
+      --rule-strong: #b6aea0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #e9e4da;
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .toolbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 20;
+      background: var(--slate);
+      color: #f8f6f1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 28px;
+      font-size: 13px;
+    }
+    .toolbar button {
+      background: transparent;
+      color: #f8f6f1;
+      border: 1px solid rgba(248,246,241,0.35);
+      padding: 5px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+    .toolbar button:hover { background: rgba(248,246,241,0.12); }
+    .deck {
+      padding: 68px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+    .slide {
+      width: 1280px;
+      height: 720px;
+      background: var(--bg);
+      border: 1px solid var(--rule-strong);
+      border-top: 5px solid var(--slate);
+      padding: 40px 56px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+    .slide:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .kicker {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    h1, h2, h3 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-weight: 500;
+      color: var(--slate);
+      margin: 0;
+    }
+    h1 { font-size: 46px; line-height: 1.12; }
+    h2 { font-size: 30px; line-height: 1.18; padding-bottom: 10px; border-bottom: 1.5px solid var(--slate); margin-bottom: 18px; }
+    h3 { font-size: 20px; margin-bottom: 6px; }
+    .lead {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 76ch;
+      margin: 14px 0 0;
+      line-height: 1.55;
+    }
+    .num { font-variant-numeric: tabular-nums lining-nums; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .stat-band {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 2px solid var(--slate);
+      border-bottom: 1px solid var(--rule-strong);
+      background: var(--sheet);
+      margin-top: 34px;
+    }
+    .stat-cell {
+      padding: 24px 26px;
+    }
+    .stat-cell + .stat-cell {
+      border-left: 1px solid var(--rule);
+    }
+    .stat-num {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 38px;
+      font-weight: 500;
+      color: var(--slate);
+      line-height: 1.1;
+    }
+    .stat-num.accent { color: var(--accent); }
+    .stat-label {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .panel {
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      border-top: 2px solid var(--slate);
+      padding: 18px 20px;
+    }
+    .panel.accent { border-top-color: var(--accent); }
+    .step-num {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 28px;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .callout {
+      background: var(--tint);
+      border-left: 3px solid var(--accent);
+      padding: 12px 18px;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    .callout.slate {
+      border-left-color: var(--slate);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 4px; }
+    th {
+      text-align: left;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      border-bottom: 1.5px solid var(--slate);
+      padding: 8px 10px;
+    }
+    td { padding: 8.5px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    .pill-auto {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ok);
+    }
+    .pill-gate {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    li { margin-bottom: 7px; }
+    .slide-foot {
+      margin-top: 14px;
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    @media print {
+      body { background: var(--bg); }
+      .toolbar { display: none; }
+      .deck { padding: 0; gap: 0; display: block; }
+      .slide {
+        border: none;
+        border-top: 5px solid var(--slate);
+        width: 13.333in;
+        height: 7.5in;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span><strong>PE Day-1 Portfolio Accelerator</strong> · Executive Sales Pitch Deck (6 Slides)</span>
+    <button type="button" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <main class="deck">
+    <!-- SLIDE 1: EXECUTIVE COVER -->
+    <section class="slide">
+      <div style="margin-top: 22px;">
+        <div class="kicker">Databricks PE Practice Accelerator · Executive Overview</div>
+        <h1>Turn Every Post-Close Spreadsheet<br/>Fire Drill Into a Certified Day-1 Baseline</h1>
+        <p class="lead">
+          When a private equity firm acquires a new portfolio company, leadership waits weeks for trustworthy revenue, EBITDA, cash collection, and pipeline numbers. Our Databricks PE Day-1 Accelerator delivers an audit-ready Quality of Earnings baseline in days—with full Controller sign-off and instant drill-down to every source invoice.
+        </p>
+
+        <div class="stat-band">
+          <div class="stat-cell">
+            <div class="stat-num accent num">$535,736</div>
+            <div class="stat-label"><strong>Hidden duplicate expenses caught</strong> on Acquisition #1 (Northbeam Services), lifting TTM EBITDA cleanly to $5.39M.</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-num num">$0.00</div>
+            <div class="stat-label"><strong>Unexplained revenue error</strong> across all 12 months—isolating a $186,400 unbilled accrual for Controller review instead of guessing.</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-num num">100%</div>
+            <div class="stat-label"><strong>Forensic checks reused</strong> with zero rework on Acquisition #2 (Southridge Logistics), cutting onboarding time on every deal after the first.</div>
+          </div>
+        </div>
+
+        <div class="callout slate" style="margin-top: 24px;">
+          <strong>Built for Operating Partners, Controllers &amp; Deal Teams:</strong> Calm executive workflow, zero black-box AI arithmetic, and complete protection against silent data edits after sign-off.
+        </div>
+      </div>
+      <div class="slide-foot"><span>PE Day-1 Portfolio Accelerator · Powered by Databricks</span><span>1 / 6</span></div>
+    </section>
+
+    <!-- SLIDE 2: WHY PE FIRMS NEED THIS -->
+    <section class="slide">
+      <div>
+        <div class="kicker">Slide 02 · The Business Problem</div>
+        <h2>Why Day-1 Portfolio Reporting Breaks Down After Every Acquisition</h2>
+        <p style="color:var(--muted);margin:0 0 18px;max-width:78ch">
+          New portfolio companies rarely arrive with clean data. Without a repeatable system, Operating Partners and analysts repeat the same fragile spreadsheet cleanup on every single deal.
+        </p>
+
+        <div class="grid-3">
+          <div class="panel accent">
+            <h3>1. Hidden Earnings &amp; Cash Distortions</h3>
+            <p style="font-size:13.5px;margin:6px 0 0;color:var(--muted)">
+              Inconsistent date formats hide duplicate vendor bills. Voided invoices inflate sales. Paid bills missing payment dates skew working-capital DSO—making true EBITDA and cash conversion impossible to trust.
+            </p>
+          </div>
+          <div class="panel">
+            <h3>2. Unreconciled Revenue &amp; Risk Blind Spots</h3>
+            <p style="font-size:13.5px;margin:6px 0 0;color:var(--muted)">
+              Accounting ledgers disagree with customer billing due to manual accruals. One major client spelled two ways understates concentration risk. Existing-customer renewals sit inside "new sales" pipeline, inflating coverage.
+            </p>
+          </div>
+          <div class="panel">
+            <h3>3. Zero Repeatability or Audit Trail</h3>
+            <p style="font-size:13.5px;margin:6px 0 0;color:var(--muted)">
+              Manual Excel models break the moment a Controller updates a file. When an Investment Committee or external auditor asks <em>"which invoices make up August EBITDA?"</em>, teams spend days reconstructing formulas.
+            </p>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top: 24px;">
+          <strong>The Cost of Status Quo:</strong> Delayed 100-day value-creation plans, tense Controller escalations over unverified numbers, and repeating the same high-cost consulting effort on Acquisition #2, #3, and #10.
+        </div>
+      </div>
+      <div class="slide-foot"><span>PE Day-1 Portfolio Accelerator · The Day-1 Challenge</span><span>2 / 6</span></div>
+    </section>
+
+    <!-- SLIDE 3: NORTHBEAM PROBLEMS -> HOW OUR SOLUTION RESOLVES THEM -->
+    <section class="slide">
+      <div>
+        <div class="kicker">Slide 03 · Proof on Acquisition #1 (Northbeam Services)</div>
+        <h2>Northbeam's Data Problems — And How Our Accelerator Resolves Them</h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:24%">Northbeam Data Problem</th>
+              <th style="width:17%">Business Impact</th>
+              <th style="width:14%">Handling</th>
+              <th style="width:45%">How What We Built Resolves It (Today &amp; Ongoing)</th>
+            </tr>
+          </thead>
+          <tbody class="num">
+            <tr>
+              <td><strong>5 duplicate expenses</strong> hidden behind mixed date formats (274 non-standard dates)</td>
+              <td>Understated EBITDA by <strong>$535,736</strong></td>
+              <td><span class="pill-auto">Fixed Auto</span></td>
+              <td>Standardizes every date before matching duplicates, removes repeated costs cleanly (lifting EBITDA to <strong>$5.39M</strong>), and retains both entry IDs for audit review.</td>
+            </tr>
+            <tr>
+              <td><strong>2 voided &amp; reissued invoices</strong> mixed into billing history</td>
+              <td>Would overstate sales &amp; AR by <strong>$174,400</strong></td>
+              <td><span class="pill-auto">Fixed Auto</span></td>
+              <td>Automatically excludes void invoices from revenue, DSO, and concentration while linking each void to its replacement invoice.</td>
+            </tr>
+            <tr>
+              <td><strong>August ledger exceeds billing</strong> by $186,400 (manual accrual <code>JE-70443</code>)</td>
+              <td><strong>$186,400</strong> revenue cut-off dispute</td>
+              <td><span class="pill-gate">VP / Controller</span></td>
+              <td>Matches all 35 August invoices 1-for-1 (<strong>$0.00</strong> unexplained gap), isolates the unbilled accrual separately for SOW review, and <strong>never</strong> books an automatic adjustment.</td>
+            </tr>
+            <tr>
+              <td><strong>Customer name drift</strong> (<code>Pinecrest Health</code> vs <code>Partners</code>)</td>
+              <td>Masked <strong>2.98%</strong> concentration risk</td>
+              <td><span class="pill-gate">VP Sign-Off</span></td>
+              <td>Proposes a clean 1-to-1 merge for VP approval, revealing true Top-10 concentration (<strong>52.20%</strong> vs. understated 49.22%) without double-counting revenue.</td>
+            </tr>
+            <tr>
+              <td><strong>5 Q1 renewals</strong> in new-bookings pipeline + <strong>tampered CRM note</strong> ($2.4M)</td>
+              <td>Inflated pipeline from <strong>1.82x → 2.98x</strong></td>
+              <td><span class="pill-gate">Quarantine + Policy</span></td>
+              <td>Automatically quarantines the suspicious $2.4M deal before analysis; lets the VP select <strong>2.30x</strong> (all open) or <strong>1.82x</strong> (net-new only) with both numbers shown side-by-side.</td>
+            </tr>
+            <tr>
+              <td><strong>2 paid invoices</strong> missing payment dates + <strong>32 non-standard GL accounts</strong></td>
+              <td>DSO cut-off uncertainty (<strong>$74,250</strong>)</td>
+              <td><span class="pill-gate">VP Sign-Off</span></td>
+              <td>Maps all 32 accounts into standard PE P&amp;L lines for VP edit/approval and discloses exact Nov DSO under both policies (<strong>57.34</strong> vs. <strong>58.16</strong> days).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-foot"><span>PE Day-1 Portfolio Accelerator · Northbeam Services Case Study ($30.26M TTM Revenue · $5.39M EBITDA)</span><span>3 / 6</span></div>
+    </section>
+
+    <!-- SLIDE 4: HOW IT WORKS (4 SIMPLE STEPS) -->
+    <section class="slide">
+      <div>
+        <div class="kicker">Slide 04 · Executive Experience</div>
+        <h2>Four Calm Steps — Designed for a VP of Operations, Not Engineers</h2>
+        <p style="color:var(--muted);margin:0 0 20px;max-width:78ch">
+          Instead of wrangling spreadsheets or waiting on custom scripts, your leadership team moves through one clean, guided workflow inside Databricks where every decision is visible and locked.
+        </p>
+
+        <div class="grid-4">
+          <div class="panel">
+            <div class="step-num">01</div>
+            <h3>Ingest &amp; Triage</h3>
+            <p style="font-size:13.5px;color:var(--muted);margin:6px 0 0">
+              Plain-English summary of the GL, billing, and CRM files. Routine fixes are separated from judgment calls—and any issue expands to the exact raw rows.
+            </p>
+          </div>
+          <div class="panel accent">
+            <div class="step-num">02</div>
+            <h3>Review &amp; Lock</h3>
+            <p style="font-size:13.5px;color:var(--muted);margin:6px 0 0">
+              Edit account mappings, customer merges, or policies and watch a <strong>Live EBITDA Impact Preview</strong> update to the penny. Final KPIs stay locked until your VP signs off.
+            </p>
+          </div>
+          <div class="panel">
+            <div class="step-num">03</div>
+            <h3>Certified Baseline</h3>
+            <p style="font-size:13.5px;color:var(--muted);margin:6px 0 0">
+              Board-ready 12-month Revenue, Gross Margin, EBITDA, DSO, Top-10, Pipeline, and GL-to-billing bridge. Click any number to see the exact supporting invoices &amp; ledger lines.
+            </p>
+          </div>
+          <div class="panel">
+            <div class="step-num">04</div>
+            <h3>Memo &amp; Replay</h3>
+            <p style="font-size:13.5px;color:var(--muted);margin:6px 0 0">
+              Export a clean Operating Partner memo in one click, then launch the exact same playbook on your next acquisition without starting over.
+            </p>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top: 26px;">
+          <strong>Built-In Safety Net:</strong> If anyone later changes an underlying invoice—even by <strong>$0.01</strong>, or via two offsetting errors that cancel to zero—the system automatically pauses new numbers, flags the issue, and keeps your last approved executive baseline safely intact until re-approved.
+        </div>
+      </div>
+      <div class="slide-foot"><span>PE Day-1 Portfolio Accelerator · Guided VP Workflow</span><span>4 / 6</span></div>
+    </section>
+
+    <!-- SLIDE 5: REPEATABILITY ACROSS THE PORTFOLIO -->
+    <section class="slide">
+      <div>
+        <div class="kicker">Slide 05 · Compounding Portfolio Value</div>
+        <h2>Build Once on Deal #1 — Reuse Across Every Future Acquisition</h2>
+        <div class="grid-2" style="margin-top: 10px;">
+          <div class="panel">
+            <h3>Proven Today: Acquisition #1 → Acquisition #2</h3>
+            <p style="font-size:13.5px;color:var(--muted);margin:6px 0 12px">
+              We ran the exact same accelerator on a second, completely different business—<strong>Southridge Logistics</strong>—with zero rule rewrites:
+            </p>
+            <ul style="font-size:13.5px">
+              <li><strong>Reused Automatically:</strong> All 9 forensic checks and all 6 KPI definitions ran untouched—immediately catching a $94k duplicate expense, a $45k unbilled accrual, a void invoice, and a $1.5M tampered CRM deal.</li>
+              <li><strong>Strictly Isolated per Company:</strong> Southridge's 10 logistics accounts, customer merge, and $2M bookings target paused cleanly for independent VP sign-off.</li>
+              <li><strong>Zero Data Bleed:</strong> Northbeam's certified numbers remained 100% untouched.</li>
+            </ul>
+          </div>
+          <div class="panel accent">
+            <h3>Your Multi-Stage PE Value Path</h3>
+            <ul style="font-size:13.5px;margin-top:8px">
+              <li><strong>Day 1–14 · Quality of Earnings Baseline:</strong> Replace manual post-close spreadsheet triage with certified TTM Revenue, Margin, EBITDA, DSO, Concentration &amp; Pipeline.</li>
+              <li><strong>Day 30–90 · Monthly Close &amp; Cash Visibility:</strong> Connect live ERP, billing, and CRM feeds for repeatable monthly close bridges and working-capital tracking.</li>
+              <li><strong>Portfolio-Wide · One Standard Across the Fund:</strong> Compare every portfolio company on identical KPI definitions—creating instant board packs and clean exit-readiness data rooms.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>PE Day-1 Portfolio Accelerator · Portfolio-Wide Leverage</span><span>5 / 6</span></div>
+    </section>
+
+    <!-- SLIDE 6: WHY WORK WITH US & NEXT STEPS -->
+    <section class="slide">
+      <div>
+        <div class="kicker">Slide 06 · Implementation &amp; Next Steps</div>
+        <h2>Low-Risk 2-Week Pilot — Why Partner With Us to Deploy This</h2>
+        <div class="grid-2" style="margin-top: 8px;">
+          <div class="panel">
+            <h3>2-Week Pilot Engagement</h3>
+            <ul style="font-size:14px">
+              <li><strong>Week 1 · Deploy &amp; Triage:</strong> Deploy the accelerator directly into your Databricks workspace (your data never leaves your environment), ingest your first portfolio company's exports, and review every data quality finding.</li>
+              <li><strong>Week 2 · Certify &amp; Scale:</strong> Walk your VP / Controller through mapping sign-off, deliver the certified KPI baseline + Operating Partner memo, and hand over a repeatable blueprint for Acquisition #2.</li>
+              <li><strong>Predictable Economics:</strong> Built on serverless Databricks—pilot compute costs tens of dollars per month per company, avoiding expensive custom software licenses.</li>
+            </ul>
+          </div>
+          <div class="panel accent">
+            <h3>Why Have Us Lead This Implementation</h3>
+            <ul style="font-size:14px">
+              <li><strong>Already Working, Not Slideware:</strong> Live Databricks app, verified Northbeam &amp; Southridge baselines, and automated audit controls are ready to demo today.</li>
+              <li><strong>Finance-First Discipline:</strong> Built around Controller sign-off, zero black-box AI math, and invoice-level auditability that stands up to IC and external auditors.</li>
+              <li><strong>Fastest Path to a Sellable Practice Asset:</strong> We package, tailor, and deploy this with your team so you can roll it out repeatedly across PE clients.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout slate" style="margin-top: 22px;">
+          <strong>Explore Live or Dive Deeper:</strong> Try the app in 30 seconds locally or deploy in 2 commands on Databricks via
+          <a href="https://github.com/TechR10n/slategrey" style="color:var(--slate);font-weight:600;text-decoration:underline">github.com/TechR10n/slategrey</a> ·
+          Full Technical Architecture &amp; Databricks Specs:
+          <a href="https://github.com/TechR10n/slategrey/blob/main/docs/deck.pdf" style="color:var(--slate);font-weight:600;text-decoration:underline">docs/deck.pdf</a>
+        </div>
+      </div>
+      <div class="slide-foot"><span>PE Day-1 Portfolio Accelerator · Let's Schedule a 20-Minute Walkthrough</span><span>6 / 6</span></div>
+    </section>
+  </main>
+</body>
+</html>
