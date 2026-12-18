@@ -1,14 +1,35 @@
 # Slate Grey Capital — PE Day-1 Portfolio Accelerator
 
-Clean, ontology-grounded **Day-1 Quality of Earnings (QoE) & KPI Baseline Accelerator** built for **Slate Grey Capital** on **Databricks Free Edition**, covering Acquisition #1 (**Northbeam Services**) and Acquisition #2 (**Southridge Logistics**) inside **one** unified Databricks App serving an editorial 4-step VP web UI (`/`), Stateless MCP (`/mcp`), and A2A 1.0.0 role servers (`/a2a/<role>`).
+### What This Project Is (In Plain English)
 
-> **Core Invariant:** *Models propose, deterministic code validates. LLMs never compute KPIs, totals, or adjusting journal entries.*
+When a private equity firm acquires a new portfolio company, leadership usually waits weeks to get trustworthy financial numbers. Raw exports from accounting, billing, and sales systems arrive with inconsistent account names, duplicate expenses hidden behind mixed date formats, disputed revenue accruals, customer names spelled two ways, and existing renewals mixed into "new sales" pipeline.
+
+**Slate Grey Capital — PE Day-1 Portfolio Accelerator** replaces that 30-day spreadsheet fire drill with a calm, 4-step web application built on Databricks:
+
+1. **Ingest & Triage:** Automatically flags routine data cleanup ("Fixed Automatically") separately from judgment calls ("Needs Your Decision")—showing the exact raw rows behind every issue.
+2. **Review & Lock (Human Sign-Off):** Lets a VP of Operations or Controller edit account groupings, customer merges, and accounting policies while previewing the exact dollar impact on EBITDA before locking approval. Nothing publishes until a human signs off.
+3. **Certified KPI Baseline & Audit Trail:** Delivers board-ready Revenue, Gross Margin, EBITDA, DSO, Top-10 Customer Concentration, Pipeline Coverage, and a GL-to-billing bridge—where clicking any number opens the exact invoices and journal entries behind it.
+4. **Operating Partner Memo & Repeatability:** Exports a clean executive memo and replays the exact same rules on **Acquisition #2 (Southridge Logistics)** without rewriting code or mixing data between companies.
+
+> **Core Rule:** *AI helps propose groupings and draft explanations; deterministic accounting code verifies and calculates every dollar to the penny. AI never computes KPIs, totals, or adjusting journal entries.*
 
 ---
 
-## Try It Now (Pitch Decks · Local 30-Second Backup · Live Databricks Deploy)
+### Choose Your Depth (Start High-Level, Go Deeper As Needed)
 
-- **Executive Sales Pitch Deck (PDF, 6 Slides — Non-Technical Audience & Northbeam Problem→Resolution Map):** [docs/sales_deck.pdf](docs/sales_deck.pdf) *(inline-viewable on GitHub; also [docs/sales_deck.md](docs/sales_deck.md) & [docs/sales_deck.html](docs/sales_deck.html))*
+| Audience / Goal | Start Here |
+|---|---|
+| **Business & PE Leadership** *(5-min overview, zero jargon)* | **[Executive Sales Pitch Deck (PDF, 6 Slides)](docs/sales_deck.pdf)** · [Verified Northbeam Results](#verified-golden-figures-northbeam-services-dec-2025--nov-2026) |
+| **See It Running Yourself** *(30 seconds locally or 2 commands on Databricks)* | [Try It Now](#try-it-now-30-seconds-locally--2-commands-on-databricks) · [60-Second Executive Demo Script](#60-second-executive-demo-script) |
+| **Inspect the Actual Outputs** *(Northbeam #1 & Southridge #2)* | [Committed Deliverables & Key Outputs](#committed-deliverables--key-outputs) · [Acquisition #2 Reuse Analysis](docs/reuse.md) |
+| **Engineering & Architecture Review** *(ontology, protocols, controls, tests)* | **[Engineering Architecture Deck (PDF, 8 Slides)](docs/engineering_deck.pdf)** · [Architecture (Ontology at the Center)](#architecture-ontology-at-the-center) · [How to Run Tests](#how-to-run-tests) |
+| **Databricks Platform Deep-Dive** *(Unity Catalog, AI Gateway, MLflow tracing, UI navigation)* | [Databricks Technical Specifications & Navigation Guide](#databricks-technical-specifications--navigation-guide) · [Enterprise Scale Path](#enterprise-scale-path-beyond-free-edition) |
+
+---
+
+## Try It Now (30 Seconds Locally · 2 Commands on Databricks)
+
+- **Executive Sales Pitch Deck (PDF, 6 Slides — Non-Technical Overview & Northbeam Problem→Resolution Map):** [docs/sales_deck.pdf](docs/sales_deck.pdf) *(inline-viewable on GitHub; also [docs/sales_deck.md](docs/sales_deck.md) & [docs/sales_deck.html](docs/sales_deck.html))*
 - **Engineering Architecture & Databricks Specs Deck (PDF, 8 Slides):** [docs/engineering_deck.pdf](docs/engineering_deck.pdf) *(also [docs/engineering_deck.md](docs/engineering_deck.md) & [docs/engineering_deck.html](docs/engineering_deck.html))*
 
 ### Option A — Run Locally on Your Machine in 30 Seconds (Zero Databricks Setup Required)
