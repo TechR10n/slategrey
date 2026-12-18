@@ -11,7 +11,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
-SKIP_DIRS = {".git", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", "dist", "build"}
+SKIP_DIRS = {".git", ".venv", ".databricks", "__pycache__", ".pytest_cache", ".ruff_cache", "dist", "build"}
+SKIP_FILES = {"test_repo_hygiene.py", ".env", ".databrickscfg"}
 
 FORBIDDEN_PATTERNS = (
     re.compile(r"tail[0-9a-f]+\.ts\.net", re.IGNORECASE),
@@ -37,8 +38,8 @@ def test_no_forbidden_homelab_or_secret_references_in_repo() -> None:
             continue
         if any(part in SKIP_DIRS for part in path.parts):
             continue
-        # Do not scan this test file itself (it contains the regex literals)
-        if path.name == "test_repo_hygiene.py":
+        # Do not scan this test file itself or gitignored local env/config files
+        if path.name in SKIP_FILES:
             continue
         try:
             text = path.read_text(encoding="utf-8")
