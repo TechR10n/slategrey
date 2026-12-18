@@ -6,6 +6,31 @@ Clean, ontology-grounded **Day-1 Quality of Earnings (QoE) & KPI Baseline Accele
 
 ---
 
+## Try It Now (Pitch Deck · Local 30-Second Backup · Live Databricks Deploy)
+
+- **Executive Pitch & Architecture Deck (PDF):** [docs/deck.pdf](docs/deck.pdf) *(inline-viewable on GitHub; also available as [docs/deck.md](docs/deck.md) & [docs/deck.html](docs/deck.html))*
+
+### Option A — Run Locally on Your Machine in 30 Seconds (Zero Databricks Setup Required)
+
+```bash
+git clone https://github.com/TechR10n/slategrey.git
+cd slategrey
+uv sync --extra dev
+uv run slategrey serve --host 127.0.0.1 --port 8000
+# Open http://127.0.0.1:8000 in your browser
+```
+
+### Option B — Deploy Live to Your Own Databricks Workspace (2 Commands)
+
+*(Databricks Apps enforce workspace OAuth and cannot be exposed anonymously; deploying to your own Databricks Free Edition or enterprise workspace takes ~60 seconds.)*
+
+```bash
+databricks auth login --host "https://<your-workspace>.cloud.databricks.com"
+databricks bundle deploy -t free && databricks bundle run slategrey_app -t free
+```
+
+---
+
 ## Committed Deliverables & Key Outputs
 
 | Deliverable | Acquisition #1 · Northbeam Services | Acquisition #2 · Southridge Logistics |
@@ -22,7 +47,7 @@ Clean, ontology-grounded **Day-1 Quality of Earnings (QoE) & KPI Baseline Accele
 - **Sanitized PE & Forensic Ontology:** [ontology/pe_forensic_ontology.yaml](ontology/pe_forensic_ontology.yaml)
 - **Acquisition #2 Reuse Analysis:** [docs/reuse.md](docs/reuse.md)
 - **Databricks Free Edition Capability Probe:** [docs/free_edition_probe.md](docs/free_edition_probe.md)
-- **Executive Presentation Deck (7 Slides):** [docs/deck.md](docs/deck.md) (Marp Markdown) · [docs/deck.html](docs/deck.html) (standalone editorial HTML deck)
+- **Executive Presentation Deck (7 Slides):** [docs/deck.pdf](docs/deck.pdf) (PDF) · [docs/deck.md](docs/deck.md) (Marp Markdown) · [docs/deck.html](docs/deck.html) (standalone editorial HTML deck)
 - **Prompt Evolution & Runtime Prompts:** [prompts/build/](prompts/build/) (incl. [v1 → v2 Mapper Evolution](prompts/build/mapper_prompt_v1_vs_v2.md)) · [prompts/runtime/](prompts/runtime/)
 
 ---

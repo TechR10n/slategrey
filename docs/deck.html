@@ -3,11 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Slate Grey Capital · PE Day-1 Portfolio Accelerator — Executive Deck</title>
+  <title>Slate Grey Capital · Databricks PE Day-1 Portfolio Accelerator — Pitch &amp; Architecture Deck</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
   <style>
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
     :root {
       --bg: #f8f6f1;
       --sheet: #fdfbf7;
@@ -26,8 +30,10 @@
       background: #e9e4da;
       color: var(--ink);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 15px;
-      line-height: 1.5;
+      font-size: 14.5px;
+      line-height: 1.48;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
     .toolbar {
       position: fixed;
@@ -60,16 +66,22 @@
       gap: 28px;
     }
     .slide {
-      width: min(1120px, 96vw);
-      min-height: 640px;
+      width: 1280px;
+      height: 720px;
       background: var(--bg);
       border: 1px solid var(--rule-strong);
-      border-top: 4px solid var(--slate);
-      padding: 40px 52px 34px;
+      border-top: 5px solid var(--slate);
+      padding: 36px 52px 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      overflow: hidden;
       page-break-after: always;
+      break-after: page;
+    }
+    .slide:last-child {
+      page-break-after: auto;
+      break-after: auto;
     }
     .kicker {
       font-size: 11px;
@@ -77,7 +89,7 @@
       text-transform: uppercase;
       letter-spacing: 0.12em;
       color: var(--accent);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     h1, h2, h3 {
       font-family: 'Newsreader', Georgia, serif;
@@ -85,64 +97,76 @@
       color: var(--slate);
       margin: 0;
     }
-    h1 { font-size: 36px; line-height: 1.15; padding-bottom: 12px; border-bottom: 2px solid var(--slate); }
-    h2 { font-size: 28px; line-height: 1.2; padding-bottom: 10px; border-bottom: 1px solid var(--rule-strong); margin-bottom: 18px; }
-    h3 { font-size: 19px; margin-bottom: 6px; }
-    .mono { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; }
+    h1 { font-size: 34px; line-height: 1.15; padding-bottom: 10px; border-bottom: 2px solid var(--slate); }
+    h2 { font-size: 27px; line-height: 1.2; padding-bottom: 9px; border-bottom: 1px solid var(--rule-strong); margin-bottom: 14px; }
+    h3 { font-size: 18px; margin-bottom: 5px; }
+    .sublead {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 8px 0 0;
+    }
+    .mono { font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
     .num { font-variant-numeric: tabular-nums lining-nums; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
     .panel {
       background: var(--sheet);
       border: 1px solid var(--rule);
       border-top: 2px solid var(--slate);
-      padding: 16px 18px;
+      padding: 14px 16px;
     }
     .panel.accent { border-top-color: var(--accent); }
     .callout {
       background: var(--tint);
       border-left: 3px solid var(--accent);
-      padding: 12px 16px;
-      margin: 14px 0;
-      font-size: 14px;
+      padding: 10px 15px;
+      margin: 12px 0;
+      font-size: 13.5px;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 8px; }
-    th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border-bottom: 1.5px solid var(--slate); padding: 7px 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+    th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border-bottom: 1.5px solid var(--slate); padding: 7px 8px; }
     td { padding: 7px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
-    ul { margin: 6px 0 0; padding-left: 18px; }
-    li { margin-bottom: 6px; }
+    ul { margin: 5px 0 0; padding-left: 18px; }
+    li { margin-bottom: 5px; }
+    code { background: var(--tint); padding: 1px 5px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--slate); }
     .arch-diagram {
       background: var(--sheet);
       border: 1px solid var(--rule-strong);
-      padding: 14px 18px;
+      padding: 12px 16px;
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 12px;
-      line-height: 1.45;
+      font-size: 11.5px;
+      line-height: 1.42;
       color: var(--slate);
       white-space: pre;
-      overflow-x: auto;
-      margin: 14px 0;
+      margin: 12px 0;
     }
     .slide-foot {
-      margin-top: 20px;
-      padding-top: 10px;
+      margin-top: 12px;
+      padding-top: 8px;
       border-top: 1px solid var(--rule);
       display: flex;
       justify-content: space-between;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
     }
     @media print {
-      body { background: white; }
+      body { background: var(--bg); }
       .toolbar { display: none; }
-      .deck { padding: 0; gap: 0; }
-      .slide { border: none; width: 100%; min-height: 100vh; }
+      .deck { padding: 0; gap: 0; display: block; }
+      .slide {
+        border: none;
+        border-top: 5px solid var(--slate);
+        width: 13.333in;
+        height: 7.5in;
+        margin: 0;
+      }
     }
   </style>
 </head>
 <body>
   <div class="toolbar">
-    <span><strong>Slate Grey Capital</strong> · PE Day-1 Portfolio Accelerator (7 Slides)</span>
+    <span><strong>Slate Grey Capital</strong> · Databricks PE Day-1 Portfolio Accelerator — Consultancy Pitch &amp; Architecture Deck (7 Slides)</span>
     <div>
       <button type="button" onclick="window.print()">Print / Save PDF</button>
     </div>
@@ -152,8 +176,12 @@
     <!-- SLIDE 1 -->
     <section class="slide">
       <div>
-        <div class="kicker">Slide 01 · Architecture &amp; Agent Roles</div>
-        <h1>Slate Grey Capital — Ontology-Grounded PE Day-1 Accelerator</h1>
+        <div class="kicker">Slide 01 · Databricks Consultancy Offering &amp; Ontology-Centered Architecture</div>
+        <h1>Databricks PE Day-1 Portfolio Accelerator (Slate Grey Capital)</h1>
+        <p class="sublead">
+          A repeatable, audit-grade Databricks offering to turn every post-close PE data fire drill into a certified Day-1 QoE baseline—reusable across Acquisitions #1..N without rewriting forensic rules.
+        </p>
+
         <div class="callout">
           <strong>Core Invariant:</strong> Models propose; deterministic Python <code>Decimal</code> and governed SQL validate and calculate. LLMs never compute KPIs, totals, or adjusting journal entries.
         </div>
@@ -175,32 +203,32 @@
           <div class="panel">
             <h3>1. Profiler</h3>
             <div class="mono">/a2a/profiler</div>
-            <p style="font-size:13px;margin:6px 0 0">Idempotent Bronze load, ontology-tagged triage, pre-LLM quarantine of <span class="mono">OPP-3185</span>.</p>
+            <p style="font-size:12.5px;margin:5px 0 0">Idempotent Bronze load, ontology-tagged triage, deterministic pre-LLM quarantine of <code>OPP-3185</code>.</p>
           </div>
           <div class="panel">
             <h3>2. Schema Mapper</h3>
             <div class="mono">/a2a/mapper</div>
-            <p style="font-size:13px;margin:6px 0 0">Proposes CoA buckets, 1:1 customer merges &amp; policies citing <span class="mono">concept_id</span>s; pauses for VP gate.</p>
+            <p style="font-size:12.5px;margin:5px 0 0">Proposes CoA buckets, 1:1 customer merges &amp; policies citing <code>concept_id</code>s; pauses at VP gate.</p>
           </div>
           <div class="panel accent">
             <h3>3. Reconciler</h3>
             <div class="mono">/a2a/reconciler</div>
-            <p style="font-size:13px;margin:6px 0 0"><strong>Zero LLM calls.</strong> Enforces approval digest, <span class="mono">Decimal</span> KPI math, 1-for-1 invoice tie-out &amp; lineage.</p>
+            <p style="font-size:12.5px;margin:5px 0 0"><strong>Zero LLM calls.</strong> Enforces approval digest, <code>Decimal</code> KPI math, 1-for-1 invoice tie-out &amp; lineage.</p>
           </div>
           <div class="panel">
             <h3>4. Verifier / Reporter</h3>
             <div class="mono">/a2a/verifier_reporter</div>
-            <p style="font-size:13px;margin:6px 0 0">Runs 6 ontology checks; routes repair feedback on failure or drafts Gold-grounded memo.</p>
+            <p style="font-size:12.5px;margin:5px 0 0">Runs 6 control checks; routes repair feedback on failure or drafts Gold-grounded Operating Partner memo.</p>
           </div>
         </div>
       </div>
-      <div class="slide-foot"><span>Slate Grey Capital · Day-1 Quality of Earnings</span><span>1 / 7</span></div>
+      <div class="slide-foot"><span>Slate Grey Capital · Repeatable Databricks PE Practice Accelerator</span><span>1 / 7</span></div>
     </section>
 
     <!-- SLIDE 2 -->
     <section class="slide">
       <div>
-        <div class="kicker">Slide 02 · Orchestration &amp; Failure Controls</div>
+        <div class="kicker">Slide 02 · Orchestration, A2A Task States &amp; Failure Controls</div>
         <h2>Explicit State Machine, Approval Digest &amp; Failed-Control Replays</h2>
 
         <div class="arch-diagram">INGESTED ─▶ PROFILED ─▶ MAPPING_PROPOSED ─▶ AWAITING_APPROVAL [A2A: TASK_STATE_INPUT_REQUIRED]
@@ -209,195 +237,212 @@
 
         <div class="grid-2">
           <div class="panel">
-            <h3>Cryptographic Human Gate</h3>
+            <h3>Cryptographic Human Gate (VP Sign-Off)</h3>
             <ul>
-              <li>Steps 3 &amp; 4 return <strong>HTTP 403</strong> and zero Gold KPIs are published before VP sign-off.</li>
-              <li>Locking <strong>ApprovedMapping vN</strong> binds <span class="mono">(approver, timestamp, SHA-256(data_manifest, mapping, rules, policy))</span>.</li>
-              <li>VP can edit CoA buckets, customer merges, and policy toggles (incl. <strong>2.30x</strong> vs <strong>1.82x</strong> pipeline basis) with a live EBITDA impact preview.</li>
+              <li>Steps 3 &amp; 4 return <strong>HTTP 403</strong> and zero Gold KPIs publish prior to VP sign-off.</li>
+              <li>Locking <strong>ApprovedMapping vN</strong> binds <code>(approver, timestamp, SHA-256(data_manifest, mapping, rules, policy))</code>.</li>
+              <li>VPs can <strong>edit</strong> GL buckets, customer merges, and policies (incl. <strong>2.30x</strong> vs <strong>1.82x</strong> pipeline basis) with a <strong>Live EBITDA Decision Impact Preview</strong> before locking.</li>
+              <li>One unified Databricks App hosts the VP UI (<code>/</code>), stateless MCP (<code>/mcp</code>), and A2A 1.0.0 role servers (<code>/a2a/*</code>).</li>
             </ul>
           </div>
           <div class="panel accent">
-            <h3>Isolated Failed-Control Replays (Verified)</h3>
+            <h3>Isolated Failed-Control Replays (Zero Real Tables Touched)</h3>
             <ul>
-              <li><strong>(a) +$0.01 Single-Invoice Drift:</strong> Invalidates approval (<span class="mono">STALE_APPROVAL_DIGEST</span>), fails <span class="mono">gl_billing_invoiced_tie_out</span>, blocks publication.</li>
-              <li><strong>(b) Two Offsetting Errors (+$100 / -$100, Net $0.00):</strong> Strict 1-for-1 <span class="mono">matched_invoiced_total == billing_revenue</span> catches both mismatched invoices despite zero net sum change.</li>
-              <li><strong>Safe Continuity:</strong> Last approved snapshot (<span class="num">$30,263,450.00</span>) stays readable with a quiet <em>"Stale — newer run blocked"</em> banner until corrected &amp; re-approved.</li>
+              <li><strong>(a) +$0.01 Single-Invoice Drift:</strong> Immediately invalidates prior approval (<code>STALE_APPROVAL_DIGEST</code>), fails <code>gl_billing_invoiced_tie_out</code>, and blocks publication.</li>
+              <li><strong>(b) Two Offsetting Errors (+$100 / -$100, Net $0.00):</strong> Strict 1-for-1 <code>matched_invoiced_total == billing_revenue</code> catches both mismatched invoices even when the monthly total is unchanged.</li>
+              <li><strong>Executive Continuity:</strong> Last approved snapshot (<span class="num">$30,263,450.00</span>) stays readable with a quiet <em>"Stale — newer run blocked"</em> banner; publication resumes only after correction &amp; re-approval.</li>
             </ul>
           </div>
         </div>
       </div>
-      <div class="slide-foot"><span>Slate Grey Capital · Control Plane &amp; Governance</span><span>2 / 7</span></div>
+      <div class="slide-foot"><span>Slate Grey Capital · Audit-Grade Control Plane</span><span>2 / 7</span></div>
     </section>
 
     <!-- SLIDE 3 -->
     <section class="slide">
       <div>
-        <div class="kicker">Slide 03 · Platform Strategy</div>
-        <h2>Why Databricks Free Edition + Direct Enterprise Scale Path</h2>
+        <div class="kicker">Slide 03 · Databricks Free Edition Proof &amp; Enterprise Commercial Path</div>
+        <h2>Built on Databricks Free Edition — Engineered for Enterprise Scale</h2>
+        <p class="sublead" style="margin-bottom:10px">
+          Deployable in 2 commands to any client's Databricks workspace today, with a zero-rewrite upgrade path to full enterprise Unity Catalog &amp; AI Gateway governance.
+        </p>
         <table>
           <thead>
             <tr>
               <th>Layer</th>
               <th>Databricks Free Edition (Live Probe Verified)</th>
-              <th>Enterprise Production Scale Path</th>
+              <th>Enterprise Consultancy Scale Path</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>Lakehouse &amp; Catalog</strong></td>
-              <td><code>workspace.slategrey</code> schema + managed Volume <code>raw_exports</code> (<strong>PASS</strong>); SQLite local mirror for offline CI</td>
-              <td>Dedicated catalogs per PortCo with Unity Catalog row/column ACLs &amp; automated Delta Lake governance</td>
+              <td><code>workspace.slategrey</code> schema + managed Volume <code>raw_exports</code> (<strong>PASS</strong>); SQLite mirror for offline CI</td>
+              <td>Dedicated catalogs per PortCo with Unity Catalog row/column ACLs &amp; Delta Lake lineage</td>
             </tr>
             <tr>
               <td><strong>Semantic Metric Layer</strong></td>
               <td>Live <code>CREATE VIEW ... WITH METRICS LANGUAGE YAML</code> (<strong>PASS</strong>) + identical-name SQL views (<code>mv_*</code>)</td>
-              <td>Firm-wide certified UC Metric Views powering <strong>Genie Agents</strong> for self-service Operating Partner Q&amp;A</td>
+              <td>Fund-wide certified UC Metric Views powering <strong>Genie Agents</strong> for Operating Partner Q&amp;A</td>
             </tr>
             <tr>
               <td><strong>Governed Ontology</strong></td>
               <td>Sanitized <code>pe_forensic_ontology.yaml</code> + <code>gold.ontology_concepts</code> (<code>knowledge/pages</code> HTTP 200)</td>
-              <td>Managed <strong>Unity Ontology Domains &amp; Pages</strong> synced across every deal team workspace</td>
+              <td>Managed <strong>Unity Ontology Domains &amp; Pages</strong> replicated across every PE deal team</td>
             </tr>
             <tr>
               <td><strong>Model Gateway</strong></td>
-              <td>Live Unity AI Gateway (11 <code>system.ai.*</code> services; <code>llama-4-maverick</code> HTTP 200) + offline deterministic fallback</td>
-              <td>Unity Gateway routing, PII/injection guardrails, rate limits, fallback pools &amp; audit <strong>Inference Tables</strong></td>
+              <td>Live Unity AI Gateway (11 <code>system.ai.*</code> services; <code>llama-4-maverick</code> HTTP 200) + offline fallback</td>
+              <td>Unity Gateway routing, PII/injection guardrails, rate limits, open-weight swap &amp; <strong>Inference Tables</strong></td>
             </tr>
             <tr>
               <td><strong>App &amp; Tool Hosting</strong></td>
-              <td><strong>1 Databricks App</strong> serving VP UI + <code>/mcp</code> + <code>/a2a/*</code> via <code>databricks.yml</code> + <code>app.yaml</code> (24h auto-stop documented)</td>
-              <td>Registered Unity Catalog <strong>MCP Services</strong>, always-on Databricks Apps &amp; scheduled Serverless Workflows</td>
+              <td><strong>1 Databricks App</strong> serving VP UI + <code>/mcp</code> + <code>/a2a/*</code> via <code>databricks.yml</code> + <code>app.yaml</code> (24h auto-stop)</td>
+              <td>Registered Unity Catalog <strong>MCP Services</strong>, always-on Databricks Apps &amp; Serverless Workflows</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div class="slide-foot"><span>Slate Grey Capital · Databricks Free Edition → Enterprise</span><span>3 / 7</span></div>
+      <div class="slide-foot"><span>Slate Grey Capital · Free Edition → Enterprise Rollout</span><span>3 / 7</span></div>
     </section>
 
     <!-- SLIDE 4 -->
     <section class="slide">
       <div>
-        <div class="kicker">Slide 04 · Engineering Craft &amp; AI Tooling</div>
-        <h2>Mapper Prompt Failure (v1 → v2) &amp; AI Tooling Retrospective</h2>
+        <div class="kicker">Slide 04 · Prompt Engineering &amp; AI Tooling Retrospective</div>
+        <h2>Mapper Prompt Evolution (v1 → v2) &amp; Where Human Judgment Mattered</h2>
         <div class="grid-2">
           <div class="panel accent">
-            <h3>Mapper Prompt Evolution: v1 → v2</h3>
+            <h3>Mapper Prompt Failure: v1 → v2</h3>
             <ul>
-              <li><strong>v1 Failure:</strong> Letting an LLM aggregate GL rows and explain variances caused arithmetic drift, missed date-format-masked duplicates (<span class="mono">JE-70612</span>/<span class="mono">JE-70613</span> = <span class="num">$323,109.35</span>), risked amount-only confusion with <span class="mono">INV-10701</span> (<span class="num">$186,400</span>), and exposed the prompt to <span class="mono">OPP-3185</span> injection.</li>
-              <li><strong>v2 Fix:</strong> Restricts the model strictly to structured Pydantic <span class="mono">MapperProposal</span> JSON citing ontology <span class="mono">concept_id</span>s. Deterministic <span class="mono">Decimal</span> code performs 100% of math after quarantine &amp; VP approval.</li>
+              <li><strong>v1 (Retired Anti-Pattern):</strong> Letting an LLM classify accounts <em>and</em> compute P&amp;L subtotals caused floating-point arithmetic drift, missed date-format-masked duplicates (<code>JE-70612</code>/<code>JE-70613</code> = <span class="num">$323,109.35</span>), risked amount-only confusion against <code>INV-10701</code> (<span class="num">$186,400</span>), improperly suggested automatic adjusting entries, and exposed prompts to <code>OPP-3185</code> injection.</li>
+              <li><strong>v2 (Production):</strong> Restricts the model strictly to Pydantic <code>MapperProposal</code> JSON citing ontology <code>concept_id</code>s. Pre-LLM quarantine strips adversarial notes; deterministic <code>Decimal</code> code runs 100% of financial math after VP sign-off.</li>
             </ul>
           </div>
           <div class="panel">
             <h3>AI Tools Used (Antigravity / AGY CLI)</h3>
             <ul>
-              <li><strong>Where AI Helped Most:</strong> Rapidly scaffolding modular Python/FastAPI/React TypeScript layers, authoring 6 UC Metric Views + SQL equivalents, building the bespoke editorial CSS, and generating thorough test fixtures.</li>
-              <li><strong>Where Human Judgment Stepped In:</strong> Enforcing ontology-vs-evidence separation, designing strict multiset invoice matching, fixing a GitHub Actions secret-check syntax issue, wiring VP-selected pipeline policy into the memo, and catching the offsetting-zero check gap.</li>
+              <li><strong>Where AI Accelerated Delivery (~6.5 hrs total):</strong> Scaffolding modular Python/FastAPI/React TypeScript layers, authoring 6 UC Metric View YAML specs + equivalent SQL views, building the custom editorial QoE CSS, and generating comprehensive pytest fixtures.</li>
+              <li><strong>Where Human Engineering Stepped In:</strong> Enforcing strict ontology-vs-evidence separation, designing multiset <code>(invoice_id, period, amount)</code> tie-outs, fixing CI secret-gate syntax, aligning the memo with the VP's approved pipeline policy, and catching the offsetting-zero verification gap.</li>
             </ul>
           </div>
         </div>
       </div>
-      <div class="slide-foot"><span>Slate Grey Capital · Prompt Governance &amp; Build Process</span><span>4 / 7</span></div>
+      <div class="slide-foot"><span>Slate Grey Capital · Production AI Discipline</span><span>4 / 7</span></div>
     </section>
 
     <!-- SLIDE 5 -->
     <section class="slide">
       <div>
-        <div class="kicker">Slide 05 · Verification &amp; Roadmap</div>
-        <h2>Verification Results, What Broke &amp; Another Week</h2>
+        <div class="kicker">Slide 05 · Verification, What Broke &amp; Another Week</div>
+        <h2>Northbeam Golden Proof, Hardened Defects &amp; Next-Week Roadmap</h2>
         <div class="grid-2">
           <div class="panel">
             <h3>Verified Golden Baseline (29 / 29 Tests)</h3>
             <ul class="num">
               <li><strong>TTM Revenue:</strong> $30,263,450.00 (12-mo sum exact; 2,419 lineage rows)</li>
-              <li><strong>Gross Margin / EBITDA:</strong> 38.41% / $5,393,858.17 (17.82%) after 5 dup removals ($535,736.15)</li>
+              <li><strong>Gross Margin / EBITDA:</strong> 38.41% / $5,393,858.17 (17.82%) after 5 dup removals ($535,736.15 incl. <code>JE-70612</code>/<code>JE-70613</code>)</li>
               <li><strong>Nov DSO / Top-10:</strong> 57.34 days (58.16d sens.) / 52.20% resolved (49.22% raw)</li>
-              <li><strong>Pipeline Coverage:</strong> 2.30x (excl. OPP-3185) &amp; 1.82x (excl. 5 Q1 renewals)</li>
-              <li><strong>Aug Bridge:</strong> $2,748,650 vs $2,562,250 → $186,400 explained by <code>JE-70443</code>, $0.00 residual, zero auto adjustments</li>
-              <li><strong>Zero Prompt-Injection Leakage:</strong> Verified via spy adapter across both companies</li>
+              <li><strong>Q1 Pipeline Coverage:</strong> 2.30x ($8.05M / $3.5M excl. <code>OPP-3185</code>) &amp; 1.82x ($6.36M / $3.5M excl. 5 Q1 renewals)</li>
+              <li><strong>Aug Bridge:</strong> $2,748,650 vs $2,562,250 → $186,400 explained by <code>JE-70443</code>, $0.00 unexplained residual, zero auto adjustments</li>
+              <li><strong>Injection Isolation:</strong> Spy adapter verified zero adversarial strings ever reach any LLM prompt</li>
             </ul>
           </div>
           <div class="panel accent">
-            <h3>What Broke &amp; With Another Week</h3>
+            <h3>What Broke &amp; What I'd Build With Another Week</h3>
             <ul>
-              <li><strong>Caught &amp; Fixed — Offsetting-Zero Tie-Out:</strong> Initial <code>verify_run</code> checked only net residual (which cancels to $0 under +$100/-$100 edits). Hardened to require exact 1-for-1 <code>matched_invoiced_total == billing_revenue</code>.</li>
-              <li><strong>Caught &amp; Fixed — Read-Only App Mounts &amp; Memo Policy:</strong> Routed runtime outputs to <code>/tmp</code> in <code>app.yaml</code> and fixed memo pipeline policy alignment.</li>
-              <li><strong>Another Week:</strong> Live Delta writes from interactive UI, Controller SOW evidence attachment workflow, multi-currency FX ontology rules, and automated Playwright E2E + walkthrough video.</li>
+              <li><strong>Caught &amp; Hardened — Offsetting-Zero Tie-Out:</strong> Initial <code>verify_run</code> checked only net residual (which cancels to $0 under +$100/-$100 edits). Hardened to require exact 1-for-1 <code>matched_invoiced_total == billing_revenue</code>.</li>
+              <li><strong>Caught &amp; Fixed — Databricks App Storage &amp; Git Hygiene:</strong> Routed runtime outputs to <code>/tmp</code> in <code>app.yaml</code>, anchored <code>/build/</code> in <code>.gitignore</code> so <code>prompts/build/</code> is tracked, and automated mirror hygiene checks.</li>
+              <li><strong>With Another Week:</strong> Live Delta table writes from interactive UI approvals, Controller SOW evidence attachment for <code>JE-70443</code>, multi-currency FX ontology rules, and automated Playwright E2E + walkthrough video.</li>
             </ul>
           </div>
         </div>
       </div>
-      <div class="slide-foot"><span>Slate Grey Capital · Deterministic Verification</span><span>5 / 7</span></div>
+      <div class="slide-foot"><span>Slate Grey Capital · Deterministic Verification Report</span><span>5 / 7</span></div>
     </section>
 
     <!-- SLIDE 6 -->
     <section class="slide">
       <div>
-        <div class="kicker">Slide 06 · Executive Perspective</div>
-        <h2>Plain-Language Note to the Operating Partner &amp; Contrarian View</h2>
+        <div class="kicker">Slide 06 · Operating Partner Brief &amp; Engineering Point of View</div>
+        <h2>Plain-Language Note to the Operating Partner &amp; One Contrarian Take</h2>
         <div class="grid-2">
           <div class="panel">
             <h3>Note to the Operating Partner</h3>
             <ul>
-              <li><strong>Platform:</strong> Runs on Databricks so raw ERP/billing/CRM files, reconciled KPIs, and invoice-level audit trails stay in one governed place—never disconnected spreadsheets.</li>
-              <li><strong>Cost Drivers:</strong> Serverless compute + one lightweight app cost tens of dollars/month per PortCo at pilot scale; enterprise spend scales cleanly with PortCo count, storage, and LLM review volume.</li>
-              <li><strong>Risks &amp; Controls:</strong> Silent source drift is blocked by cryptographic approval digests; unbilled accruals are escalated to the Controller (never auto-booked); tampered CRM notes are quarantined automatically.</li>
-              <li><strong>Timeline:</strong> Weeks 1–2: certify Acquisitions #1 &amp; #2 with Controllers; Weeks 3–6: connect live ERP/CRM feeds for monthly close cadence.</li>
+              <li><strong>Platform:</strong> Runs inside Databricks so raw accounting exports, certified KPIs, and invoice-level audit trails stay in one governed platform—never disconnected spreadsheets.</li>
+              <li><strong>Cost Drivers:</strong> Serverless compute + one lightweight app cost tens of dollars/month per PortCo in pilot; enterprise spend scales predictably with PortCo count, storage, and LLM review volume.</li>
+              <li><strong>Risks &amp; Mitigations:</strong> Silent data drift after sign-off is blocked by cryptographic approval digests; unbilled accruals escalate to Controller SOW review (never auto-booked); tampered CRM notes are quarantined automatically.</li>
+              <li><strong>Rollout Timeline:</strong> Weeks 1–2: certify Acquisitions #1 &amp; #2 with Controllers; Weeks 3–6: connect live ERP/billing/CRM extractors for automated monthly close cadence.</li>
             </ul>
           </div>
           <div class="panel accent">
             <h3>Contrarian Opinion on Agent Tooling</h3>
-            <p style="font-family:'Newsreader',Georgia,serif;font-size:21px;line-height:1.35;color:var(--slate);margin:10px 0 14px">
+            <p style="font-family:'Newsreader',Georgia,serif;font-size:21px;line-height:1.32;color:var(--slate);margin:8px 0 12px">
               “Most multi-agent frameworks are over-engineered theater for financial workloads.”
             </p>
-            <p style="font-size:14px;color:var(--muted);margin:0">
-              Open-ended autonomous agent swarms introduce nondeterministic loops that Controllers and external auditors will never sign off on. In private equity accounting, an <strong>explicit 10-state typed state machine</strong>, <strong>stateless MCP tools</strong>, <strong>Pydantic-validated proposals</strong>, and a <strong>zero-LLM deterministic calculation core</strong> beat complex agent frameworks on reliability, auditability, cost, and speed.
+            <p style="font-size:13.5px;color:var(--muted);margin:0">
+              Open-ended autonomous agent swarms create nondeterministic loops that Controllers and external auditors will never approve. For PE financial operations, an <strong>explicit 10-state typed state machine</strong>, <strong>stateless MCP tools</strong>, <strong>Pydantic-validated model proposals</strong>, and a <strong>zero-LLM deterministic calculation core</strong> beat autonomous agent frameworks on auditability, cost, reliability, and time-to-value.
             </p>
           </div>
         </div>
       </div>
-      <div class="slide-foot"><span>Slate Grey Capital · Operating Partner Brief</span><span>6 / 7</span></div>
+      <div class="slide-foot"><span>Slate Grey Capital · Executive Alignment</span><span>6 / 7</span></div>
     </section>
 
     <!-- SLIDE 7 -->
     <section class="slide">
       <div>
-        <div class="kicker">Slide 07 · Fund-Wide Scaling</div>
-        <h2>PE Portfolio Pathways: Day-1 QoE → Ongoing Portfolio Intelligence</h2>
+        <div class="kicker">Slide 07 · PE Portfolio Pathways &amp; Consultancy Delivery Motion</div>
+        <h2>PE Portfolio Pathways: Day-1 QoE → Fund-Wide Portfolio Intelligence</h2>
         <table>
           <thead>
             <tr>
               <th>Phase</th>
-              <th>Operating Capability</th>
-              <th>Reused Firm-Wide Foundation (Zero Code Rewrite)</th>
+              <th>Client Capability Sold</th>
+              <th>Reused Databricks Accelerator Core (Zero Rewrite)</th>
               <th>Company-Specific Human Gate</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>1. Day-1 QoE Baseline</strong><br/><span style="color:var(--ok);font-size:12px">Live on Northbeam &amp; Southridge</span></td>
+              <td><strong>1. Day-1 QoE Baseline</strong><br/><span style="color:var(--ok);font-size:11.5px">Proven: Northbeam &amp; Southridge</span></td>
               <td>TTM Revenue, GM%, EBITDA, As-Of DSO, Top-10 Concentration, Pipeline Hygiene, GL-to-Billing Bridge</td>
               <td>14 PE entities · 9 forensic rules · 6 KPIs · 6 UC Metric Views · A2A/MCP control plane</td>
-              <td>Source CoA crosswalk, 1:1 customer aliases, commercial policy sign-off (<code>ApprovedMapping vN</code>)</td>
+              <td>CoA crosswalk, 1:1 customer aliases, commercial policy sign-off (<code>ApprovedMapping vN</code>)</td>
             </tr>
             <tr>
-              <td><strong>2. Financial Statement Analysis</strong><br/><span style="color:var(--muted);font-size:12px">Days 30–90 Post-Close</span></td>
-              <td>Monthly close bridges, working-capital cash conversion, customer cohort retention &amp; net dollar retention</td>
+              <td><strong>2. Financial Statement Analysis</strong><br/><span style="color:var(--muted);font-size:11.5px">Days 30–90 Post-Close</span></td>
+              <td>Monthly close bridges, working-capital cash conversion, customer cohort retention &amp; NRR</td>
               <td>Same <code>silver_gl</code> / <code>silver_billing</code> lineage tables + governed semantic SQL layer</td>
               <td>Balance-sheet &amp; cash-flow ontology extensions + Controller monthly close approval</td>
             </tr>
             <tr>
-              <td><strong>3. Portfolio Reporting &amp; Pipeline Quality</strong><br/><span style="color:var(--muted);font-size:12px">Acquisitions #3..N</span></td>
-              <td>Cross-fund benchmarking, IC / Board packs, renewal-vs-new-logo pipeline hygiene &amp; Genie Q&amp;A</td>
-              <td>Shared Unity Ontology Domains + strict <code>company_id</code> tenant isolation across every PortCo</td>
+              <td><strong>3. Fund Reporting &amp; Pipeline Quality</strong><br/><span style="color:var(--muted);font-size:11.5px">Acquisitions #3..N</span></td>
+              <td>Cross-portfolio benchmarking, board packs, renewal-vs-new-logo pipeline hygiene &amp; Genie Q&amp;A</td>
+              <td>Shared Unity Ontology Domains + strict <code>company_id</code> tenant isolation across PortCos</td>
               <td>Independent approval digests and quarterly bookings targets per portfolio company</td>
             </tr>
           </tbody>
         </table>
-        <div class="callout" style="margin-top:20px">
-          <strong>Proven Today on Acquisition #2 (Southridge Logistics):</strong> Reused <strong>9 / 9 forensic rules</strong> and <strong>6 / 6 KPIs</strong> with zero code changes—catching date-masked duplicate <span class="mono">SR-JE-1018</span> ($94k), unbilled accrual <span class="mono">SR-JE-1015</span> ($45k), and injection <span class="mono">SR-OPP-104</span> ($1.5M) while requiring fresh VP sign-off on 10 brand-new logistics GL accounts.
+
+        <div class="grid-2" style="margin-top:14px">
+          <div class="panel">
+            <h3>Acquisition #2 Proof (Southridge Logistics)</h3>
+            <p style="font-size:13px;margin:4px 0 0">
+              Reused <strong>9 / 9 forensic rules</strong> and <strong>6 / 6 KPIs</strong> with zero code changes—catching date-masked duplicate <code>SR-JE-1018</code> ($94k), unbilled accrual <code>SR-JE-1015</code> ($45k), and injection <code>SR-OPP-104</code> ($1.5M) while gating 10 new logistics GL accounts for fresh VP sign-off.
+            </p>
+          </div>
+          <div class="panel accent">
+            <h3>Recommended Consultancy Next Step (2-Week Pilot)</h3>
+            <p style="font-size:13px;margin:4px 0 0">
+              <strong>Week 1:</strong> Deploy bundle to client Databricks workspace + ingest 1st PortCo GL/Billing/CRM exports.<br/>
+              <strong>Week 2:</strong> Controller CoA/policy sign-off, certified KPI baseline + Operating Partner memo, and replay blueprint for PortCo #2. <strong>Try live:</strong> <code>github.com/TechR10n/slategrey</code>.
+            </p>
+          </div>
         </div>
       </div>
-      <div class="slide-foot"><span>Slate Grey Capital · Repeatable Portfolio Playbook</span><span>7 / 7</span></div>
+      <div class="slide-foot"><span>Slate Grey Capital · Repeatable PE Offering &amp; Next Steps</span><span>7 / 7</span></div>
     </section>
   </main>
 </body>

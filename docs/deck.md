@@ -7,36 +7,36 @@ color: "#17191c"
 style: |
   section {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    padding: 44px 56px;
-    font-size: 20px;
-    line-height: 1.45;
+    padding: 40px 52px;
+    font-size: 19px;
+    line-height: 1.44;
   }
   h1, h2, h3 {
     font-family: 'Newsreader', Georgia, serif;
     color: #1e2d3b;
     font-weight: 500;
   }
-  h1 { font-size: 40px; border-bottom: 2px solid #1e2d3b; padding-bottom: 10px; }
-  h2 { font-size: 30px; border-bottom: 1px solid #bdb5a7; padding-bottom: 8px; }
+  h1 { font-size: 38px; border-bottom: 2px solid #1e2d3b; padding-bottom: 10px; }
+  h2 { font-size: 29px; border-bottom: 1px solid #bdb5a7; padding-bottom: 8px; }
   strong { color: #1e2d3b; }
-  code { background: #f1ede5; padding: 2px 6px; font-size: 16px; color: #1e2d3b; }
-  table { font-size: 16px; width: 100%; border-collapse: collapse; }
+  code { background: #f1ede5; padding: 2px 6px; font-size: 15px; color: #1e2d3b; }
+  table { font-size: 15.5px; width: 100%; border-collapse: collapse; }
   th { background: #f1ede5; color: #1e2d3b; text-align: left; border-bottom: 2px solid #1e2d3b; }
   td, th { padding: 7px 10px; border-bottom: 1px solid #ddd7cc; }
-  .accent { color: #b84a1c; font-weight: 600; }
 ---
 
-# Slate Grey Capital · Day-1 PE Portfolio Accelerator
-### Ontology-Grounded Architecture & Agent Roles
+# Databricks PE Day-1 Portfolio Accelerator (Slate Grey Capital)
+### Repeatable Consultancy Offering · Ontology-Centered Architecture & Agent Roles
 
 > **Core Invariant:** *Models propose, deterministic code validates. LLMs never compute KPIs, totals, or adjusting entries.*
 
-- **Ontology at the Center (`ontology/pe_forensic_ontology.yaml`):** 14 PE entities (`PortfolioCompany`, `ApprovedMapping`, `LineageRecord`, `QualityOfEarningsAdjustment`), 9 forensic rules (`DuplicateExpenseDetection`, `UnbilledRevenueAccrual`, `RevenueRecognitionTieOut`, `PromptInjectionQuarantine`), 6 KPI definitions, and 6 antipattern signals—**sanitized of company evidence** so it replicates safely into Unity Ontology.
-- **One Databricks App (`slategrey-pe-accelerator`):** Serves the editorial 4-step VP UI (`/`), **Stateless MCP** (`/mcp`, 9 tools, zero server sessions), and **4 A2A 1.0.0 Role Servers** (`/a2a/<role>`):
-  1. **Profiler (`/a2a/profiler`)** — Idempotent Bronze load, forensic tagging, deterministic pre-LLM prompt-injection quarantine (`OPP-3185`).
-  2. **Schema Mapper (`/a2a/mapper`)** — Proposes CoA buckets, 1:1 customer merges, and policy choices citing `concept_id`s via Unity Gateway; pauses at `TASK_STATE_INPUT_REQUIRED`.
+- **Why Consultancies Sell This:** Eliminates the 30-day post-close QoE spreadsheet fire drill across every PE acquisition by reusing one sanitized ontology & Databricks control plane across Acquisitions #1..N.
+- **Ontology at the Center (`ontology/pe_forensic_ontology.yaml`):** 14 PE entities (`PortfolioCompany`, `ApprovedMapping`, `LineageRecord`, `QualityOfEarningsAdjustment`), 9 forensic rules (`DuplicateExpenseDetection`, `UnbilledRevenueAccrual`, `RevenueRecognitionTieOut`, `PromptInjectionQuarantine`), 6 KPI definitions, and 6 antipattern signals—**zero company evidence**, Unity Ontology safe.
+- **One Databricks App (`slategrey-pe-accelerator`):** Editorial 4-step VP UI (`/`), **Stateless MCP** (`/mcp`, 9 tools), and **4 A2A 1.0.0 Role Servers** (`/a2a/<role>`):
+  1. **Profiler (`/a2a/profiler`)** — Idempotent Bronze load, ontology-tagged triage, pre-LLM quarantine (`OPP-3185`).
+  2. **Schema Mapper (`/a2a/mapper`)** — Proposes CoA buckets, 1:1 customer merges & policies citing `concept_id`s via Unity Gateway; pauses at `TASK_STATE_INPUT_REQUIRED`.
   3. **Reconciler (`/a2a/reconciler`)** — **Zero LLM calls.** Deterministic `Decimal(18,2)` KPI engine, strict `(invoice_id, period, amount)` tie-out, row-level lineage.
-  4. **Verifier & Reporter (`/a2a/verifier_reporter`)** — Runs 6 control checks; routes structured repair feedback to Mapper on failure, or drafts the Operating Partner memo from Gold tables only.
+  4. **Verifier & Reporter (`/a2a/verifier_reporter`)** — Runs 6 control checks; routes repair feedback to Mapper on failure, or drafts the Operating Partner memo from Gold tables only.
 
 ---
 
@@ -48,72 +48,71 @@ INGESTED -> PROFILED -> MAPPING_PROPOSED -> AWAITING_APPROVAL [TASK_STATE_INPUT_
                                  └──> REPAIR (Verifier -> Mapper, max 2 retries) -> FAILED (circuit breaker)
 ```
 
-- **Cryptographic Approval Binding:** Signing `ApprovedMapping vN` locks `(approver, timestamp, SHA-256(data_manifest, mapping, rules_version, policy))`. Steps 3 & 4 return `403` before approval.
+- **Cryptographic Human Gate:** Signing `ApprovedMapping vN` locks `(approver, timestamp, SHA-256(data_manifest, mapping, rules_version, policy))`. Steps 3 & 4 return `403` before VP sign-off.
+- **Editable VP Review:** VPs can edit GL account buckets, customer merges, and policy toggles (incl. `2.30x` vs `1.82x` Q1 pipeline basis) with a **Live EBITDA Decision Impact Preview**.
 - **Isolated Failed-Control Replays (Zero Real Tables Touched):**
-  - **(a) `$0.01` Single-Invoice Mutation:** Immediately triggers `STALE_APPROVAL_DIGEST` (marks approval `stale`), fails `gl_billing_invoiced_tie_out`, and blocks publication.
-  - **(b) Two Offsetting Differences (`+$100 / -$100`, Net `$0.00`):** Strict 1-for-1 `matched_invoiced_total == billing_revenue` catches both mismatched invoices even when the monthly total is unchanged.
-- **Safe Executive Continuity:** While a newer run is blocked, Step 3 continues displaying the **last approved snapshot** (`$30,263,450.00`) with a quiet **"Stale — newer run blocked"** notice. Publication resumes **only** after correction and fresh VP sign-off.
+  - **(a) `+$0.01` Single-Invoice Mutation:** Triggers `STALE_APPROVAL_DIGEST`, fails `gl_billing_invoiced_tie_out`, and blocks publication.
+  - **(b) Two Offsetting Errors (`+$100 / -$100`, Net `$0.00`):** Strict 1-for-1 `matched_invoiced_total == billing_revenue` catches both mismatched invoices even when the monthly total is unchanged.
+- **Safe Executive Continuity:** While a newer run is blocked, Step 3 preserves the **last approved snapshot** (`$30,263,450.00`) with a quiet **"Stale — newer run blocked"** notice until corrected and re-approved.
 
 ---
 
-## Why Databricks Free Edition + Enterprise Scale Path
+## Built on Databricks Free Edition — Engineered for Enterprise Scale
 
-| Capability | Live Free Edition Verification (`docs/free_edition_probe.md`) | Enterprise Scale Path |
+| Layer | Live Free Edition Verification (`docs/free_edition_probe.md`) | Enterprise Consultancy Scale Path |
 |---|---|---|
-| **Catalog & Storage** | `workspace` catalog + managed Volume (`raw_exports`) **PASS** | Per-PortCo Unity Catalog isolation + Delta Lake RLS/ABAC |
-| **Semantic Layer** | Live `CREATE VIEW ... WITH METRICS LANGUAGE YAML` **PASS** (+ SQL fallback) | Fund-wide certified UC Metric Views + **Genie Agents** for Operating Partner Q&A |
-| **Ontology** | Sanitized YAML + `gold.ontology_concepts` (`knowledge/pages` HTTP 200) | Managed **Unity Ontology Domains & Pages** replicated across fund workspaces |
-| **Model Access** | Live Unity AI Gateway (`11` `system.ai.*` models; `llama-4-maverick` HTTP 200) | Unity Gateway routing, PII/injection guardrails, rate limits & **Inference Tables** |
-| **Tools & Apps** | 1 Databricks App hosting VP UI + `/mcp` + `/a2a/*` (24h auto-stop handled cleanly) | Registered Unity Catalog **MCP Services** + always-on Databricks Apps + Serverless Workflows |
-
-- **Zero Vendor / Harness Lock-In:** Parameterized `databricks.yml` (`free` & `prod` targets), local SQLite/offline deterministic fallback for CI, and model-service abstraction allowing drop-in swap to open-weight endpoints (e.g. NVIDIA NIM).
+| **Catalog & Storage** | `workspace.slategrey` + managed Volume `raw_exports` (**PASS**) | Dedicated catalogs per PortCo + Unity Catalog row/column ACLs |
+| **Semantic Layer** | Live `CREATE VIEW ... WITH METRICS LANGUAGE YAML` (**PASS**) + SQL views | Fund-wide certified UC Metric Views + **Genie Agents** for Operating Partner Q&A |
+| **Ontology** | Sanitized YAML + `gold.ontology_concepts` (`knowledge/pages` HTTP 200) | Managed **Unity Ontology Domains & Pages** synced across every PE deal team |
+| **Model Gateway** | Live Unity AI Gateway (11 `system.ai.*` models; `llama-4-maverick` 200) | Unity Gateway routing, PII/injection guardrails, open-weight swap & **Inference Tables** |
+| **App & Tool Hosting** | **1 Databricks App** serving VP UI + `/mcp` + `/a2a/*` (24h auto-stop) | Registered Unity Catalog **MCP Services**, always-on Apps & Serverless Workflows |
 
 ---
 
 ## Prompt Evolution (v1 → v2) & AI Tooling Retrospective
 
 ### Mapper Prompt Failure: v1 → v2 (`prompts/build/mapper_prompt_v1_vs_v2.md`)
-- **v1 (Retired):** Asked the LLM to classify GL accounts, remove duplicates, compute TTM EBITDA, and propose an August adjusting entry. **Result:** floating-point arithmetic drift, missed date-format-masked duplicates (`JE-70612`/`JE-70613`, `$323k` error), risked false amount-only matching against `INV-10701` (`$186,400`), and exposed the model to `OPP-3185` prompt injection.
-- **v2 (Production):** Restricts the LLM strictly to Pydantic `MapperProposal` JSON with ontology `concept_id` citations; all arithmetic runs in deterministic Python `Decimal` after pre-LLM quarantine and VP approval.
+- **v1 (Retired):** Asked the LLM to classify GL accounts, remove duplicates, compute TTM EBITDA, and propose an August adjusting entry. **Result:** floating-point arithmetic drift, missed date-format-masked duplicates (`JE-70612`/`JE-70613`, `$323k` error), risked false amount-only matching against `INV-10701` (`$186,400`), and exposed prompts to `OPP-3185` injection.
+- **v2 (Production):** Restricts the model strictly to Pydantic `MapperProposal` JSON citing ontology `concept_id`s; deterministic Python `Decimal` runs 100% of math after quarantine & VP approval.
 
-### AI Tools Used (Antigravity `agy` CLI) — Where They Helped vs. Where I Stepped In
-- **Where AI Accelerated:** Scaffolding clean modular Python/TypeScript layers, generating 6 UC Metric View YAML specs + equivalent SQL views, building the custom editorial CSS design system, and writing comprehensive pytest fixtures.
-- **Where Human Engineering Stepped In:** Enforcing the ontology-vs-evidence governance boundary; designing the strict `(invoice_id, period, amount)` multiset tie-out; fixing a GitHub Actions secret-gate syntax error; aligning `verifier_reporter` with the VP's actual pipeline policy choice; and catching the offsetting-zero gap in `verify_run`.
+### AI Tools Used (Antigravity `agy` CLI) — Where They Helped vs. Human Judgment
+- **Where AI Accelerated (~6.5 hrs total):** Scaffolding modular Python/FastAPI/React TypeScript layers, 6 UC Metric View YAML specs + SQL equivalents, bespoke editorial CSS, and comprehensive pytest fixtures.
+- **Where Human Engineering Stepped In:** Enforcing ontology-vs-evidence separation, designing multiset `(invoice_id, period, amount)` tie-outs, fixing CI secret-gate syntax, aligning the memo with the VP's approved pipeline policy, and catching the offsetting-zero verification gap.
 
 ---
 
-## Verification, What Broke & What I'd Do With Another Week
+## Verification, What Broke & What I'd Build With Another Week
 
-- **Verified End-to-End (`outputs/verification.md` — 29 / 29 Tests Passing):**
-  - Exact Northbeam golden numbers (`$30,263,450.00` TTM Rev, `38.41%` GM, `$5,393,858.17` / `17.82%` EBITDA, `57.34d` Nov DSO, `52.20%` Top-10, `2.30x` & `1.82x` Pipeline Coverage, Aug `$186,400.00` bridge explained by `JE-70443` with `$0.00` unexplained residual).
-  - Spy adapter proves **zero** prompt-injection tokens reach any LLM call; every finding/KPI maps to a valid ontology `concept_id`; 2,419 Northbeam + 75 Southridge lineage rows reconcile to the penny.
-- **What Broke During Build & How It Was Fixed:**
-  1. **Offsetting-Zero Verification Blind Spot:** Initial `verify_run()` checked only `unexplained_invoiced_residual != 0`—which nets to `$0.00` under `+$100 / -$100` same-month invoice edits. Hardened to require exact `matched_invoiced_total == billing_revenue == gl_revenue - explained_manual_total`.
-  2. **Circular Import (`orchestrator` ↔ `app`) & Read-Only App Mounts:** Fixed with `TYPE_CHECKING` imports and `SLATEGREY_OUTPUTS_ROOT=/tmp/slategrey_outputs` in `app.yaml`.
-  3. **Pipeline Policy Hardcode in Memo:** Fixed `verifier_reporter` to read the VP's actually approved `pipeline_coverage_basis`.
-- **With Another Week:** Wire live Unity Catalog Delta writes inside the interactive app (not only batch jobs), add interactive SOW document attachment for Controller sign-off on `JE-70443`, automate Playwright visual regression + 5-min walkthrough recording, and add multi-currency FX translation rules to the ontology.
+- **Verified Northbeam Golden Baseline (`outputs/verification.md` — 29 / 29 Tests Passing):**
+  - `$30,263,450.00` TTM Revenue, `38.41%` GM, `$5,393,858.17` (`17.82%`) EBITDA (removing 5 dup lines totaling `$535,736.15`), `57.34d` Nov DSO (`58.16d` sens.), `52.20%` Top-10 concentration, `2.30x` & `1.82x` Q1 pipeline coverage, Aug bridge `$2,748,650 vs $2,562,250` → `$186,400` explained by `JE-70443` with `$0.00` unexplained residual and zero auto adjustments.
+  - Spy adapter proves **zero** prompt-injection tokens reach any LLM call; `2,419` Northbeam + `75` Southridge lineage rows reconcile to the penny.
+- **What Broke & How It Was Fixed:**
+  1. **Offsetting-Zero Blind Spot:** Hardened `verify_run()` to enforce exact 1-for-1 `matched_invoiced_total == billing_revenue == gl_revenue - explained_manual_total`.
+  2. **Databricks App Mounts & Git Hygiene:** Routed runtime outputs to `/tmp` in `app.yaml` and anchored `/build/` in `.gitignore` so `prompts/build/` is tracked & scanned.
+- **With Another Week:** Live Delta writes from interactive UI approvals, Controller SOW evidence attachment for `JE-70443`, multi-currency FX ontology rules, and Playwright E2E + walkthrough video.
 
 ---
 
 ## Plain-Language Note to the Operating Partner & One Contrarian View
 
 ### Note to the Operating Partner
-- **Platform:** Built on **Databricks** so raw accounting exports, certified KPIs, and full invoice-level audit trails live in one governed data platform rather than fragile spreadsheets.
-- **Cost Drivers:** Serverless SQL + a single lightweight web app keep Day-1 onboarding costs minimal (tens of dollars per month per company at pilot scale); primary enterprise costs scale with Portfolio Company count, Delta storage, and governed LLM inference volume.
-- **Key Risks & Mitigations:** (1) *Silent data changes after sign-off* → blocked by cryptographic approval digests; (2) *Unverified revenue accruals* → disclosed separately for Controller SOW review, never auto-booked; (3) *Tampered CRM notes* → deterministically quarantined before analysis.
-- **Rollout Timeline:** Week 1–2: onboard Acquisitions #1–#2 with Controller sign-off; Weeks 3–6: connect live ERP/billing/CRM extractors and roll out monthly close refreshes across the fund.
+- **Platform:** Runs inside Databricks so raw accounting exports, certified KPIs, and invoice-level audit trails live in one governed platform—never disconnected spreadsheets.
+- **Cost Drivers:** Serverless compute + one lightweight app cost tens of dollars/month per PortCo at pilot scale; enterprise spend scales predictably with PortCo count, storage, and LLM review volume.
+- **Risks & Mitigations:** Silent source drift after sign-off is blocked by cryptographic approval digests; unbilled accruals escalate to Controller SOW review (never auto-booked); tampered CRM notes are quarantined automatically.
+- **Timeline:** Weeks 1–2: certify Acquisitions #1 & #2 with Controllers; Weeks 3–6: connect live ERP/billing/CRM extractors for automated monthly close cadence.
 
 ### Contrarian Opinion on Agent Tooling
-> **Most "multi-agent frameworks" are over-engineered theater for financial workloads.** Autonomous agent swarms with open-ended loops create nondeterministic failure modes that CFOs and auditors will never sign off on. An explicit 10-state typed state machine calling stateless MCP tools, Pydantic-validated model proposals, and a **zero-LLM deterministic calculation engine** is simpler, cheaper, auditable, and strictly safer.
+> **Most "multi-agent frameworks" are over-engineered theater for financial workloads.** Open-ended autonomous agent swarms create nondeterministic loops that CFOs and auditors will never sign off on. An explicit 10-state typed state machine, stateless MCP tools, Pydantic-validated proposals, and a **zero-LLM deterministic calculation core** win on auditability, cost, reliability, and time-to-value.
 
 ---
 
-## PE Portfolio Pathways — Beyond Day-1 QoE
+## PE Portfolio Pathways & 2-Week Consultancy Delivery Motion
 
-The exact same sanitized ontology, approval-digest control plane, and medallion semantic layer scale across the PE holding period:
-
-| Stage | Portfolio Capability | Reused Foundation | Company-Specific Gate |
+| Phase | Client Capability Sold | Reused Accelerator Core (Zero Rewrite) | Company-Specific Human Gate |
 |---|---|---|---|
-| **1. Day-1 QoE (Live Today)** | TTM Revenue, GM%, EBITDA, DSO, Top-10 Concentration, Pipeline Hygiene, GL-to-Billing Bridge | 14 entities · 9 forensic rules · 6 KPIs · 6 UC Metric Views (proven on **Northbeam** & **Southridge**) | CoA crosswalk, 1:1 customer aliases, commercial policy sign-off (`ApprovedMapping vN`) |
-| **2. Financial Statement Analysis (Days 30–90)** | Monthly close variance bridges, working-capital cash conversion, customer cohort retention & NRR | Same `silver_gl` / `silver_billing` lineage + governed `mv_*` semantic layer | Add balance-sheet & cash-flow buckets to ontology; Controller close sign-off |
-| **3. Fund-Wide Reporting & Pipeline Quality (Ongoing)** | Cross-portfolio benchmark rollups, board packs, Q-over-Q pipeline coverage hygiene & Genie self-service Q&A | Shared firm-wide Unity Ontology + strict `company_id` tenant isolation across Acquisitions #1..N | Independent per-PortCo approval digests and quarterly target updates |
+| **1. Day-1 QoE Baseline** *(Live: Northbeam & Southridge)* | TTM Revenue, GM%, EBITDA, DSO, Top-10 Concentration, Pipeline Hygiene, GL Bridge | 14 entities · 9 forensic rules · 6 KPIs · 6 UC Metric Views · A2A/MCP control plane | CoA crosswalk, 1:1 customer aliases, commercial policy sign-off (`ApprovedMapping vN`) |
+| **2. Financial Statement Analysis** *(Days 30–90)* | Monthly close bridges, working-capital cash conversion, cohort retention & NRR | Same `silver_gl` / `silver_billing` lineage + governed semantic SQL layer | Balance-sheet & cash-flow ontology extensions + Controller close approval |
+| **3. Fund Reporting & Pipeline Quality** *(Acquisitions #3..N)* | Cross-portfolio benchmarking, board packs, pipeline hygiene & Genie Q&A | Shared Unity Ontology Domains + strict `company_id` tenant isolation | Independent approval digests & quarterly bookings targets per PortCo |
+
+- **Proven on Acquisition #2 (Southridge Logistics):** Reused **9 / 9 forensic rules** and **6 / 6 KPIs** with zero code changes—catching `SR-JE-1018` ($94k), `SR-JE-1015` ($45k), and `SR-OPP-104` ($1.5M) while gating 10 new logistics GL accounts for fresh VP approval.
+- **Recommended 2-Week Pilot Motion:** Week 1: deploy bundle to client Databricks workspace & ingest PortCo #1 exports; Week 2: Controller sign-off, certified KPI baseline & Operating Partner memo, plus replay blueprint for PortCo #2 (`github.com/TechR10n/slategrey`).
