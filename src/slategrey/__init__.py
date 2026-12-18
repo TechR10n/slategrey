@@ -1,3 +1,3 @@
-"""Slate Grey Capital — Blue Orange PE Day-1 Portfolio Accelerator."""
+"""Slate Grey Capital — PE Post-Close Portfolio Accelerator."""
 
 __version__ = "0.1.0"

@@ -794,7 +794,7 @@ def _compute_impact_preview(
                 "label": "Preview Certified TTM EBITDA",
                 "delta_display": f"{fmt_usd(draft_baseline.ttm_ebitda)} ({draft_baseline.ttm_ebitda_margin_pct:.2f}%)",
                 "is_total": True,
-                "note": "Deterministic Decimal calculation bound to approval digest below",
+                "note": "Penny-exact calculation bound to the approval fingerprint below",
             },
         ],
     }
@@ -1697,7 +1697,7 @@ def build_ui_router(runtime: SlateGreyRuntime) -> APIRouter:
             )
             model_exec = ver_artifact.get("model_execution") or {}
             memo_payload = {
-                "headline": memo_obj.get("headline", f"Day-1 Verified KPI Baseline — {pack.display_name}"),
+                "headline": memo_obj.get("headline", f"Post-Close Verified KPI Baseline — {pack.display_name}"),
                 "executive_bullets": memo_obj.get("executive_bullets", []),
                 "controller_review_items": memo_obj.get("controller_review_items", []),
                 "cited_gold_tables": memo_obj.get("cited_gold_tables", []),

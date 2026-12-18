@@ -1,10 +1,10 @@
-# Slate Grey Capital — PE Day-1 Portfolio Accelerator
+# Slate Grey Capital — PE Post-Close Portfolio Accelerator
 
 ### What This Project Is (In Plain English)
 
 When a private equity firm acquires a new portfolio company, leadership usually waits weeks to get trustworthy financial numbers. Raw exports from accounting, billing, and sales systems arrive with inconsistent account names, duplicate expenses hidden behind mixed date formats, disputed revenue accruals, customer names spelled two ways, and existing renewals mixed into "new sales" pipeline.
 
-**Slate Grey Capital — PE Day-1 Portfolio Accelerator** replaces that 30-day spreadsheet fire drill with a calm, 4-step web application built on Databricks:
+**Slate Grey Capital — PE Post-Close Portfolio Accelerator** replaces that 30-day spreadsheet fire drill with a calm, 4-step web application built on Databricks:
 
 1. **Ingest & Triage:** Automatically flags routine data cleanup ("Fixed Automatically") separately from judgment calls ("Needs Your Decision")—showing the exact raw rows behind every issue.
 2. **Review & Lock (Human Sign-Off):** Lets a VP of Operations or Controller edit account groupings, customer merges, and accounting policies while previewing the exact dollar impact on EBITDA before locking approval. Nothing publishes until a human signs off.
@@ -38,8 +38,8 @@ When a private equity firm acquires a new portfolio company, leadership usually 
 git clone https://github.com/TechR10n/slategrey.git
 cd slategrey
 uv sync --extra dev
-uv run slategrey serve --host 127.0.0.1 --port 8000
-# Open http://127.0.0.1:8000 in your browser
+uv run uvicorn slategrey.server.app:app --reload --host 127.0.0.1 --port 8000
+# Open http://127.0.0.1:8000 (VP App) or http://127.0.0.1:8000/engineer (AI Engineer Console)
 ```
 
 ### Option B — Deploy Live to Your Own Databricks Workspace (2 Commands)

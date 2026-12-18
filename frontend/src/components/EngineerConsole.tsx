@@ -238,6 +238,14 @@ export function EngineerConsole({ onBackToVp }: EngineerConsoleProps) {
               <div className="section-kicker">Telemetry Error</div>
               <h2>Unable to load engineering telemetry</h2>
               <p>{error}</p>
+              {error?.toLowerCase().includes('not found') && (
+                <p style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
+                  If you are running locally, restart your{' '}
+                  <span className="mono">uvicorn</span> server (or run with{' '}
+                  <span className="mono">--reload</span>) so the backend loads the{' '}
+                  <span className="mono">/api/engineering/telemetry</span> route.
+                </p>
+              )}
               <button type="button" className="btn-primary" onClick={() => void loadTelemetry()}>
                 Retry
               </button>

@@ -69,7 +69,7 @@ def create_app(
     )
 
     app = FastAPI(
-        title="Slate Grey Capital — PE Day-1 Portfolio Accelerator",
+        title="Slate Grey Capital — PE Post-Close Portfolio Accelerator",
         version="1.0.0",
         description="Editorial 4-Step VP Databricks App + Stateless MCP (/mcp) + A2A 1.0.0 Role Servers (/a2a/<role>)",
     )
@@ -103,12 +103,16 @@ def create_app(
             "agent_cards": [f"/a2a/{r}/.well-known/agent-card.json" for r in ROLE_NAMES],
         }
 
-    @app.get("/", response_model=None)
-    @app.get("/engineer", response_model=None)
+    @app.api_route("/", methods=["GET", "HEAD"], response_model=None)
+    @app.api_route("/engineer", methods=["GET", "HEAD"], response_model=None)
+    @app.api_route("/engineer/", methods=["GET", "HEAD"], response_model=None)
     async def root() -> FileResponse | dict[str, object]:
         index_html = static_dir / "index.html"
         if index_html.exists():
-            return FileResponse(index_html)
+            return FileResponse(
+                index_html,
+                headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
+            )
         return {
             "service": "slategrey-pe-accelerator",
             "status": "ok",
@@ -130,7 +134,7 @@ def create_app(
         return JSONResponse(
             headers={"A2A-Version": A2A_PROTOCOL_VERSION},
             content={
-                "name": "Slate Grey Capital — PE Day-1 Portfolio Accelerator",
+                "name": "Slate Grey Capital — PE Post-Close Portfolio Accelerator",
                 "description": "Multi-agent PE onboarding accelerator hosting 4 A2A 1.0.0 role servers and a stateless MCP server.",
                 "version": A2A_PROTOCOL_VERSION,
                 "supportedInterfaces": [

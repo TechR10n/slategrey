@@ -20,7 +20,7 @@ const STEPS: { num: StepNumber; label: string }[] = [
 
 function humanStatusLabel(status: CompanyStatus | null): { text: string; tone: 'pending' | 'approved' | 'idle' } {
   if (!status || !status.has_run) {
-    return { text: 'Ready for Day-1 Onboarding', tone: 'idle' }
+    return { text: 'Ready for Post-Close Onboarding', tone: 'idle' }
   }
   if (status.is_stale_or_blocked) {
     return { text: 'Approved Snapshot · Newer Run Pending', tone: 'pending' }
@@ -49,7 +49,7 @@ export function Masthead({
         <div className="masthead-top">
           <div className="brand-mark">
             <span className="brand-kicker">Slate Grey Capital · Portfolio Operations</span>
-            <span className="brand-title">Day-1 Quality of Earnings &amp; KPI Baseline</span>
+            <span className="brand-title">Post-Close Quality of Earnings &amp; KPI Baseline</span>
           </div>
 
           <div className="company-switcher-wrap">

@@ -25,7 +25,7 @@ style: |
   td, th { padding: 7px 10px; border-bottom: 1px solid #ddd7cc; }
 ---
 
-# Databricks PE Day-1 Portfolio Accelerator (Slate Grey Capital)
+# Databricks PE Post-Close Portfolio Accelerator (Slate Grey Capital)
 ### Repeatable Consultancy Offering · Ontology-Centered Architecture & Agent Roles
 
 > **Core Invariant:** *Models propose, deterministic code validates. LLMs never compute KPIs, totals, or adjusting entries.*
@@ -125,7 +125,7 @@ INGESTED -> PROFILED -> MAPPING_PROPOSED -> AWAITING_APPROVAL [TASK_STATE_INPUT_
 
 | Phase | Client Capability Sold | Reused Accelerator Core (Zero Rewrite) | Company-Specific Human Gate |
 |---|---|---|---|
-| **1. Day-1 QoE Baseline** *(Live: Northbeam & Southridge)* | TTM Revenue, GM%, EBITDA, DSO, Top-10 Concentration, Pipeline Hygiene, GL Bridge | 14 entities · 9 forensic rules · 6 KPIs · 6 UC Metric Views · A2A/MCP control plane | CoA crosswalk, 1:1 customer aliases, commercial policy sign-off (`ApprovedMapping vN`) |
+| **1. Post-Close QoE Baseline** *(Live: Northbeam & Southridge)* | TTM Revenue, GM%, EBITDA, DSO, Top-10 Concentration, Pipeline Hygiene, GL Bridge | 14 entities · 9 forensic rules · 6 KPIs · 6 UC Metric Views · A2A/MCP control plane | CoA crosswalk, 1:1 customer aliases, commercial policy sign-off (`ApprovedMapping vN`) |
 | **2. Financial Statement Analysis** *(Days 30–90)* | Monthly close bridges, working-capital cash conversion, cohort retention & NRR | Same `silver_gl` / `silver_billing` lineage + governed semantic SQL layer | Balance-sheet & cash-flow ontology extensions + Controller close approval |
 | **3. Fund Reporting & Pipeline Quality** *(Acquisitions #3..N)* | Cross-portfolio benchmarking, board packs, pipeline hygiene & Genie Q&A | Shared Unity Ontology Domains + strict `company_id` tenant isolation | Independent approval digests & quarterly bookings targets per PortCo |
 

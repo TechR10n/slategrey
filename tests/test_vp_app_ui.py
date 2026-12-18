@@ -33,11 +33,15 @@ def test_single_databricks_app_serves_ui_mcp_and_a2a(tmp_path: Path) -> None:
             r_root = client.get("/")
             assert r_root.status_code == 200
             assert "text/html" in r_root.headers["content-type"]
+            assert "no-store" in r_root.headers.get("cache-control", "")
             assert "Slate Grey Capital" in r_root.text
+            assert "Post-Close Quality of Earnings" in r_root.text
+            assert client.head("/").status_code == 200
 
             r_eng = client.get("/engineer")
             assert r_eng.status_code == 200
             assert "text/html" in r_eng.headers["content-type"]
+            assert client.get("/engineer/").status_code == 200
 
             # Engineering telemetry endpoint works on cold start too
             r_tel = client.get("/api/engineering/telemetry")

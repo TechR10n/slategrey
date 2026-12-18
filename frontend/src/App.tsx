@@ -89,6 +89,14 @@ export function App() {
     void loadCompanyWorkspace('northbeam', 1)
   }, [loadCompanyWorkspace])
 
+  useEffect(() => {
+    const onPopState = () => {
+      setEngineerMode(detectInitialEngineerView())
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
   const handleSelectCompany = (companyId: string) => {
     if (companyId === activeCompanyId) return
     setActiveCompanyId(companyId)
@@ -112,7 +120,7 @@ export function App() {
       await refreshCompanies()
       setActiveStep(goToStep)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to initiate Day-1 onboarding triage')
+      setError(err instanceof Error ? err.message : 'Unable to initiate post-close onboarding triage')
     } finally {
       setStartingRun(false)
     }
@@ -222,8 +230,8 @@ export function App() {
               <div className="section-kicker">Preparing Briefing</div>
               <h2>Loading portfolio company workspace…</h2>
               <p>
-                Running deterministic source profiling and reconciling raw general ledger, billing,
-                and CRM pipeline exports.
+                Profiling source exports and reconciling raw general ledger, billing, and CRM
+                pipeline records.
               </p>
             </div>
           ) : error ? (
@@ -244,7 +252,7 @@ export function App() {
               <div className="section-kicker">
                 {workspace?.company.acquisition_label ?? 'Portfolio Onboarding'}
               </div>
-              <h2>{workspace?.company.display_name ?? 'Portfolio Company'} — Ready for Day-1 Triage</h2>
+              <h2>{workspace?.company.display_name ?? 'Portfolio Company'} — Ready for Post-Close Triage</h2>
               <p>
                 Raw general ledger, billing subledger, and CRM pipeline exports for{' '}
                 <strong>{workspace?.company.display_name}</strong> ({workspace?.company.period_label})
@@ -260,7 +268,7 @@ export function App() {
               >
                 {startingRun
                   ? 'Running Forensic Triage…'
-                  : `Begin Day-1 Triage for ${workspace?.company.display_name}`}
+                  : `Begin Post-Close Triage for ${workspace?.company.display_name}`}
               </button>
             </div>
           ) : (
@@ -312,9 +320,9 @@ export function App() {
 
       <footer className="footer-bar">
         <div className="container footer-inner">
-          <span>Slate Grey Capital · Day-1 Portfolio Quality of Earnings Accelerator</span>
+          <span>Slate Grey Capital · Post-Close Portfolio Quality of Earnings</span>
           <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
-            <span>Deterministic Decimal Engine · Human-Gated Sign-Off · Row-Level Audit Trail</span>
+            <span>Penny-Exact Accounting · Executive Sign-Off Required · Full Invoice Audit Trail</span>
             <button
               type="button"
               className="btn-text"

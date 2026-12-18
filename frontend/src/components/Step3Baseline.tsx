@@ -88,9 +88,9 @@ export function Step3Baseline({
           <div className="section-kicker">Step 03 · Reconciled Baseline &amp; Lineage</div>
           <h1 className="section-title">{company.display_name} — Certified KPI Baseline</h1>
           <p className="section-subtitle">
-            Every figure below is computed deterministically from approved mappings and traces back
-            to source journal entries, invoices, or opportunities. Click any number to inspect its
-            ontology definition, governed SQL, and supporting source rows.
+            Every figure below is calculated to the exact penny from approved mappings and traces
+            back to source journal entries, invoices, or CRM opportunities. Click any number to
+            inspect its accounting definition, governed SQL, and supporting source rows.
           </p>
         </div>
         <button type="button" className="btn-primary" onClick={onProceedToMemo}>

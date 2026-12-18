@@ -6,10 +6,10 @@ backgroundColor: "#f8f6f1"
 color: "#17191c"
 ---
 
-# Turn Every Post-Close Spreadsheet Fire Drill Into a Certified Day-1 Baseline
-### Databricks PE Day-1 Portfolio Accelerator — Executive Sales Overview
+# Turn Every Post-Close Spreadsheet Fire Drill Into a Certified KPI Baseline
+### Databricks PE Post-Close Portfolio Accelerator — Executive Sales Overview
 
-When a private equity firm acquires a new portfolio company, leadership waits weeks for trustworthy revenue, EBITDA, cash collection, and pipeline numbers. Our Databricks PE Day-1 Accelerator delivers an audit-ready Quality of Earnings baseline in days—with full Controller sign-off and instant drill-down to every source invoice.
+When a private equity firm acquires a new portfolio company, leadership waits weeks for trustworthy revenue, EBITDA, cash collection, and pipeline numbers. Our Databricks PE Post-Close Accelerator delivers an audit-ready Quality of Earnings baseline in days—with full Controller sign-off and instant drill-down to every source invoice.
 
 - **$535,736** in hidden duplicate expenses caught on Acquisition #1 (Northbeam Services), lifting TTM EBITDA cleanly to **$5.39M**.
 - **$0.00** unexplained revenue error across all 12 months—isolating a **$186,400** unbilled accrual for Controller review instead of guessing.
@@ -17,7 +17,7 @@ When a private equity firm acquires a new portfolio company, leadership waits we
 
 ---
 
-## Why Day-1 Portfolio Reporting Breaks Down After Every Acquisition
+## Why Post-Close Portfolio Reporting Breaks Down After Every Acquisition
 
 1. **Hidden Earnings & Cash Distortions:** Inconsistent date formats hide duplicate vendor bills. Voided invoices inflate sales. Paid bills missing payment dates skew working-capital DSO.
 2. **Unreconciled Revenue & Risk Blind Spots:** Accounting ledgers disagree with customer billing due to manual accruals. One major client spelled two ways understates concentration risk. Existing-customer renewals sit inside "new sales" pipeline.
@@ -53,7 +53,7 @@ When a private equity firm acquires a new portfolio company, leadership waits we
 
 - **Proven on Acquisition #2 (Southridge Logistics):** All 9 forensic checks and all 6 KPI definitions ran untouched—immediately catching a $94k duplicate expense, a $45k unbilled accrual, a void invoice, and a $1.5M tampered CRM deal, while keeping Southridge's data completely isolated and gated for fresh Controller approval.
 - **Multi-Stage Portfolio Value:**
-  - **Days 1–14:** Certified Day-1 QoE baseline
+  - **Weeks 1–2:** Certified Post-Close QoE baseline
   - **Days 30–90:** Automated monthly close bridges & working-capital visibility
   - **Portfolio-Wide:** One standard KPI lens across every acquisition for board packs and exit-ready data rooms
 

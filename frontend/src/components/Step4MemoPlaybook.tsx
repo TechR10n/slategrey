@@ -44,9 +44,9 @@ export function Step4MemoPlaybook({
           <div className="section-kicker">Step 04 · Executive Briefing &amp; Playbook Reuse</div>
           <h1 className="section-title">Operating Partner Memo &amp; Next Acquisition</h1>
           <p className="section-subtitle">
-            Source-grounded Day-1 briefing memo citing exclusively verified Gold KPIs, ontology
-            definitions, and row-level lineage—ready for Operating Partner distribution or replay
-            across Acquisition #2.
+            Source-grounded post-close briefing memo citing exclusively verified Gold KPIs,
+            accounting definitions, and invoice-level lineage—ready for Operating Partner
+            distribution or replay across Acquisition #2.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>

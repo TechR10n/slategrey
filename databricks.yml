@@ -26,7 +26,7 @@ resources:
     slategrey_schema:
       catalog_name: ${var.catalog}
       name: ${var.schema}
-      comment: "Slate Grey Capital PE Day-1 Portfolio Accelerator (Bronze/Silver/Gold + Semantic Layer)"
+      comment: "Slate Grey Capital PE Post-Close Portfolio Accelerator (Bronze/Silver/Gold + Semantic Layer)"
 
   volumes:
     slategrey_raw_exports:
@@ -39,7 +39,7 @@ resources:
   apps:
     slategrey_app:
       name: ${var.app_name}
-      description: "Slate Grey Capital PE Day-1 Portfolio Accelerator — Editorial 4-Step VP UI (/), Stateless MCP (/mcp), and A2A 1.0.0 (/a2a/<role>)"
+      description: "Slate Grey Capital PE Post-Close Portfolio Accelerator — Editorial 4-Step VP UI (/), AI Engineer Console (/engineer), Stateless MCP (/mcp), and A2A 1.0.0 (/a2a/<role>)"
       source_code_path: .
 
   jobs:

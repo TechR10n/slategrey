@@ -1,4 +1,4 @@
-"""CLI entrypoint for the Slate Grey Capital PE Day-1 Portfolio Accelerator."""
+"""CLI entrypoint for the Slate Grey Capital PE Post-Close Portfolio Accelerator."""
 
 from __future__ import annotations
 
@@ -98,7 +98,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="slategrey",
-        description="Blue Orange PE Day-1 Portfolio Accelerator for Slate Grey Capital",
+        description="PE Post-Close Portfolio Accelerator for Slate Grey Capital",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

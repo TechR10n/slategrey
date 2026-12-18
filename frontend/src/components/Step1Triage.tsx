@@ -99,9 +99,9 @@ export function Step1Triage({ company, triage, onProceedToReview }: Step1TriageP
           <div className="section-kicker">Step 01 · Ingest &amp; Forensic Triage</div>
           <h1 className="section-title">{company.display_name} — Source Data Triage</h1>
           <p className="section-subtitle">
-            Automated Day-1 review of the general ledger, billing subledger, and CRM pipeline exports.
-            Findings are separated into routine data normalizations resolved automatically and commercial
-            or accounting judgments requiring VP sign-off.
+            Automated post-close review of the general ledger, billing subledger, and CRM pipeline
+            exports. Findings are separated into routine data fixes handled automatically and
+            commercial or accounting judgments requiring VP sign-off.
           </p>
         </div>
         <button type="button" className="btn-primary" onClick={onProceedToReview}>
@@ -166,7 +166,7 @@ export function Step1Triage({ company, triage, onProceedToReview }: Step1TriageP
         <div className="subsection-header">
           <h2 className="subsection-title">Fixed Automatically</h2>
           <span className="subsection-meta">
-            {triage.fixed_automatically.length} deterministic normalizations with full raw-row retention
+            {triage.fixed_automatically.length} routine data cleanups with full raw-row retention
           </span>
         </div>
         <div className="finding-list">
