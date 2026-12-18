@@ -221,6 +221,7 @@ export function App() {
         activeStep={activeStep}
         onSelectCompany={handleSelectCompany}
         onSelectStep={handleSelectStep}
+        onOpenEngineerConsole={handleOpenEngineerConsole}
       />
 
       <main className="main-content">
@@ -321,17 +322,6 @@ export function App() {
       <footer className="footer-bar">
         <div className="container footer-inner">
           <span>Slate Grey Capital · Post-Close Portfolio Quality of Earnings</span>
-          <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
-            <span>Penny-Exact Accounting · Executive Sign-Off Required · Full Invoice Audit Trail</span>
-            <button
-              type="button"
-              className="btn-text"
-              style={{ fontSize: 12, color: 'var(--ink-muted)' }}
-              onClick={handleOpenEngineerConsole}
-            >
-              AI Engineer Console
-            </button>
-          </div>
         </div>
       </footer>
 

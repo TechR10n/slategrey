@@ -5,10 +5,10 @@
 # Any material edit to data, mapping, rules, or policy invalidates prior approvals.
 company_id: northbeam
 display_name: Northbeam Services
-approval_status: awaiting_approval
-approved_by: null
-approved_at: null
-approval_digest: b6d2f1edfa9581f1c319be210456140594b9562a104d0f3df82974e61d078780
+approval_status: approved
+approved_by: controller@slategrey.example
+approved_at: '2026-12-06T00:00:00Z'
+approval_digest: 5a297af4a2ec79b753758d2274a4a0b8d19ad9f0ed33e60cbbe016445e9e9417
 data_manifest_sha256: 013ef52a978532d3fbcceaf280b8fc5910a01bdfea31250f16ac1107a8252db7
 rules_version: 1.0.0
 source_field_mappings:
@@ -40,6 +40,7 @@ policy:
   pipeline_coverage_basis: exclude_quarantined_and_renewals
   pipeline_bookings_target_usd: '3500000.00'
   pipeline_target_quarter: 2027-Q1
+  remove_duplicate_gl_expenses: remove_confirmed_duplicates
 customer_aliases:
   Pinecrest Health: Pinecrest Health Partners
 account_buckets:

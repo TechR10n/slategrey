@@ -14,4 +14,6 @@ env:
   - name: SLATEGREY_OUTPUTS_ROOT
     value: "/tmp/slategrey_outputs"
   - name: SLATEGREY_GATEWAY_MODEL
-    value: "system.ai.meta-llama-3-3-70b-instruct"
+    value: "system.ai.llama-4-maverick"
+  - name: SLATEGREY_UNITY_ONTOLOGY_PASSTHROUGH
+    value: "1"

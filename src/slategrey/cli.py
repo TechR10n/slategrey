@@ -9,6 +9,7 @@ from pathlib import Path
 from slategrey.agents.orchestrator import PortfolioOrchestrator
 from slategrey.core.forensic import MappingProposal
 from slategrey.core.reports import load_mapping_from_yaml, render_approved_mapping_yaml
+from slategrey.databricks.ontology_sync import sync_all_databricks_ontology_and_genie
 from slategrey.databricks.probe import write_probe_report
 from slategrey.lakehouse.catalog import LakehouseCatalog
 from slategrey.vertical_slice import run_august_2026_vertical_slice
@@ -95,6 +96,17 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sync_databricks(args: argparse.Namespace) -> int:
+    import json
+
+    result = sync_all_databricks_ontology_and_genie(
+        catalog=args.catalog,
+        schema=args.schema,
+    )
+    print(json.dumps(result, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="slategrey",
@@ -132,6 +144,14 @@ def main(argv: list[str] | None = None) -> int:
     p_srv.add_argument("--data-root", default="data")
     p_srv.add_argument("--outputs-root", default="outputs")
     p_srv.set_defaults(func=_cmd_serve)
+
+    p_sync = sub.add_parser(
+        "sync-databricks",
+        help="Publish sanitized Unity/Genie Ontology Knowledge Pages, UC Metric Views, and Genie Space",
+    )
+    p_sync.add_argument("--catalog", default="workspace")
+    p_sync.add_argument("--schema", default=None)
+    p_sync.set_defaults(func=_cmd_sync_databricks)
 
     args = parser.parse_args(argv)
     return int(args.func(args))

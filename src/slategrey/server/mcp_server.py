@@ -16,13 +16,13 @@ import json
 import logging
 import os
 import re
+import time
 import uuid
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-import httpx
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
@@ -40,6 +40,12 @@ from slategrey.core.forensic import (
 )
 from slategrey.core.kpis import compute_kpi_baseline
 from slategrey.core.reports import write_company_outputs
+from slategrey.databricks.ontology_sync import (
+    build_knowledge_page_specs,
+    fetch_live_ontology_page_detail,
+    fetch_live_ontology_pages,
+    resolve_databricks_auth,
+)
 from slategrey.lakehouse.catalog import LakehouseCatalog
 from slategrey.lakehouse.semantic import apply_sql_semantic_layer
 from slategrey.observability.tracing import TraceRegistry
@@ -99,6 +105,13 @@ class StatelessMCPToolkit:
         self.ontology = load_ontology(ontology_path)
         self.lakehouse.load_ontology_concepts(ontology_path)
         self._concept_index = self._build_concept_index()
+        self._page_specs = build_knowledge_page_specs(ontology_path)
+        self._page_title_to_cids: dict[str, list[str]] = {
+            spec.display_name: list(spec.concept_ids)
+            for spec in self._page_specs
+        }
+        self._live_pages_cache: tuple[float, dict[str, dict[str, Any]], int, str, str] | None = None
+        self._live_page_detail_cache: dict[str, tuple[float, dict[str, Any]]] = {}
 
     def _build_concept_index(self) -> dict[str, dict[str, Any]]:
         index: dict[str, dict[str, Any]] = {}
@@ -257,32 +270,125 @@ class StatelessMCPToolkit:
             if cm is not None:
                 cm.__exit__(None, None, None)
 
+    def _get_live_ontology_page_index(
+        self,
+    ) -> tuple[dict[str, dict[str, Any]], int, str | None, str | None]:
+        """Fetch and TTL-cache published Databricks Genie / Unity Ontology Knowledge Pages."""
+        if os.environ.get("SLATEGREY_UNITY_ONTOLOGY_PASSTHROUGH") != "1":
+            return {}, 0, None, None
+
+        now = time.monotonic()
+        if self._live_pages_cache and self._live_pages_cache[0] > now:
+            _, by_cid, published_count, cached_host, cached_token = self._live_pages_cache
+            return by_cid, published_count, cached_host, cached_token
+
+        allow_cli = os.environ.get("SLATEGREY_UNITY_ONTOLOGY_ALLOW_CLI") == "1"
+        host, token, _ = resolve_databricks_auth(allow_cli=allow_cli)
+        if not host or not token:
+            return {}, 0, None, None
+
+        try:
+            pages = fetch_live_ontology_pages(host, token, timeout=8)
+            by_cid: dict[str, dict[str, Any]] = {}
+            published_count = 0
+            for page in pages:
+                title = page.get("display_name") or ""
+                if page.get("state") == "PUBLISHED" and title in self._page_title_to_cids:
+                    published_count += 1
+                    for cid in self._page_title_to_cids[title]:
+                        by_cid[cid] = page
+            self._live_pages_cache = (now + 60.0, by_cid, published_count, host, token)
+            return by_cid, published_count, host, token
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("Databricks Genie Ontology unavailable, using committed YAML: %s", exc)
+            self._live_pages_cache = (now + 15.0, {}, 0, "", "")
+            return {}, 0, None, None
+
+    def get_genie_ontology_coverage(self) -> dict[str, Any]:
+        """Return live Genie / Unity Ontology Knowledge Page coverage for the Engineer Dashboard."""
+        live_by_cid, published_count, _, _ = self._get_live_ontology_page_index()
+        live_by_title = {
+            str(page.get("display_name")): page
+            for page in live_by_cid.values()
+            if page.get("display_name")
+        }
+        domain_name = next(
+            (str(p.get("domain")) for p in live_by_title.values() if p.get("domain")),
+            None,
+        )
+        pages_out: list[dict[str, Any]] = []
+        for spec in self._page_specs:
+            live = live_by_title.get(spec.display_name)
+            if spec.display_name.startswith("Slate Grey KPI"):
+                category = "KPI"
+            elif spec.display_name.startswith("Slate Grey Control"):
+                category = "Forensic Control"
+            else:
+                category = "Domain Reference"
+            pages_out.append(
+                {
+                    "display_name": spec.display_name,
+                    "category": category,
+                    "concept_ids": list(spec.concept_ids),
+                    "concept_count": len(spec.concept_ids),
+                    "state": str(live.get("state")) if live else "OFFLINE_YAML",
+                    "page_name": str(live.get("name")) if live else None,
+                    "update_time": str(live.get("update_time")) if live else None,
+                }
+            )
+        total_concepts = len(self._concept_index)
+        mapped_concepts = len(live_by_cid)
+        return {
+            "source": "databricks_genie_ontology_live" if live_by_cid else "committed_ontology_yaml",
+            "live_connected": bool(live_by_cid),
+            "domain": domain_name,
+            "total_spec_pages": len(self._page_specs),
+            "published_page_count": published_count,
+            "mapped_concept_count": mapped_concepts,
+            "total_concept_count": total_concepts,
+            "coverage_pct": round(100.0 * mapped_concepts / max(total_concepts, 1), 1),
+            "pages": pages_out,
+        }
+
     # --- Tool 1: ontology_lookup ---
     def ontology_lookup(self, concept_id: str) -> dict[str, Any]:
-        # Optional Unity Ontology passthrough when explicitly enabled and authenticated
-        if (
-            os.environ.get("SLATEGREY_UNITY_ONTOLOGY_PASSTHROUGH") == "1"
-            and os.environ.get("DATABRICKS_HOST")
-            and os.environ.get("DATABRICKS_TOKEN")
-        ):
-            host = os.environ["DATABRICKS_HOST"].rstrip("/")
-            token = os.environ["DATABRICKS_TOKEN"]
-            try:
-                with httpx.Client(timeout=5.0) as client:
-                    r = client.get(
-                        f"{host}/api/2.0/knowledge/pages",
-                        headers={"Authorization": f"Bearer {token}"},
-                        params={"query": concept_id},
-                    )
-                    if r.status_code == 200:
-                        pages = r.json().get("pages", [])
-                        if pages:
-                            return {"source": "unity_ontology_passthrough", "concept": pages[0]}
-            except Exception as exc:  # noqa: BLE001
-                logger.debug("Unity Ontology passthrough unavailable, using committed YAML: %s", exc)
-
         if concept_id not in self._concept_index:
             raise MCPToolError("CONCEPT_NOT_FOUND", f"Unknown concept_id: {concept_id!r}")
+
+        live_by_cid, published_count, host, token = self._get_live_ontology_page_index()
+        live_summary = live_by_cid.get(concept_id)
+        if live_summary is not None and live_summary.get("name") and host and token:
+            page_name = str(live_summary["name"])
+            now = time.monotonic()
+            cached = self._live_page_detail_cache.get(page_name)
+            if cached and cached[0] > now:
+                live_detail = cached[1]
+            else:
+                try:
+                    live_detail = fetch_live_ontology_page_detail(host, token, page_name, timeout=8)
+                    self._live_page_detail_cache[page_name] = (now + 60.0, live_detail)
+                except Exception as exc:  # noqa: BLE001
+                    logger.debug("Falling back to page summary for %s: %s", page_name, exc)
+                    live_detail = live_summary
+
+            return {
+                "source": "databricks_genie_ontology_live",
+                "ontology_version": self.ontology["version"],
+                "governance_boundary": self.ontology["governance_boundary"],
+                "published_knowledge_page_count": published_count,
+                "knowledge_page": {
+                    "name": live_detail.get("name"),
+                    "domain": live_detail.get("domain"),
+                    "display_name": live_detail.get("display_name"),
+                    "state": live_detail.get("state"),
+                    "description": live_detail.get("description"),
+                    "synonyms": live_detail.get("synonyms"),
+                    "body": live_detail.get("body"),
+                    "update_time": live_detail.get("update_time"),
+                },
+                "concept": self._concept_index[concept_id],
+            }
+
         return {
             "source": "committed_ontology_yaml",
             "ontology_version": self.ontology["version"],
@@ -292,6 +398,7 @@ class StatelessMCPToolkit:
 
     # --- Tool 2: list_ontology_concepts ---
     def list_ontology_concepts(self) -> dict[str, Any]:
+        live_by_cid, published_count, _, _ = self._get_live_ontology_page_index()
         concepts = [
             {
                 "concept_id": cid,
@@ -301,12 +408,19 @@ class StatelessMCPToolkit:
                 "synonyms": c.get("synonyms", []),
                 "severity": c.get("severity", "info"),
                 "human_decision_required": bool(c.get("human_decision_required", False)),
+                **(
+                    {"knowledge_page_name": live_by_cid[cid].get("name")}
+                    if cid in live_by_cid
+                    else {}
+                ),
             }
             for cid, c in sorted(self._concept_index.items())
         ]
         return {
             "ontology_id": self.ontology["ontology_id"],
             "version": self.ontology["version"],
+            "source": "databricks_genie_ontology_live" if live_by_cid else "committed_ontology_yaml",
+            "published_knowledge_page_count": published_count,
             "count": len(concepts),
             "concepts": concepts,
         }

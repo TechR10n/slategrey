@@ -31,11 +31,11 @@ style: |
 > **Core Design Philosophy:** *Models propose; deterministic Python `Decimal(18,2)` and governed SQL validate and calculate. LLMs never compute KPIs, financial totals, or adjusting journal entries.*
 
 1. **Stateless Streamable HTTP MCP (`2026-07-28`, Zero Sessions):** All 9 tools on `/mcp` disable server-held session state (`X-MCP-Session-Mode: stateless-disabled`) and require explicit `(run_id, mapping_version)` arguments for serverless horizontal scaling and deterministic replay.
-2. **SEP-2640 Read-Only Knowledge & Skill Projection Pattern:** Modeled on the MCP **SEP-2640** read-only projection + human-gated staging→promotion lifecycle: all 35 PE entities, forensic rules, KPIs, and antipatterns live in one sanitized `pe_forensic_ontology.yaml` with **zero company evidence** (Unity Ontology safe).
+2. **Live Databricks Genie Ontology (17 Published Knowledge Pages · 35 Concepts):** All 35 PE entities, forensic rules, KPIs, and antipatterns are published live to `/api/2.0/knowledge/pages` with **zero company evidence**, backing both the live **Slate Grey Genie Space** and live MCP `ontology_lookup` calls (with deterministic YAML fallback when offline).
 3. **A2A `1.0.0` Role Isolation + Explicit Typed State Machine:** 4 isolated role servers (`/a2a/profiler`, `/a2a/mapper`, `/a2a/reconciler` [0 LLM], `/a2a/verifier_reporter`) coordinated by a typed 10-state FSM (proven **0 cell diffs** vs. LangGraph) with a max-2 repair circuit breaker.
 4. **Cryptographic Human Sign-Off Gate (`ApprovedMapping vN`):** Pauses at `TASK_STATE_INPUT_REQUIRED` until a VP locks `SHA-256(data_manifest, mapping, rules, policy)`. Any post-approval edit—even `$0.01` or net-zero offsetting errors—blocks publication and keeps the last approved snapshot intact.
-5. **Pre-LLM Guardrails & Zero-LLM Reconciler:** Deterministic `PromptInjectionQuarantine` screens hostile free text (`OPP-3185`) before any Unity AI Gateway (`system.ai.*`) call; Reconciler executes 100% deterministic math and 1-for-1 `(invoice_id, period, amount)` tie-outs with zero LLM calls.
-6. **Single Databricks App · Dual UX & Tracing:** One deployable app serves the calm 4-step VP QoE UI (`/`), live 19-span MLflow/JSON trace & protocol inspector (`/engineer`), `/mcp`, and `/a2a/*` over Unity Catalog + UC Metric Views.
+5. **Pre-LLM Guardrails, Free AI Gateway Models & Zero-LLM Reconciler:** Deterministic `PromptInjectionQuarantine` screens hostile free text (`OPP-3185`) before calling live free Databricks AI Gateway models (`system.ai.llama-4-maverick` with fallback to `meta-llama-3-3-70b-instruct` / `qwen3-next-80b-a3b-instruct`); Reconciler executes 100% deterministic math and 1-for-1 `(invoice_id, period, amount)` tie-outs with zero LLM calls.
+6. **Single Databricks App · Dual UX & Live Genie Ontology Inspector:** One deployable app serves the 4-step VP QoE UI (`/`), top-nav **Engineer Dashboard (`/engineer`)** with live Genie Ontology coverage, A2A tasks, stateless MCP probes, and trace waterfall, plus `/mcp` and `/a2a/*` over Unity Catalog + UC Metric Views.
 
 ---
 
@@ -62,8 +62,8 @@ INGESTED -> PROFILED -> MAPPING_PROPOSED -> AWAITING_APPROVAL [TASK_STATE_INPUT_
 |---|---|---|
 | **Catalog & Storage** | `workspace.slategrey` + managed Volume `raw_exports` (**PASS**) | Dedicated catalogs per PortCo + Unity Catalog row/column ACLs |
 | **Semantic Layer** | Live `CREATE VIEW ... WITH METRICS LANGUAGE YAML` (**PASS**) + SQL views | Fund-wide certified UC Metric Views + **Genie Agents** for Operating Partner Q&A |
-| **Ontology** | Sanitized YAML + `gold.ontology_concepts` (`knowledge/pages` HTTP 200) | Managed **Unity Ontology Domains & Pages** synced across every PE deal team |
-| **Model Gateway** | Live Unity AI Gateway (11 `system.ai.*` models; `llama-4-maverick` 200) | Unity Gateway routing, PII/injection guardrails, open-weight swap & **Inference Tables** |
+| **Ontology** | **17 PUBLISHED Genie / Unity Ontology Knowledge Pages** (`/api/2.0/knowledge/pages`, 35/35 concepts live via `/mcp`) + YAML fallback | Account-wide custom Tag-Policy **Unity Ontology Domains** synced across every PE deal team |
+| **Model Gateway** | Live free Unity AI Gateway models (`system.ai.llama-4-maverick` primary, 11 `system.ai.*` models) via OAuth M2M / CLI + offline fallback | Unity Gateway routing, PII/injection guardrails, rate limits, open-weight swap & **Inference Tables** |
 | **App & Tool Hosting** | **1 Databricks App** serving VP UI + `/mcp` + `/a2a/*` (24h auto-stop) | Registered Unity Catalog **MCP Services**, always-on Apps & Serverless Workflows |
 
 ---
@@ -75,9 +75,9 @@ INGESTED -> PROFILED -> MAPPING_PROPOSED -> AWAITING_APPROVAL [TASK_STATE_INPUT_
 | **Unified Databricks App** | 1 FastAPI/React app (`app.yaml`) serving VP UI (`/`), **AI Engineer Console (`/engineer`)**, Stateless MCP (`/mcp`, 9 tools), & 4 A2A 1.0.0 roles (`/a2a/*`). **LIVE & RUNNING.** | **Compute → Apps → `slategrey-pe-accelerator`** → `/` or `/engineer` |
 | **Unity Catalog & Metric Views** | `workspace.dev_<user>_slategrey` + Volume `raw_exports`; 6 UC Metric Views (`mv_*`, live `WITH METRICS` **PASS**) + 12 governed SQL views. | **Catalog → `workspace` → `dev_<user>_slategrey`** · **SQL Editor** |
 | **Serverless Bundle Jobs (4)** | 4 Python wheel tasks (`slategrey-jobs`): `01 Create Schemas`, `02 Bronze Load`, `03 Semantic Layer`, `04 Core Baseline`. **DEPLOYED.** | **Jobs & Pipelines → Jobs** → filter `SlateGrey` |
-| **Unity AI Gateway** | `/ai-gateway/mlflow/v1/responses` (fallback `chat/completions`), 11 live `system.ai.*` models (`llama-4-maverick` HTTP 200) + offline fallback. | **Serving / AI Gateway** · CLI `databricks ai-gateway list-model-services` |
+| **Unity AI Gateway** | Live free `system.ai.llama-4-maverick` (fallback `meta-llama-3-3-70b-instruct` / `qwen3-next-80b-a3b-instruct`) via `/ai-gateway/mlflow/v1/responses` + OAuth M2M. **LIVE.** | **Serving / AI Gateway** · CLI `databricks ai-gateway list-model-services` |
 | **MLflow Tracing & Spans** | 1 trace/run across 10 span types (`A2A`, `MCP`, `LLM`, `GUARDRAIL`, `HITL`, `VERIFIER`). Live `mlflow.start_span` with `--extra databricks`; JSON traces by default. | **App `/engineer` Waterfall** · **Experiments → Traces** · `outputs/<co>/trace_latest.json` |
-| **Genie & Ontology** | Sanitized `pe_forensic_ontology.yaml` + `gold.ontology_concepts`; `/genie/spaces` & `/knowledge/pages` HTTP 200 on Free Edition. | **Genie** (bind to `mv_*` views) · **Workspace → `.bundle/.../files`** |
+| **Genie Space & Genie Ontology** | **17 PUBLISHED Knowledge Pages** (`35/35` concepts live via `/mcp`), 9 Delta tables + 6 UC Metric Views, and live **Slate Grey Genie Space** (`uv run slategrey sync-databricks`). **LIVE.** | **Genie → `Slate Grey Capital — PE Post-Close Portfolio Accelerator`** · **Knowledge Pages** · **App `/engineer`** |
 
 > **Full Technical Specifications, Endpoint Matrix & MLflow Setup:** [github.com/TechR10n/slategrey#databricks-technical-specifications--navigation-guide](https://github.com/TechR10n/slategrey#databricks-technical-specifications--navigation-guide)
 

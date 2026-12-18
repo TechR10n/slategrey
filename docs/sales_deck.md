@@ -33,7 +33,7 @@ When a private equity firm acquires a new portfolio company, leadership waits we
 | **2 voided & reissued invoices** in billing history | Would overstate sales & AR by **$174,400** | Fixed Auto | Excludes void invoices from revenue, DSO, and concentration while linking each void to its replacement invoice. |
 | **August ledger exceeds billing** by $186,400 (`JE-70443`) | **$186,400** cut-off dispute | VP / Controller | Matches all 35 August invoices 1-for-1 (**$0.00** unexplained gap), isolates the unbilled accrual separately for SOW review, and **never** books an automatic adjustment. |
 | **Customer name drift** (`Pinecrest Health` vs `Partners`) | Masked **2.98%** concentration risk | VP Sign-Off | Proposes a 1-to-1 merge for VP approval, revealing true Top-10 concentration (**52.20%** vs. 49.22%) without double-counting revenue. |
-| **5 Q1 renewals** in new-bookings pipeline + **tampered CRM note** ($2.4M) | Inflated pipeline from **1.82x → 2.98x** | Quarantine + Policy | Automatically quarantines the suspicious $2.4M deal; lets the VP choose **2.30x** (all open) or **1.82x** (net-new only) with both figures visible. |
+| **5 Q1 renewals** in new-bookings pipeline + **tampered CRM note** ($2.4M) | Inflated raw coverage to **2.98x** ($10.45M / $3.5M) vs **1.82x** net-new | Quarantine + Policy | Automatically quarantines the suspicious $2.4M deal ($10.45M → $8.05M = **2.30x**); lets the VP choose **2.30x** (all open) or **1.82x** ($6.36M net-new) with both figures visible. |
 | **2 paid invoices** missing payment dates + **32 non-standard GL accounts** | DSO uncertainty (**$74,250**) | VP Sign-Off | Maps all 32 accounts into standard PE P&L lines for VP edit/approval and discloses exact Nov DSO under both policies (**57.34** vs. **58.16** days). |
 
 ---
@@ -45,7 +45,7 @@ When a private equity firm acquires a new portfolio company, leadership waits we
 3. **Certified Baseline:** Board-ready 12-month Revenue, Gross Margin, EBITDA, DSO, Top-10, Pipeline, and GL-to-billing bridge. Click any number to inspect supporting invoices and ledger entries.
 4. **Memo & Replay:** Export an Operating Partner memo in one click, then replay the exact same playbook on Acquisition #2.
 
-> **Built-In Safety Net & Technical Transparency:** Even a **$0.01** post-approval invoice edit—or two offsetting errors that cancel to zero—automatically pauses publication and keeps your last approved executive baseline safely intact. Your VP screen stays jargon-free, while technical/audit teams have a separate built-in inspector console behind the scenes.
+> **Powered by Open, Governed Databricks Standards:** Firm-wide PE rules live in **Databricks Genie Ontology** (17 published Knowledge Pages + a live Genie Space), agents access governed tools over **Stateless MCP**, and isolated **A2A 1.0.0** specialist roles pause for VP sign-off—so every future acquisition reuses the exact same rules with zero black-box AI math. Even a **$0.01** post-approval invoice edit—or two offsetting errors that cancel to zero—automatically pauses publication and keeps your last approved baseline intact.
 
 ---
 
@@ -63,7 +63,7 @@ When a private equity firm acquires a new portfolio company, leadership waits we
 
 - **Week 1 · Deploy & Triage:** Stand up inside your Databricks workspace (data never leaves your environment), ingest PortCo #1 exports, and review every finding.
 - **Week 2 · Certify & Scale:** Guide Controller sign-off, deliver the certified KPI baseline + Operating Partner memo, and hand over the repeatable playbook for Acquisition #2.
-- **Why Us:** Already working (not slideware), finance-first audit discipline with zero black-box AI math, and ready to scale as a repeatable Databricks PE offering.
+- **Why Us:** Already working (not slideware)—live Databricks App, **Genie Ontology Knowledge Pages**, **Stateless MCP**, **A2A 1.0.0** role isolation, and free Databricks AI Gateway models, paired with finance-first audit discipline and zero black-box AI math.
 
 - **Try Live / Repo:** `https://github.com/TechR10n/slategrey`
 - **Engineering Architecture Deck:** `https://github.com/TechR10n/slategrey/blob/main/docs/engineering_deck.pdf`

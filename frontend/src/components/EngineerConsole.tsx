@@ -147,10 +147,10 @@ export function EngineerConsole({ onBackToVp }: EngineerConsoleProps) {
           <div className="masthead-top">
             <div className="brand-mark">
               <span className="brand-kicker">
-                Slate Grey Capital · AI Engineer &amp; Protocol Console (/engineer)
+                Slate Grey Capital · Engineer Dashboard (/engineer)
               </span>
               <span className="brand-title">
-                A2A 1.0.0 · Stateless MCP · State Machine · MLflow / JSON Traces
+                Genie Ontology · A2A 1.0.0 · Stateless MCP · Unity AI Gateway · Traces
               </span>
             </div>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -190,10 +190,11 @@ export function EngineerConsole({ onBackToVp }: EngineerConsoleProps) {
                 </span>
                 <span className="context-sep">·</span>
                 <span>
-                  <strong>Ontology:</strong>{' '}
+                  <strong>Genie Ontology:</strong>{' '}
                   <span className="mono">
-                    v{telemetry.protocols.ontology.version} ({telemetry.protocols.ontology.counts.total}{' '}
-                    concepts)
+                    {telemetry.protocols.ontology.genie_ontology?.live_connected
+                      ? `${telemetry.protocols.ontology.genie_ontology.published_page_count} Published Pages (${telemetry.protocols.ontology.genie_ontology.mapped_concept_count}/${telemetry.protocols.ontology.counts.total} concepts)`
+                      : `v${telemetry.protocols.ontology.version} (${telemetry.protocols.ontology.counts.total} concepts · YAML fallback)`}
                   </span>
                 </span>
               </div>
@@ -386,11 +387,164 @@ export function EngineerConsole({ onBackToVp }: EngineerConsoleProps) {
                 </div>
               </section>
 
-              {/* 3. Trace Span Waterfall (MLflow / JSON) */}
+              {/* 3. Genie / Unity Ontology Knowledge Page Coverage */}
+              {telemetry.protocols.ontology.genie_ontology && (
+                <section className="subsection" id="genie-ontology-coverage">
+                  <div className="subsection-header">
+                    <h2 className="subsection-title">
+                      3. Genie / Unity Ontology Coverage (Published Knowledge Pages)
+                    </h2>
+                    <span className="subsection-meta mono">
+                      source={telemetry.protocols.ontology.genie_ontology.source}
+                      {telemetry.protocols.ontology.genie_ontology.domain
+                        ? ` · ${telemetry.protocols.ontology.genie_ontology.domain}`
+                        : ''}
+                    </span>
+                  </div>
+
+                  <div className="eng-role-grid" style={{ marginBottom: 18 }}>
+                    <article className="eng-role-card">
+                      <div className="mono" style={{ fontSize: 11, color: 'var(--ink-muted)' }}>
+                        ONTOLOGY SOURCE
+                      </div>
+                      <div
+                        style={{
+                          fontSize: 17,
+                          fontWeight: 700,
+                          marginTop: 4,
+                          color: telemetry.protocols.ontology.genie_ontology.live_connected
+                            ? 'var(--status-ok)'
+                            : 'var(--slate-deep)',
+                        }}
+                      >
+                        {telemetry.protocols.ontology.genie_ontology.live_connected
+                          ? 'Databricks Genie Ontology (Live)'
+                          : 'Committed YAML (Offline)'}
+                      </div>
+                      <p style={{ fontSize: 12, color: 'var(--ink-secondary)', margin: '6px 0 0' }}>
+                        Agents query <span className="mono">/api/2.0/knowledge/pages</span> via
+                        stateless MCP <span className="mono">ontology_lookup</span>.
+                      </p>
+                    </article>
+
+                    <article className="eng-role-card">
+                      <div className="mono" style={{ fontSize: 11, color: 'var(--ink-muted)' }}>
+                        PUBLISHED KNOWLEDGE PAGES
+                      </div>
+                      <div style={{ fontSize: 22, fontWeight: 700, marginTop: 4 }} className="num">
+                        {telemetry.protocols.ontology.genie_ontology.published_page_count} /{' '}
+                        {telemetry.protocols.ontology.genie_ontology.total_spec_pages}
+                      </div>
+                      <p style={{ fontSize: 12, color: 'var(--ink-secondary)', margin: '6px 0 0' }}>
+                        6 KPIs · 9 Forensic Controls · 2 Domain &amp; Signal References
+                      </p>
+                    </article>
+
+                    <article className="eng-role-card">
+                      <div className="mono" style={{ fontSize: 11, color: 'var(--ink-muted)' }}>
+                        CONCEPT COVERAGE
+                      </div>
+                      <div style={{ fontSize: 22, fontWeight: 700, marginTop: 4 }} className="num">
+                        {telemetry.protocols.ontology.genie_ontology.live_connected
+                          ? `${telemetry.protocols.ontology.genie_ontology.mapped_concept_count} / ${telemetry.protocols.ontology.genie_ontology.total_concept_count} (${telemetry.protocols.ontology.genie_ontology.coverage_pct}%)`
+                          : `${telemetry.protocols.ontology.counts.total} / ${telemetry.protocols.ontology.counts.total} (Local)`}
+                      </div>
+                      <p style={{ fontSize: 12, color: 'var(--ink-secondary)', margin: '6px 0 0' }}>
+                        14 Entities · 9 Controls · 6 KPIs · 6 Antipattern Signals
+                      </p>
+                    </article>
+
+                    <article className="eng-role-card">
+                      <div className="mono" style={{ fontSize: 11, color: 'var(--ink-muted)' }}>
+                        GOVERNANCE BOUNDARY
+                      </div>
+                      <div style={{ fontSize: 17, fontWeight: 700, marginTop: 4 }}>
+                        Zero Company Evidence
+                      </div>
+                      <p style={{ fontSize: 12, color: 'var(--ink-secondary)', margin: '6px 0 0' }}>
+                        Reusable PE rules only in Genie Ontology; PortCo financials stay in
+                        tenant-isolated Delta tables.
+                      </p>
+                    </article>
+                  </div>
+
+                  <div className="table-wrap">
+                    <table className="editorial-table">
+                      <thead>
+                        <tr>
+                          <th>Knowledge Page Title</th>
+                          <th>Category</th>
+                          <th>Mapped Concept ID(s)</th>
+                          <th>State</th>
+                          <th>Databricks Resource</th>
+                          <th>MCP Lookup</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {telemetry.protocols.ontology.genie_ontology.pages.map((pg) => (
+                          <tr key={pg.display_name}>
+                            <td style={{ fontWeight: 500 }}>{pg.display_name}</td>
+                            <td>
+                              <span className="mono" style={{ fontSize: 11.5 }}>
+                                {pg.category}
+                              </span>
+                            </td>
+                            <td className="mono" style={{ fontSize: 11.5 }}>
+                              {pg.concept_ids.length <= 2
+                                ? pg.concept_ids.join(', ')
+                                : `${pg.concept_ids[0]} (+${pg.concept_ids.length - 1} more)`}
+                            </td>
+                            <td>
+                              <span
+                                className="mono"
+                                style={{
+                                  fontSize: 11,
+                                  fontWeight: 600,
+                                  color:
+                                    pg.state === 'PUBLISHED'
+                                      ? 'var(--status-ok)'
+                                      : 'var(--ink-muted)',
+                                }}
+                              >
+                                {pg.state}
+                              </span>
+                            </td>
+                            <td className="mono" style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
+                              {pg.page_name || 'offline_yaml'}
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className="btn-text mono"
+                                style={{ fontSize: 11.5 }}
+                                disabled={probing}
+                                onClick={() =>
+                                  void handleRunMcpProbe(
+                                    `POST /mcp -> ontology_lookup(${pg.concept_ids[0]})`,
+                                    'tools/call',
+                                    {
+                                      name: 'ontology_lookup',
+                                      arguments: { concept_id: pg.concept_ids[0] },
+                                    },
+                                  )
+                                }
+                              >
+                                Probe ↗
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )}
+
+              {/* 4. Trace Span Waterfall (MLflow / JSON) */}
               <section className="subsection">
                 <div className="subsection-header">
                   <h2 className="subsection-title">
-                    3. Run Trace Span Waterfall (MLflow / JSON Observability)
+                    4. Run Trace Span Waterfall (MLflow / JSON Observability)
                   </h2>
                   {telemetry.trace && (
                     <span className="subsection-meta mono">
@@ -415,11 +569,11 @@ export function EngineerConsole({ onBackToVp }: EngineerConsoleProps) {
                 )}
               </section>
 
-              {/* 4. Stateless MCP Tool Catalog + Live Interactive Probe */}
+              {/* 5. Stateless MCP Tool Catalog + Live Interactive Probe */}
               <section className="subsection">
                 <div className="subsection-header">
                   <h2 className="subsection-title">
-                    4. Stateless MCP Server ({telemetry.protocols.mcp.endpoint})
+                    5. Stateless MCP Server ({telemetry.protocols.mcp.endpoint})
                   </h2>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <button
@@ -497,11 +651,11 @@ export function EngineerConsole({ onBackToVp }: EngineerConsoleProps) {
                 </div>
               </section>
 
-              {/* 5. Approval Digest Ledger & Quarantine Audit Log */}
+              {/* 6. Approval Digest Ledger & Quarantine Audit Log */}
               <section className="subsection">
                 <div className="subsection-header">
                   <h2 className="subsection-title">
-                    5. Approval Digest Ledger &amp; Prompt-Injection Quarantine Log
+                    6. Approval Digest Ledger &amp; Prompt-Injection Quarantine Log
                   </h2>
                   <span className="subsection-meta">
                     Cryptographic SHA-256 governance &amp; pre-LLM guardrail audit

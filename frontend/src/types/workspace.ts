@@ -447,6 +447,7 @@ export interface EngineeringTelemetry {
     }
     model_gateway: {
       model_service: string
+      candidate_models?: string[]
       live_enabled: boolean
       mode: string
       primary_endpoint: string
@@ -462,6 +463,25 @@ export interface EngineeringTelemetry {
         kpis: number
         signals: number
         total: number
+      }
+      genie_ontology?: {
+        source: string
+        live_connected: boolean
+        domain: string | null
+        total_spec_pages: number
+        published_page_count: number
+        mapped_concept_count: number
+        total_concept_count: number
+        coverage_pct: number
+        pages: {
+          display_name: string
+          category: string
+          concept_ids: string[]
+          concept_count: number
+          state: string
+          page_name: string | null
+          update_time: string | null
+        }[]
       }
     }
   }

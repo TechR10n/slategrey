@@ -144,12 +144,14 @@ def test_committed_northbeam_outputs_satisfy_assignment_requirements() -> None:
     assert "INV-10686" in dq_text and "INV-10698" in dq_text
 
     map_raw = yaml.safe_load((NORTHBEAM_OUT / "approved_mapping.yaml").read_text(encoding="utf-8"))
-    assert map_raw["approval_status"] == "awaiting_approval"
+    assert map_raw["approval_status"] == "approved"
+    assert map_raw["approved_by"] is not None
     assert len(map_raw["approval_digest"]) == 64
     loaded = load_mapping_from_yaml(NORTHBEAM_OUT / "approved_mapping.yaml")
     assert loaded.approval_digest == map_raw["approval_digest"]
 
     kpi_text = (NORTHBEAM_OUT / "kpi_baseline.md").read_text(encoding="utf-8")
+    assert map_raw["approval_digest"] in kpi_text
     for expected in (
         "$30,263,450.00",
         "38.41%",

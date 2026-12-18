@@ -34,6 +34,6 @@ This document summarizes the interactive coding-agent build sessions used to con
 - **Harness:** Antigravity (`agy` CLI)
 - **What the Agent Accelerated:**
   - Authored `tests/test_verification_and_controls.py` testing ontology concept coverage, complete row-level lineage reconciliation, prompt-injection isolation via a spy adapter, idempotency, and isolated failed-control replays (`$0.01` drift + offsetting `+$100 / -$100` net-zero errors).
-  - Generated `outputs/verification.md`, `outputs/southridge/*`, `docs/reuse.md`, versioned `prompts/runtime/` and `prompts/build/`, updated `README.md`, and created the 7-slide editorial deck (`docs/deck.md` + `docs/deck.html`).
+  - Generated `outputs/verification.md`, `outputs/southridge/*`, `docs/reuse.md`, versioned `prompts/runtime/` and `prompts/build/`, updated `README.md`, and created the 6-slide executive sales deck (`docs/sales_deck.*`) and 8-slide engineering architecture deck (`docs/engineering_deck.*`).
 - **Critical Defect Caught During Failed-Control Replay:**
   - Running the offsetting `+$100 / -$100` replay revealed that `mcp_server.py::verify_run` originally checked only `unexplained_invoiced_residual != 0`, which cancels to `$0.00` under offsetting same-month errors even though `matched_invoiced_total` drops below `billing_revenue`. Hardened `verify_run` to enforce strict 1-for-1 `matched_invoiced_total == billing_revenue == gl_revenue - explained_manual_total`, ensuring offsetting invoice errors always fail verification and block publication.

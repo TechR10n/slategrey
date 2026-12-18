@@ -210,10 +210,10 @@
               All 9 tools on <code>/mcp</code> run over <strong>Stateless Streamable HTTP</strong> with server sessions disabled (<code>stateless-disabled</code>). Explicit <code>(run_id, mapping_version)</code> args guarantee serverless scale and replay.
             </p>
           </div>
-          <div class="panel" style="padding: 11px 14px;">
-            <h3>2. SEP-2640 Knowledge Projection</h3>
+          <div class="panel accent" style="padding: 11px 14px;">
+            <h3>2. Live Genie Ontology (17 Pages)</h3>
             <p style="font-size:12px;margin:4px 0 0;color:var(--muted)">
-              Applies the <strong>SEP-2640</strong> read-only skill/knowledge projection + human-gated staging→promotion pattern: 35 PE concepts live in one sanitized <code>pe_forensic_ontology.yaml</code> with <strong>zero company evidence</strong>.
+              All 35 PE concepts are published live as <strong>17 Databricks Genie Ontology Knowledge Pages</strong> (<code>/api/2.0/knowledge/pages</code>, zero company evidence), backing both the live <strong>Genie Space</strong> and MCP <code>ontology_lookup</code>.
             </p>
           </div>
           <div class="panel" style="padding: 11px 14px;">
@@ -229,22 +229,22 @@
             </p>
           </div>
           <div class="panel accent" style="padding: 11px 14px;">
-            <h3>5. Pre-LLM Guardrails &amp; 0-LLM Core</h3>
+            <h3>5. Free AI Gateway &amp; 0-LLM Core</h3>
             <p style="font-size:12px;margin:4px 0 0;color:var(--muted)">
-              Deterministic <code>PromptInjectionQuarantine</code> isolates hostile text (<code>OPP-3185</code>) <strong>before</strong> any Unity AI Gateway (<code>system.ai.*</code>) call. Reconciler executes 100% deterministic math and 1-for-1 invoice tie-outs with zero LLM calls.
+              <code>PromptInjectionQuarantine</code> isolates hostile text before calling free Databricks AI Gateway models (<code>system.ai.llama-4-maverick</code> + fallback). Reconciler executes 100% deterministic math with zero LLM calls.
             </p>
           </div>
           <div class="panel" style="padding: 11px 14px;">
             <h3>6. Single Databricks App · Dual UX</h3>
             <p style="font-size:12px;margin:4px 0 0;color:var(--muted)">
-              One Databricks App serves the calm 4-step VP QoE app (<code>/</code>), live protocol &amp; 19-span MLflow/JSON trace console (<code>/engineer</code>), <code>/mcp</code>, and <code>/a2a/*</code> over Unity Catalog Medallion tables + UC Metric Views.
+              One Databricks App serves the 4-step VP QoE app (<code>/</code>), top-nav <strong>Engineer Dashboard</strong> (<code>/engineer</code>) with live Genie Ontology coverage, <code>/mcp</code>, and <code>/a2a/*</code> over UC Metric Views.
             </p>
           </div>
         </div>
 
-        <div class="arch-diagram" style="margin: 12px 0 0; padding: 8px 14px; font-size: 11px;">[ VP App (/) + /engineer ] ──▶ [ 10-State FSM ] ──A2A 1.0.0──▶ [ Profiler · Mapper · Reconciler (0 LLM) · Verifier ]
+        <div class="arch-diagram" style="margin: 12px 0 0; padding: 8px 14px; font-size: 11px;">[ VP App (/) + /engineer ] ──▶ [ 10-State FSM ] ──A2A 1.0.0──▶ [ Profiler · Mapper · Reconciler (0 LLM) · Verifier ] (Unity AI Gateway)
                                                                           │ Stateless MCP (2026-07-28, 9 tools)
-[ Sanitized Ontology (SEP-2640 Pattern · 35 Concepts) ] ◀────────────────┴────────────────▶ [ UC Medallion + Metric Views + MLflow Traces ]</div>
+[ Live Genie Ontology (17 Published Pages · 35 Concepts) ] ◀──────────────┴────────────────▶ [ UC Metric Views + Genie Space + Traces ]</div>
       </div>
       <div class="slide-foot"><span>Slate Grey Capital · Design Philosophy &amp; Standards · Full Lab Notebook: docs/engineering_lab_notebook.pdf</span><span>1 / 8</span></div>
     </section>
@@ -310,13 +310,13 @@
               <td>Fund-wide certified UC Metric Views powering <strong>Genie Agents</strong> for Operating Partner Q&amp;A</td>
             </tr>
             <tr>
-              <td><strong>Governed Ontology</strong></td>
-              <td>Sanitized <code>pe_forensic_ontology.yaml</code> + <code>gold.ontology_concepts</code> (<code>knowledge/pages</code> HTTP 200)</td>
-              <td>Managed <strong>Unity Ontology Domains &amp; Pages</strong> replicated across every PE deal team</td>
+              <td><strong>Genie Ontology</strong></td>
+              <td><strong>17 PUBLISHED Knowledge Pages</strong> (<code>/api/2.0/knowledge/pages</code>, 35/35 concepts live via <code>/mcp</code>) + live <strong>Genie Space</strong></td>
+              <td>Account-level Tag-Policy <strong>Unity Ontology Domains</strong> replicated across every PE deal team</td>
             </tr>
             <tr>
               <td><strong>Model Gateway</strong></td>
-              <td>Live Unity AI Gateway (11 <code>system.ai.*</code> services; <code>llama-4-maverick</code> HTTP 200) + offline fallback</td>
+              <td>Live free Unity AI Gateway models (<code>system.ai.llama-4-maverick</code> primary + fallback) via OAuth M2M / CLI</td>
               <td>Unity Gateway routing, PII/injection guardrails, rate limits, open-weight swap &amp; <strong>Inference Tables</strong></td>
             </tr>
             <tr>
@@ -361,7 +361,7 @@
             </tr>
             <tr>
               <td><strong>Unity AI Gateway</strong></td>
-              <td><code>/ai-gateway/mlflow/v1/responses</code> (fallback <code>chat/completions</code>), 11 live <code>system.ai.*</code> models (<code>llama-4-maverick</code> HTTP 200) + offline fallback.</td>
+              <td>Live free <code>system.ai.llama-4-maverick</code> (fallback <code>meta-llama-3-3-70b-instruct</code> / <code>qwen3-next-80b-a3b-instruct</code>) via <code>/ai-gateway/mlflow/v1/responses</code> + OAuth M2M. <strong>LIVE.</strong></td>
               <td><strong>Serving / AI Gateway</strong> · CLI <code>databricks ai-gateway list-model-services</code></td>
             </tr>
             <tr>
@@ -370,9 +370,9 @@
               <td><strong>App <code>/engineer</code> Waterfall</strong> · <strong>Experiments → Traces</strong> · <code>trace_latest.json</code></td>
             </tr>
             <tr>
-              <td><strong>Genie &amp; Ontology</strong></td>
-              <td>Sanitized <code>pe_forensic_ontology.yaml</code> + <code>gold.ontology_concepts</code>; <code>/genie/spaces</code> &amp; <code>/knowledge/pages</code> HTTP 200 on Free Edition.</td>
-              <td><strong>Genie</strong> (bind to <code>mv_*</code> views) · <strong>Workspace → <code>.bundle/.../files</code></strong></td>
+              <td><strong>Genie Space &amp; Genie Ontology</strong></td>
+              <td><strong>17 PUBLISHED Knowledge Pages</strong> (35/35 concepts live via <code>/mcp</code>), 9 Delta tables + 6 UC Metric Views, and live <strong>Slate Grey Genie Space</strong> (<code>slategrey sync-databricks</code>). <strong>LIVE.</strong></td>
+              <td><strong>Genie → <code>Slate Grey Capital</code></strong> · <strong>Knowledge Pages</strong> · <strong>App <code>/engineer</code></strong></td>
             </tr>
           </tbody>
         </table>

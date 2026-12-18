@@ -281,18 +281,18 @@ def run_probe() -> tuple[list[ProbeCheck], dict[str, str]]:
             )
         )
 
-    # 3. Genie Agents & Unity Ontology (Knowledge Domains / Pages)
+    # 3. Genie Agents & Unity Ontology (Domains + Knowledge Pages)
     g_status, g_body = _http_json(f"{host}/api/2.0/genie/spaces", token)
-    d_status, d_body = _http_json(f"{host}/api/2.0/knowledge/domains", token)
+    d_status, d_body = _http_json(f"{host}/api/2.0/domains", token)
     p_status, p_body = _http_json(f"{host}/api/2.0/knowledge/pages", token)
     checks.append(
         ProbeCheck(
             capability="3. Genie Agents & Genie/Unity Ontology APIs",
-            command_or_api="GET /api/2.0/genie/spaces, /api/2.0/knowledge/domains, /api/2.0/knowledge/pages",
-            status="PASS" if (g_status == 200 or d_status == 200 or p_status == 200) else "FAIL",
+            command_or_api="GET /api/2.0/genie/spaces, /api/2.0/domains, /api/2.0/knowledge/pages",
+            status="PASS" if (g_status == 200 and d_status == 200 and p_status == 200) else "FAIL",
             detail=(
                 f"genie/spaces HTTP {g_status} ({g_body[:100]}); "
-                f"knowledge/domains HTTP {d_status} ({d_body[:100]}); "
+                f"domains HTTP {d_status} ({d_body[:100]}); "
                 f"knowledge/pages HTTP {p_status} ({p_body[:100]})"
             ),
             fallback="Maintain sanitized PE/forensic ontology in `ontology/pe_forensic_ontology.yaml` + `gold.ontology_concepts`.",

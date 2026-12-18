@@ -2055,6 +2055,7 @@ def build_ui_router(runtime: SlateGreyRuntime) -> APIRouter:
             ont_counts["total"] = sum(ont_counts.values())
 
             adapter = runtime.model_adapter
+            genie_cov = runtime.mcp_toolkit.get_genie_ontology_coverage()
             return {
                 "protocols": {
                     "mcp": {
@@ -2070,6 +2071,7 @@ def build_ui_router(runtime: SlateGreyRuntime) -> APIRouter:
                     },
                     "model_gateway": {
                         "model_service": adapter.model_service,
+                        "candidate_models": adapter._candidate_models(),
                         "live_enabled": adapter.live_enabled,
                         "mode": (
                             "unity_gateway_live"
@@ -2084,6 +2086,7 @@ def build_ui_router(runtime: SlateGreyRuntime) -> APIRouter:
                         "version": ont.get("version"),
                         "governance_boundary": ont.get("governance_boundary", {}),
                         "counts": ont_counts,
+                        "genie_ontology": genie_cov,
                     },
                 },
                 "runs": runs,
